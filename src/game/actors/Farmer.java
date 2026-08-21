@@ -12,6 +12,8 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.statistics.BaseStatistic;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actions.QuitAction;
+import game.items.Hoe;
+import game.items.WateringCan;
 
 /**
  * The player-controlled farmer in Stack Queue Valley.
@@ -29,6 +31,8 @@ public class Farmer extends Actor {
     public Farmer(String name) {
         super("Farmer " + name, '@', 100);
         this.addNewStatistic(ActorStatistics.STAMINA, new BaseStatistic(20));
+        this.getInventory().add(new Hoe());
+        this.getInventory().add(new WateringCan());
     }
 
     /**
