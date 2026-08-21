@@ -12,6 +12,8 @@ import game.grounds.Puddle;
 import game.grounds.Soil;
 import game.grounds.crops.ParsnipCrop;
 import game.grounds.crops.TomatoCrop;
+import game.grounds.facilities.DryingRack;
+import game.grounds.facilities.PreservesJar;
 
 import java.util.Arrays;
 import java.util.List;
@@ -34,13 +36,16 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('~', Puddle::new);
         groundCreator.registerGround('P', ParsnipCrop::new);
         groundCreator.registerGround('T', TomatoCrop::new);
+        groundCreator.registerGround('J', PreservesJar::new);
+        groundCreator.registerGround('R', DryingRack::new);
 
         List<String> farm = Arrays.asList(
                 "..P....T..",
                 "..........",
                 ".......P..",
                 "...T......",
-                "..........",
+                // Facilities at (0,4) and (2,4) are both adjacent to the shared operating tile (1,4).
+                "J.R.......",
                 ".P........",
                 ".......T.."
         );
