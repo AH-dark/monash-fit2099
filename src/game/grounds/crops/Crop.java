@@ -1,6 +1,10 @@
 package game.grounds.crops;
 
+import edu.monash.fit2099.engine.actions.ActionList;
+import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
+import edu.monash.fit2099.engine.positions.Location;
+import game.actions.HarvestAction;
 import game.capabilities.Harvestable;
 
 import java.util.Random;
@@ -36,5 +40,20 @@ public abstract class Crop extends Ground implements Harvestable {
     protected Crop(char displayChar, String name, Random random) {
         super(displayChar, name);
         this.random = random;
+    }
+
+    /**
+     * Returns a harvest action for a crop on or adjacent to the actor.
+     *
+     * @param actor the actor that may interact with this crop
+     * @param location the location containing this crop
+     * @param direction the direction from the actor, or empty when underfoot
+     * @return the available crop actions
+     */
+    @Override
+    public ActionList allowableActions(Actor actor, Location location, String direction) {
+        ActionList actions = new ActionList();
+        actions.add(new HarvestAction(location, this, direction));
+        return actions;
     }
 }
