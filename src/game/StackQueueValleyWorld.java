@@ -6,6 +6,10 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.World;
 import game.actors.Farmer;
 import game.grounds.Dirt;
+import game.grounds.Puddle;
+import game.grounds.Soil;
+import game.grounds.crops.ParsnipCrop;
+import game.grounds.crops.TomatoCrop;
 
 import java.util.Arrays;
 import java.util.List;
@@ -24,21 +28,25 @@ public class StackQueueValleyWorld extends World {
     public void initialise() throws Exception {
         DefaultGroundCreator groundCreator = new DefaultGroundCreator();
         groundCreator.registerGround('.', Dirt::new);
+        groundCreator.registerGround(',', Soil::new);
+        groundCreator.registerGround('~', Puddle::new);
+        groundCreator.registerGround('P', ParsnipCrop::new);
+        groundCreator.registerGround('T', TomatoCrop::new);
 
-        List<String> inheritedFarm = Arrays.asList(
+        List<String> farm = Arrays.asList(
+                "..P....T..",
                 "..........",
+                ".......P..",
+                "...T......",
                 "..........",
-                "..........",
-                "..........",
-                "..........",
-                "..........",
-                ".........."
+                ".P........",
+                ".......T.."
         );
 
-        GameMap inheritedFarmMap = new GameMap("Inherited Farm", groundCreator, inheritedFarm);
-        this.addGameMap(inheritedFarmMap);
+        GameMap farmMap = new GameMap("Stack Queue Valley", groundCreator, farm);
+        this.addGameMap(farmMap);
 
         Farmer farmer = new Farmer("Bob");
-        this.addPlayer(farmer, inheritedFarmMap.at(5, 3));
+        this.addPlayer(farmer, farmMap.at(0, 1));
     }
 }
