@@ -1,9 +1,13 @@
 package game.items.produce;
 
+import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
+import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import game.actions.FeedAction;
 import game.capabilities.FarmerFood;
+import game.capabilities.Feedable;
 
 /**
  * A raw tomato product.
@@ -50,5 +54,22 @@ public class RawTomato extends Product implements FarmerFood {
                 2
         );
         return "Bob's max health rises.";
+    }
+
+    /**
+     * Provides a feed action when this item targets a feedable animal.
+     *
+     * @param otherActor the animal actor being targeted
+     * @param location the location of the targeted actor
+     * @return the available feed action, or an empty list for other actors
+     */
+    @Override
+    public ActionList allowableActions(Actor otherActor, Location location) {
+        ActionList actions = new ActionList();
+        Feedable f = location.getActorAs(Feedable.class);
+        if (f != null) {
+            actions.add(new FeedAction(otherActor, f, this, this, location));
+        }
+        return actions;
     }
 }
