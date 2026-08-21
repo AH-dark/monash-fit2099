@@ -4,6 +4,8 @@ import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.DefaultGroundCreator;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.World;
+import game.actors.Chicken;
+import game.actors.Cow;
 import game.actors.Farmer;
 import game.grounds.Dirt;
 import game.grounds.Puddle;
@@ -45,6 +47,10 @@ public class StackQueueValleyWorld extends World {
 
         GameMap farmMap = new GameMap("Stack Queue Valley", groundCreator, farm);
         this.addGameMap(farmMap);
+
+        // REQ3: place one Chicken and one Cow on distinct free (Dirt) tiles, away from crops and the Farmer's start (0,1).
+        farmMap.addActor(new Chicken(), farmMap.at(4, 4));
+        farmMap.addActor(new Cow(), farmMap.at(6, 2));
 
         Farmer farmer = new Farmer("Bob");
         this.addPlayer(farmer, farmMap.at(0, 1));
