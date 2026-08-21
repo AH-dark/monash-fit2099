@@ -1,6 +1,9 @@
 package game.items.produce;
 
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.actors.ActorStatistics;
+import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import game.capabilities.FarmerFood;
 
 /**
  * A raw parsnip product.
@@ -9,7 +12,7 @@ import edu.monash.fit2099.engine.actors.Actor;
  * @author AH-dark
  * Modified by:
  */
-public class RawParsnip extends Product {
+public class RawParsnip extends Product implements FarmerFood {
     /**
      * Constructor.
      */
@@ -27,5 +30,21 @@ public class RawParsnip extends Product {
     public String consume(Actor actor) {
         actor.heal(1);
         return "Farmer Bob eats a Parsnip.";
+    }
+
+    /**
+     * Raises the farmer's maximum stamina by one point.
+     *
+     * @param farmer the actor eating the parsnip
+     * @return the parsnip's farmer effect message fragment
+     */
+    @Override
+    public String applyFoodEffectOnFarmer(Actor farmer) {
+        farmer.modifyStatisticMaximum(
+                ActorStatistics.STAMINA,
+                StatisticOperations.INCREASE,
+                1
+        );
+        return "Bob's max stamina rises.";
     }
 }

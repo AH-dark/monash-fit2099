@@ -3,6 +3,7 @@ package game.items.produce;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import game.capabilities.FarmerFood;
 
 /**
  * A raw tomato product.
@@ -11,7 +12,7 @@ import edu.monash.fit2099.engine.statistics.StatisticOperations;
  * @author AH-dark
  * Modified by:
  */
-public class RawTomato extends Product {
+public class RawTomato extends Product implements FarmerFood {
     /**
      * Constructor.
      */
@@ -33,5 +34,21 @@ public class RawTomato extends Product {
                 2
         );
         return "Farmer Bob eats a Tomato.";
+    }
+
+    /**
+     * Raises the farmer's maximum health by two points.
+     *
+     * @param farmer the actor eating the tomato
+     * @return the tomato's farmer effect message fragment
+     */
+    @Override
+    public String applyFoodEffectOnFarmer(Actor farmer) {
+        farmer.modifyStatisticMaximum(
+                ActorStatistics.HEALTH,
+                StatisticOperations.INCREASE,
+                2
+        );
+        return "Bob's max health rises.";
     }
 }

@@ -9,6 +9,7 @@ import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.WanderBehaviour;
+import game.capabilities.Feedable;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -20,7 +21,7 @@ import java.util.TreeMap;
  * @author AH-dark
  * Modified by:
  */
-public abstract class Animal extends Actor {
+public abstract class Animal extends Actor implements Feedable {
     protected final Map<Integer, Behaviour<Actor, Action>> behaviours = new TreeMap<>();
 
     /**
