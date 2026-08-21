@@ -1,6 +1,13 @@
 package game.grounds;
 
+import edu.monash.fit2099.engine.actions.ActionList;
+import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
+import edu.monash.fit2099.engine.positions.Location;
+import game.actions.TillAction;
+import game.actions.WaterAction;
+import game.capabilities.Tillable;
+import game.capabilities.Waterable;
 
 /**
  * A class that represents dirt.
@@ -9,12 +16,50 @@ import edu.monash.fit2099.engine.positions.Ground;
  * Modified by:
  *
  */
-public class Dirt extends Ground {
+public class Dirt extends Ground implements Tillable, Waterable {
 
     /**
      * Constructor.
      */
     public Dirt() {
         super('.', "Dirt");
+    }
+
+    /**
+     * Creates soil when this dirt is tilled.
+     *
+     * @return a new soil ground
+     */
+    @Override
+    public Ground tilledResult() {
+        return new Soil();
+    }
+
+    /**
+     * Creates a puddle when this dirt is watered.
+     *
+     * @return a new puddle ground
+     */
+    @Override
+    public Ground wateredResult() {
+        return new Puddle();
+    }
+
+    /**
+     * Returns actions available for this dirt location.
+     *
+     * @param actor the actor considering the actions
+     * @param location the dirt location
+     * @param direction the direction of the dirt from the actor
+     * @return till and water actions when the actor is standing on this dirt
+     */
+    @Override
+    public ActionList allowableActions(Actor actor, Location location, String direction) {
+        ActionList actions = new ActionList();
+        if (direction.isEmpty()) {
+            actions.add(new TillAction(location, this));
+            actions.add(new WaterAction(location, this));
+        }
+        return actions;
     }
 }

@@ -1,0 +1,62 @@
+package game.actions;
+
+import edu.monash.fit2099.engine.actions.Action;
+import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.actors.ActorStatistics;
+import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Location;
+import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import game.capabilities.ToolAbility;
+import game.capabilities.Waterable;
+
+/**
+ * Waters ground beneath the farmer when the required tool and stamina are available.
+ * Created by:
+ *
+ * @author AH-dark
+ * Modified by:
+ */
+public class WaterAction extends Action {
+    private final Location target;
+    private final Waterable waterable;
+
+    /**
+     * Constructor.
+     *
+     * @param target the location containing the ground to water
+     * @param waterable the ground capability that provides the watered result
+     */
+    public WaterAction(Location target, Waterable waterable) {
+        this.target = target;
+        this.waterable = waterable;
+    }
+
+    /**
+     * Waters the target ground when the actor has a watering can and enough stamina.
+     *
+     * @param actor the actor performing the action
+     * @param map the map containing the actor
+     * @return the result of attempting to water the ground
+     */
+    @Override
+    public String execute(Actor actor, GameMap map) {
+        if (actor.hasAbility(ToolAbility.CAN_WATER)
+                && actor.getStatistic(ActorStatistics.STAMINA) >= 2) {
+            actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
+            target.setGround(waterable.wateredResult());
+            return "Farmer Bob waters the dirt into a puddle.";
+        }
+        return "You are either too tired to water dirt or don't have a Watering Can to water dirt.";
+    }
+
+    /**
+     * Describes the water action in the menu.
+     *
+     * @param actor the actor selecting the action
+     * @return the menu description
+     */
+    @Override
+    public String menuDescription(Actor actor) {
+        return "Farmer Bob waters the dirt";
+    }
+}

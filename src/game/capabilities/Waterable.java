@@ -1,0 +1,19 @@
+package game.capabilities;
+
+import edu.monash.fit2099.engine.positions.Ground;
+
+/**
+ * A capability for ground that can be watered.
+ * Created by:
+ *
+ * @author AH-dark
+ * Modified by:
+ */
+public interface Waterable {
+    /**
+     * Creates the ground produced by watering.
+     *
+     * @return the watered ground
+     */
+    Ground wateredResult();
+}
