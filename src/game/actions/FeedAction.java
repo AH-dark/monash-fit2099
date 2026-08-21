@@ -33,7 +33,12 @@ public class FeedAction extends Action {
      * @param foodItem the carried food item to consume
      * @param animalLocation the location of the animal
      */
-    public FeedAction(Actor animal, Feedable feedable, FarmerFood food, Item foodItem, Location animalLocation) {
+    public FeedAction(
+            Actor animal,
+            Feedable feedable,
+            FarmerFood food,
+            Item foodItem,
+            Location animalLocation) {
         this.animal = animal;
         this.feedable = feedable;
         this.food = food;

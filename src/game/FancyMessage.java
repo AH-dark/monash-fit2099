@@ -1,6 +1,22 @@
 package game;
 
+/**
+ * Stores formatted messages displayed by the game.
+ * Created by:
+ *
+ * @author AH-dark
+ * Modified by:
+ */
 public class FancyMessage {
+    /**
+     * Constructor.
+     */
+    public FancyMessage() {
+    }
+
+    /**
+     * The ASCII-art title displayed when the game starts.
+     */
     public static String GAME_TITLE = "   ,-,--.  ,--.--------.   ,---.       _,.----.  ,--.-.,-.                \n" +
             " ,-.'-  _\\/==/,  -   , -\\.--.'  \\    .' .' -   \\/==/- |\\  \\               \n" +
             "/==/_ ,_.'\\==\\.-.  - ,-./\\==\\-/\\ \\  /==/  ,  ,-'|==|_ `/_ /,--.--------.  \n" +

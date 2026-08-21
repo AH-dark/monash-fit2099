@@ -28,13 +28,24 @@ public class ProcessAction extends Action {
      * @param product the item's product capability
      * @param direction the direction from the actor to the facility
      */
-    public ProcessAction(ProcessingFacility facility, Item item, Product product, String direction) {
+    public ProcessAction(
+            ProcessingFacility facility,
+            Item item,
+            Product product,
+            String direction) {
         this.facility = facility;
         this.item = item;
         this.product = product;
         this.direction = direction;
     }
 
+    /**
+     * Replaces the selected product with a wrapped product from the facility.
+     *
+     * @param actor the actor processing the product
+     * @param map the map containing the actor and facility
+     * @return a description of the processed product
+     */
     @Override
     public String execute(Actor actor, GameMap map) {
         Product wrapped = facility.wrap(product);
@@ -43,6 +54,12 @@ public class ProcessAction extends Action {
         return "Farmer Bob processes " + item + " into " + wrapped;
     }
 
+    /**
+     * Describes the processing action in the menu.
+     *
+     * @param actor the actor selecting the action
+     * @return the menu description
+     */
     @Override
     public String menuDescription(Actor actor) {
         return "Farmer Bob processes " + item + " at the " + facility

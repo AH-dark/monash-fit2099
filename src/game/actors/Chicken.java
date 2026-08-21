@@ -15,6 +15,9 @@ import java.util.Random;
  * Modified by:
  */
 public class Chicken extends Animal {
+    /**
+     * Random number generator used for feed effects.
+     */
     protected final Random random;
 
     /**

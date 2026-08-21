@@ -18,6 +18,13 @@ import game.grounds.facilities.PreservesJar;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Configures the Stack Queue Valley world, map, and starting actors.
+ * Created by:
+ *
+ * @author AH-dark
+ * Modified by:
+ */
 public class StackQueueValleyWorld extends World {
 
     /**
@@ -29,6 +36,11 @@ public class StackQueueValleyWorld extends World {
         super(display);
     }
 
+    /**
+     * Creates the farm map and places the facilities, animals, and player.
+     *
+     * @throws Exception if the world cannot be initialised
+     */
     public void initialise() throws Exception {
         DefaultGroundCreator groundCreator = new DefaultGroundCreator();
         groundCreator.registerGround('.', Dirt::new);
@@ -44,7 +56,7 @@ public class StackQueueValleyWorld extends World {
                 "..........",
                 ".......P..",
                 "...T......",
-                // Facilities at (0,4) and (2,4) are both adjacent to the shared operating tile (1,4).
+                // Both facilities are adjacent to the operating tile at (1,4).
                 "J.R.......",
                 ".P........",
                 ".......T.."
@@ -53,7 +65,7 @@ public class StackQueueValleyWorld extends World {
         GameMap farmMap = new GameMap("Stack Queue Valley", groundCreator, farm);
         this.addGameMap(farmMap);
 
-        // REQ3: place one Chicken and one Cow on distinct free (Dirt) tiles, away from crops and the Farmer's start (0,1).
+        // Place one Chicken and one Cow on distinct free Dirt tiles.
         farmMap.addActor(new Chicken(), farmMap.at(4, 4));
         farmMap.addActor(new Cow(), farmMap.at(6, 2));
 

@@ -18,6 +18,12 @@ public class DryingRack extends ProcessingFacility {
         super('R', "Drying Rack");
     }
 
+    /**
+     * Wraps a product in a dried processing layer.
+     *
+     * @param product the product to dry
+     * @return the dried product
+     */
     @Override
     public Product wrap(Product product) {
         return new DriedProduct(product);

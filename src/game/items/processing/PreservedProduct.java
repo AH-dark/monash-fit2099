@@ -20,11 +20,23 @@ public class PreservedProduct extends ProcessedProduct {
         super(preceding);
     }
 
+    /**
+     * Returns the display modifier for this processing layer.
+     *
+     * @return the preserved modifier
+     */
     @Override
     protected String modifier() {
         return "Preserved";
     }
 
+    /**
+     * Restores health and appends this layer's consumption text.
+     *
+     * @param actor the actor consuming the product
+     * @param precedingText the text returned by the preceding product
+     * @return the combined consumption text
+     */
     @Override
     protected String applyLayerEffect(Actor actor, String precedingText) {
         actor.heal(1);

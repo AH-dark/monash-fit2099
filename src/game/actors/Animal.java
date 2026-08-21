@@ -22,6 +22,9 @@ import java.util.TreeMap;
  * Modified by:
  */
 public abstract class Animal extends Actor implements Feedable {
+    /**
+     * Behaviours available to this animal, ordered by priority.
+     */
     protected final Map<Integer, Behaviour<Actor, Action>> behaviours = new TreeMap<>();
 
     /**

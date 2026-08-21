@@ -48,7 +48,8 @@ public class WanderBehaviour implements Behaviour<Actor, Action> {
         List<Action> moves = new ArrayList<>();
         for (Exit exit : location.getExits()) {
             if (exit.getDestination().canActorEnter(entity)) {
-                Action move = exit.getDestination().getMoveAction(entity, exit.getName(), exit.getHotKey());
+                Action move = exit.getDestination()
+                        .getMoveAction(entity, exit.getName(), exit.getHotKey());
                 if (move != null) {
                     moves.add(move);
                 }

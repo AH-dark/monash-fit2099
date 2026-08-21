@@ -13,6 +13,12 @@ import edu.monash.fit2099.engine.positions.GameMap;
  */
 public class QuitAction extends Action {
     /**
+     * Constructor.
+     */
+    public QuitAction() {
+    }
+
+    /**
      * Removes the farmer from the map.
      *
      * @param actor the actor leaving the valley

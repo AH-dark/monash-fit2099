@@ -22,11 +22,23 @@ public class DriedProduct extends ProcessedProduct {
         super(preceding);
     }
 
+    /**
+     * Returns the display modifier for this processing layer.
+     *
+     * @return the dried modifier
+     */
     @Override
     protected String modifier() {
         return "Dried";
     }
 
+    /**
+     * Restores stamina and appends this layer's consumption text.
+     *
+     * @param actor the actor consuming the product
+     * @param precedingText the text returned by the preceding product
+     * @return the combined consumption text
+     */
     @Override
     protected String applyLayerEffect(Actor actor, String precedingText) {
         actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.INCREASE, 2);

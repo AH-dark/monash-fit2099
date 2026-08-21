@@ -18,6 +18,12 @@ public class PreservesJar extends ProcessingFacility {
         super('J', "Preserves Jar");
     }
 
+    /**
+     * Wraps a product in a preserved processing layer.
+     *
+     * @param product the product to preserve
+     * @return the preserved product
+     */
     @Override
     public Product wrap(Product product) {
         return new PreservedProduct(product);
