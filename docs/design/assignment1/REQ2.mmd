@@ -1,0 +1,157 @@
+classDiagram
+direction TB
+
+class GameEntity {
+    <<abstract>>
+    -Map statistics
+    +getStatistic(Enum name) int
+    +modifyStatistic(Enum name, StatisticOperations operation, int value) void
+    +modifyStatisticMaximum(Enum name, StatisticOperations operation, int value) void
+}
+
+class Actor {
+    <<abstract>>
+    -Inventory inventory
+    +getInventory() Inventory
+    +heal(int points) void
+}
+
+class ActorStatistics {
+    <<enumeration>>
+    HEALTH
+    STAMINA
+}
+
+class Inventory {
+    -List~Item~ items
+    +add(Item item) void
+    +remove(Item item) void
+    +getItems() List~Item~
+}
+
+class Ground {
+    <<abstract>>
+    +allowableActions(Actor actor, Location location, String direction) ActionList
+}
+
+class Crop {
+    <<abstract>>
+    #Random random
+    #Crop(char displayChar, String name)
+    #Crop(char displayChar, String name, Random random)
+    +allowableActions(Actor actor, Location location, String direction) ActionList
+}
+
+class ParsnipCrop {
+    +ParsnipCrop()
+    +ParsnipCrop(Random random)
+    +staminaCost() int
+    +harvest(Actor actor, Location location) String
+}
+
+class TomatoCrop {
+    +TomatoCrop()
+    +TomatoCrop(Random random)
+    +staminaCost() int
+    +harvest(Actor actor, Location location) String
+}
+
+class Harvestable {
+    <<interface>>
+    +staminaCost() int
+    +harvest(Actor actor, Location location) String
+}
+
+class Action {
+    <<abstract>>
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class HarvestAction {
+    -Location target
+    -Harvestable crop
+    -String direction
+    +HarvestAction(Location target, Harvestable crop, String direction)
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class Item {
+    <<abstract>>
+    +allowableActions(Actor owner, GameMap map) ActionList
+}
+
+class Product {
+    <<abstract>>
+    #Product(String name, char displayChar)
+    +allowableActions(Actor owner, GameMap map) ActionList
+}
+
+class RawParsnip {
+    +RawParsnip()
+    +consume(Actor actor) String
+}
+
+class RawTomato {
+    +RawTomato()
+    +consume(Actor actor) String
+}
+
+class Consumable {
+    <<interface>>
+    +consume(Actor actor) String
+}
+
+class ConsumeAction {
+    -Item item
+    -Consumable product
+    +ConsumeAction(Item item, Consumable product)
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class Location {
+    -Ground ground
+    -List~Item~ items
+    +setGround(Ground ground) void
+    +addItem(Item item) void
+    +getNearbyLocations(int radius) List~Location~
+}
+
+GameEntity <|-- Actor
+GameEntity <|-- Ground
+GameEntity <|-- Item
+Ground <|-- Crop
+Crop <|-- ParsnipCrop
+Crop <|-- TomatoCrop
+Crop ..|> Harvestable
+Action <|-- HarvestAction
+Item <|-- Product
+Product <|-- RawParsnip
+Product <|-- RawTomato
+Product ..|> Consumable
+Action <|-- ConsumeAction
+Actor *-- "1" Inventory
+Inventory o-- "0..*" Item : carries
+Location --> "1" Ground : current ground
+Location o-- "0..*" Item : ground items
+Crop ..> HarvestAction : creates
+HarvestAction --> "1" Location : target
+HarvestAction --> "1" Harvestable : delegates harvest
+HarvestAction ..> ActorStatistics : reads and reduces SP
+ParsnipCrop ..> RawParsnip : creates 1 plus 0..1 nearby
+TomatoCrop ..> RawTomato : creates 2
+Crop ..> Product : yields
+ParsnipCrop ..> Location : replaces crop and may drop nearby
+TomatoCrop ..> Location : replaces crop
+Product ..> ConsumeAction : creates for carried product
+ConsumeAction --> "1" Item : exact inventory entry
+ConsumeAction --> "1" Consumable : delegates effect
+ConsumeAction ..> Inventory : removes exact item
+RawParsnip ..> Actor : heals 1 HP
+RawTomato ..> ActorStatistics : raises max HEALTH by 2
+TomatoCrop ..> ActorStatistics : raises max STAMINA by 1
+
+note for ParsnipCrop "Injected Random makes both the extra-drop branch and the selected nearby Location deterministic in tests."
+note for TomatoCrop "Harvest cost, yield and maximum-stat effect remain crop-specific; HarvestAction knows only Harvestable."

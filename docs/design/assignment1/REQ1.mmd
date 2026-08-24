@@ -1,0 +1,177 @@
+classDiagram
+direction LR
+
+class GameEntity {
+    <<abstract>>
+    -Map statistics
+    -Set abilitySet
+    +addNewStatistic(Enum name, Statistic statistic) void
+    +modifyStatistic(Enum name, StatisticOperations operation, int value) void
+    +getStatistic(Enum name) int
+    +getMaximumStatistic(Enum name) int
+    +hasAbility(Enum ability) boolean
+    +enableAbility(Enum ability) void
+}
+
+class Actor {
+    <<abstract>>
+    #String name
+    -Inventory inventory
+    +Actor(String name, char displayChar, int hitPoints)
+    +getInventory() Inventory
+    +playTurn(ActionList actions, Action lastAction, GameMap map, Display display) Action
+    +hasAbility(Enum ability) boolean
+}
+
+class Farmer {
+    +Farmer(String name)
+    +playTurn(ActionList actions, Action lastAction, GameMap map, Display display) Action
+    +toString() String
+}
+
+class ActorStatistics {
+    <<enumeration>>
+    HEALTH
+    STAMINA
+    MANA
+}
+
+class BaseStatistic {
+    -int maximumPoints
+    -int points
+    +BaseStatistic(int maximumPoints)
+    +increase(Integer points) void
+    +decrease(Integer points) void
+    +get() Integer
+    +getMaximum() Integer
+}
+
+class Inventory {
+    -List~Item~ items
+    +add(Item item) void
+    +remove(Item item) void
+    +getItems() List~Item~
+}
+
+class Item {
+    <<abstract>>
+    -String name
+    -char displayChar
+    +makePortable() void
+}
+
+class Hoe {
+    +Hoe()
+}
+
+class WateringCan {
+    +WateringCan()
+}
+
+class ToolAbility {
+    <<enumeration>>
+    CAN_TILL
+    CAN_WATER
+}
+
+class Ground {
+    <<abstract>>
+    -char displayChar
+    -String name
+    +allowableActions(Actor actor, Location location, String direction) ActionList
+}
+
+class Dirt {
+    +Dirt()
+    +tilledResult() Ground
+    +wateredResult() Ground
+    +allowableActions(Actor actor, Location location, String direction) ActionList
+}
+
+class Soil {
+    +Soil()
+}
+
+class Puddle {
+    +Puddle()
+}
+
+class Tillable {
+    <<interface>>
+    +tilledResult() Ground
+}
+
+class Waterable {
+    <<interface>>
+    +wateredResult() Ground
+}
+
+class Action {
+    <<abstract>>
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class TillAction {
+    -Location target
+    -Tillable tillable
+    +TillAction(Location target, Tillable tillable)
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class WaterAction {
+    -Location target
+    -Waterable waterable
+    +WaterAction(Location target, Waterable waterable)
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class Location {
+    -Ground ground
+    +getGround() Ground
+    +setGround(Ground ground) void
+}
+
+GameEntity <|-- Actor
+GameEntity <|-- Item
+GameEntity <|-- Ground
+Actor <|-- Farmer
+Actor *-- "1" Inventory
+Inventory o-- "0..*" Item : carries
+Item <|-- Hoe
+Item <|-- WateringCan
+Ground <|-- Dirt
+Ground <|-- Soil
+Ground <|-- Puddle
+Dirt ..|> Tillable
+Dirt ..|> Waterable
+Action <|-- TillAction
+Action <|-- WaterAction
+Location --> "1" Ground : current ground
+TillAction --> "1" Location : target
+TillAction --> "1" Tillable : delegates transform
+WaterAction --> "1" Location : target
+WaterAction --> "1" Waterable : delegates transform
+Dirt ..> TillAction : creates underfoot
+Dirt ..> WaterAction : creates underfoot
+Dirt ..> Soil : creates
+Dirt ..> Puddle : creates
+Tillable ..> Ground : returns
+Waterable ..> Ground : returns
+Farmer ..> Hoe : creates at start
+Farmer ..> WateringCan : creates at start
+Farmer ..> BaseStatistic : creates SP 20
+GameEntity o-- "0..*" BaseStatistic : statistics
+GameEntity ..> ActorStatistics : keys statistics
+Hoe ..> ToolAbility : enables CAN_TILL
+WateringCan ..> ToolAbility : enables CAN_WATER
+TillAction ..> ToolAbility : checks CAN_TILL
+WaterAction ..> ToolAbility : checks CAN_WATER
+TillAction ..> ActorStatistics : reads and reduces SP
+WaterAction ..> ActorStatistics : reads and reduces SP
+
+note for Farmer "Actor creates HEALTH=100; Farmer adds STAMINA=20 and restores 1 SP at the start of each playTurn."
+note for Dirt "Actions are offered only when direction is empty, which the engine uses for the tile under the actor."
+

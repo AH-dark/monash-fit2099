@@ -1,0 +1,9 @@
+Foundation models used
+======================
+
+1. Claude Fable 5 (Anthropic), accessed through Claude Code, was used to
+   review the object-oriented design structure, JavaDoc documentation,
+   and Gradle-based Java compilation environment.
+
+2. OpenAI GPT-5.6 Sol, accessed through Codex, was used to configure the
+   Mermaid diagram compilation environment and related tooling.

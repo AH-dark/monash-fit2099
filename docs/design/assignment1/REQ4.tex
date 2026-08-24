@@ -1,0 +1,41 @@
+\section{REQ4: Recursive Artisan Processing}
+
+\subsection{Classes in this feature}
+
+REQ4 reuses the common abstract \texttt{Product} and introduces abstract \texttt{ProcessedProduct} with concrete \texttt{PreservedProduct} and \texttt{DriedProduct}. Abstract \texttt{ProcessingFacility} is specialised by \texttt{PreservesJar} and \texttt{DryingRack}; \texttt{ProcessAction} coordinates processing. Existing \texttt{Consumable}, \texttt{ConsumeAction}, engine \texttt{Item}, \texttt{Inventory}, \texttt{Ground}, \texttt{Location}, \texttt{Action}, and \texttt{Actor} complete the integration.
+
+\subsection{Roles and responsibilities}
+
+\texttt{Product} is the common abstraction for both raw and processed inventory objects. Because it extends \texttt{Item} and implements \texttt{Consumable}, a processed object remains portable, consumable, and eligible for another round of processing without adapters.
+
+\texttt{ProcessedProduct} is a recursive Decorator. Each instance has exactly one final \texttt{Product preceding} reference and no other representation of processing history. Its final \texttt{consume} method delegates to \texttt{preceding.consume} exactly once, then calls the current layer's \texttt{applyLayerEffect}. Its \texttt{toString} similarly obtains the preceding name recursively and prefixes the current \texttt{modifier}. Concrete wrappers therefore own only one layer's modifier and effect: preservation heals one HP and appends its message, while drying restores two SP and appends its message.
+
+\texttt{ProcessingFacility} owns action discovery and the abstract factory method \texttt{wrap(Product)}. A concrete facility owns the choice of wrapper it creates. \texttt{ProcessAction} owns the inventory transaction: create a new outer product through the facility, remove the selected item reference, and add the new wrapper.
+
+\subsection{Integration with the existing engine}
+
+Facilities are \texttt{Ground} objects and reject entry through \texttt{canActorEnter}. From an adjacent tile, their ground \texttt{allowableActions} hook examines carried items. It asks each \texttt{Item} for the abstract \texttt{Product} capability using \texttt{asCapability(Product.class)}. This engine-supported capability query works for an abstract class and avoids a cast or \texttt{instanceof}. For every raw or already processed Product, the facility creates a \texttt{ProcessAction} holding both the exact inventory item and its Product view.
+
+Consumption needs no processed-specific action. The inherited \texttt{Product.allowableActions} creates the ordinary \texttt{ConsumeAction}; dynamic dispatch reaches either a raw implementation or the final recursive implementation in \texttt{ProcessedProduct}. The standard Actor inventory and statistic APIs handle replacement and effects.
+
+\subsection{Runtime interaction and flow}
+
+Suppose a raw Parsnip is first preserved and then dried. The jar returns a new \texttt{PreservedProduct(rawParsnip)}. The action removes the raw outer inventory entry and adds that wrapper; the raw object is not destroyed because it is now the wrapper's preceding Product. The rack then returns a new \texttt{DriedProduct(preservedProduct)} and makes the same replacement. The resulting graph is a chain, not a flattened record.
+
+Naming walks from the outer object inward, producing ``Dried Preserved Parsnip''. Consumption delegates inward before unwinding: the raw Parsnip effect and text occur first, followed by the preserved effect, then the dried effect. Thus names and effects are both derived from the same layer nesting and cannot drift from a separate history structure. The displayed name presents newest-to-oldest layers, while execution presents base-to-newest effects; both orders are deterministic consequences of the recursive object graph.
+
+Every processing operation constructs exactly one new wrapper containing exactly one preceding Product. There is no depth condition, so the outer Product remains eligible for the next facility. Ten or more layers work by repeating the same constant local operation; later naming or consumption recursively traverses the chain. Practical depth is bounded only by ordinary memory and call-stack limits, not an artificial game rule.
+
+\subsection{Why this design}
+
+The recursive Decorator directly models the requirement that processing can be repeated and effects accumulate. OCP is central: adding a processing method means adding one \texttt{ProcessedProduct} subclass and one facility subclass. Existing raw products, wrappers, \texttt{ProcessAction}, and the abstract facility need no modification. DIP is visible twice: the action depends on \texttt{ProcessingFacility} and \texttt{Product}, while the base wrapper depends only on Product. SRP keeps discovery/factory policy in facilities, inventory replacement in the action, recursion in \texttt{ProcessedProduct}, and individual effects in concrete layers. Shared traversal and action discovery are written once (DRY), while each layer has only one reference and two small methods (KISS). This produces high cohesion and low coupling.
+
+\subsection{Alternatives and trade-offs}
+
+A mutable counter, collection, stack, or array of processing records was rejected because it would duplicate the object structure and invite name/effect ordering bugs. A \texttt{ProcessType} enum, flags, or encoded name string would require switches, \texttt{instanceof}, or string parsing whenever a method is added, violating OCP. Mutating the original raw product was also rejected because one class would accumulate every facility's state and behaviour, and each operation would no longer create the required new object.
+
+The Decorator allocates one object per layer and name/consumption traversal is linear in the number of layers. Extremely deep chains could eventually exhaust the Java call stack, and the immutable preceding reference makes unprocessing unsupported. These costs are modest for game-scale chains and buy a much clearer, type-safe model with no synchronised history fields.
+
+\subsection{Future maintainability}
+
+To add smoking, for example, a developer adds \texttt{SmokedProduct} with its modifier and layer effect, then adds a \texttt{Smoker} whose \texttt{wrap} constructs it. The existing Product hierarchy automatically supplies consumption and reprocessing, and \texttt{ProcessAction} still performs the same replacement. No existing raw product, processed product, action, or facility class must be edited, so extension remains local even after many processing methods are added.

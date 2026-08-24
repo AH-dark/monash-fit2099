@@ -1,0 +1,146 @@
+classDiagram
+direction TB
+
+class GameEntity {
+    <<abstract>>
+    +asCapability(Class type) Optional
+    +modifyStatistic(Enum name, StatisticOperations operation, int value) void
+}
+
+class Actor {
+    <<abstract>>
+    -Inventory inventory
+    +getInventory() Inventory
+    +heal(int points) void
+}
+
+class Inventory {
+    -List~Item~ items
+    +add(Item item) void
+    +remove(Item item) void
+    +getItems() List~Item~
+}
+
+class Item {
+    <<abstract>>
+    +allowableActions(Actor owner, GameMap map) ActionList
+}
+
+class Consumable {
+    <<interface>>
+    +consume(Actor actor) String
+}
+
+class Product {
+    <<abstract>>
+    #Product(String name, char displayChar)
+    +allowableActions(Actor owner, GameMap map) ActionList
+}
+
+class ProcessedProduct {
+    <<abstract>>
+    -Product preceding
+    #ProcessedProduct(Product preceding)
+    #modifier() String
+    #applyLayerEffect(Actor actor, String precedingText) String
+    +consume(Actor actor) String
+    +toString() String
+}
+
+class PreservedProduct {
+    +PreservedProduct(Product preceding)
+    #modifier() String
+    #applyLayerEffect(Actor actor, String precedingText) String
+}
+
+class DriedProduct {
+    +DriedProduct(Product preceding)
+    #modifier() String
+    #applyLayerEffect(Actor actor, String precedingText) String
+}
+
+class ConsumeAction {
+    -Item item
+    -Consumable product
+    +ConsumeAction(Item item, Consumable product)
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class Ground {
+    <<abstract>>
+    +canActorEnter(Actor actor) boolean
+    +allowableActions(Actor actor, Location location, String direction) ActionList
+}
+
+class ProcessingFacility {
+    <<abstract>>
+    #ProcessingFacility(char displayChar, String name)
+    +wrap(Product product) Product
+    +canActorEnter(Actor actor) boolean
+    +allowableActions(Actor actor, Location location, String direction) ActionList
+}
+
+class PreservesJar {
+    +PreservesJar()
+    +wrap(Product product) Product
+}
+
+class DryingRack {
+    +DryingRack()
+    +wrap(Product product) Product
+}
+
+class Action {
+    <<abstract>>
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class ProcessAction {
+    -ProcessingFacility facility
+    -Item item
+    -Product product
+    -String direction
+    +ProcessAction(ProcessingFacility facility, Item item, Product product, String direction)
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class Location {
+    -Ground ground
+}
+
+GameEntity <|-- Actor
+GameEntity <|-- Item
+GameEntity <|-- Ground
+Item <|-- Product
+Product ..|> Consumable
+Product <|-- ProcessedProduct
+ProcessedProduct <|-- PreservedProduct
+ProcessedProduct <|-- DriedProduct
+ProcessedProduct --> "1" Product : preceding
+Action <|-- ConsumeAction
+Ground <|-- ProcessingFacility
+ProcessingFacility <|-- PreservesJar
+ProcessingFacility <|-- DryingRack
+Action <|-- ProcessAction
+Actor *-- "1" Inventory
+Inventory o-- "0..*" Item : carries
+Location --> "1" Ground : facility tile
+Product ..> ConsumeAction : creates
+ConsumeAction --> "1" Item : exact outer item
+ConsumeAction --> "1" Consumable : delegates consumption
+ProcessingFacility ..> Product : queries abstract capability
+ProcessingFacility ..> ProcessAction : creates per carried Product
+ProcessAction --> "1" ProcessingFacility : delegates wrapping
+ProcessAction --> "1" Product : selected capability
+ProcessAction --> "1" Item : selected inventory entry
+ProcessAction ..> Inventory : replaces item with wrapper
+PreservesJar ..> PreservedProduct : creates
+DryingRack ..> DriedProduct : creates
+PreservedProduct ..> Actor : heals after delegation
+DriedProduct ..> Actor : restores SP after delegation
+
+note for ProcessedProduct "Recursive Decorator: every wrapper stores exactly one preceding Product. final consume delegates inward once, then applies this layer; toString prefixes this layer's modifier."
+note for ProcessingFacility "An adjacent facility discovers Product through asCapability and wrap creates one new outer object. No counter, array, stack, enum, processing-history collection, instanceof or name parsing is used."

@@ -1,0 +1,35 @@
+\section{REQ1: A Brand New Day}
+
+\subsection{Classes in this feature}
+
+REQ1 introduces the player-controlled \texttt{Farmer}; the portable \texttt{Hoe} and \texttt{WateringCan}; the \texttt{ToolAbility} enumeration; the \texttt{Dirt}, \texttt{Soil}, and \texttt{Puddle} grounds; the \texttt{Tillable} and \texttt{Waterable} capability interfaces; and the \texttt{TillAction} and \texttt{WaterAction}. The relevant engine types are \texttt{Actor}, \texttt{Item}, \texttt{Inventory}, \texttt{Ground}, \texttt{Location}, \texttt{Action}, \texttt{ActorStatistics}, and \texttt{BaseStatistic}.
+
+\subsection{Roles and responsibilities}
+
+\texttt{Farmer} owns player-specific initialisation and turn presentation. Its \texttt{Actor} constructor establishes 100 HEALTH, after which the farmer adds a STAMINA statistic with a maximum and initial value of 20. It also creates the two starting tools. At the start of each \texttt{playTurn}, one SP is restored through the engine statistic API, which automatically clamps the value to the current maximum; the farmer then prints current HP, SP, and inventory.
+
+The tools contain no farming algorithm. Each is a portable \texttt{Item} that enables one value of \texttt{ToolAbility}: \texttt{CAN\_TILL} or \texttt{CAN\_WATER}. \texttt{Dirt} describes the transformations it supports by implementing both ground capability interfaces. Its \texttt{tilledResult} creates \texttt{Soil}, while \texttt{wateredResult} creates \texttt{Puddle}. The two action classes coordinate validation, SP deduction, replacement of the target location's ground, and user-facing messages. \texttt{Soil} and \texttt{Puddle} are cohesive result grounds and currently require no additional behaviour.
+
+\subsection{Integration with the existing engine}
+
+The design uses engine extension points rather than changing engine code. \texttt{Farmer} inherits the inventory and statistic operations from \texttt{Actor}/\texttt{GameEntity}. The final \texttt{Actor.hasAbility} method already searches every carried item, so a hoe in the inventory transparently grants \texttt{CAN\_TILL}; the farmer does not need tool-specific inventory searching. \texttt{Dirt.allowableActions} participates in the normal ground menu hook. The engine supplies an empty direction for the actor's current tile and a named direction for neighbouring tiles, so \texttt{Dirt} creates its two actions only when \texttt{direction.isEmpty()}. \texttt{Location.setGround} performs the actual terrain replacement, and each action follows the standard \texttt{Action.execute}/\texttt{menuDescription} protocol.
+
+\subsection{Runtime interaction and flow}
+
+Every turn on Dirt, both actions are placed in the menu. They remain visible even when a tool is missing or current SP is below the cost of two. If the farmer selects one, the action checks the corresponding inventory-provided ability and SP. On success it deducts two SP, asks the injected \texttt{Tillable} or \texttt{Waterable} object for a replacement \texttt{Ground}, and installs that ground at the stored \texttt{Location}. On failure it returns an explanatory message without deducting SP or changing terrain. Offering the action first and validating in \texttt{execute} makes the unavailable outcome visible to the player instead of silently hiding a feature.
+
+Only the tile beneath the farmer is eligible because action creation is gated by the direction argument. This is preferable to calculating coordinates in each action: the engine has already resolved which location is current and which is adjacent.
+
+\subsection{Why this design}
+
+\texttt{Tillable} and \texttt{Waterable} express what a ground can do, rather than asking whether it is specifically \texttt{Dirt}. This supports OCP: a future \texttt{Stone} could implement \texttt{Tillable} and return \texttt{Gravel} without any change to \texttt{TillAction}. It also supports DIP because the actions depend on small contracts, not concrete ground classes. Responsibilities remain cohesive: tools advertise abilities, grounds define transformation results, actions manage a single interaction, and the farmer manages its turn. The engine's existing inventory ability lookup is reused, satisfying DRY and keeping coupling low. The short, explicit flow and two small interfaces also follow KISS. These boundaries apply SRP while permitting new implementations through OCP.
+
+\subsection{Alternatives and trade-offs}
+
+A direct \texttt{instanceof Dirt} check in each action was rejected because it would couple actions to one ground and require modification for every new valid terrain. A single configurable \texttt{TransformGroundAction} with a ground-type enum was also rejected: it would centralise unrelated abilities, costs, messages, and results in one branching class. Suppressing actions when SP or a tool is missing would shorten the menu but would remove the required failure feedback.
+
+The chosen design has some deliberate duplication between tilling and watering: both actions perform a two-SP guard and location replacement. Extracting this small sequence would add an abstraction before the behaviours actually diverge. Keeping two readable classes is the simpler trade-off, although a shared action template could become worthwhile if many identical transformations are added.
+
+\subsection{Future maintainability}
+
+Adding a new tillable or waterable ground requires implementing the relevant interface and returning its result. Adding another qualifying tool only requires enabling the existing enum value. A genuinely new operation can receive its own small capability, ability, and action without altering existing operations. Thus future changes are local, and variants such as \texttt{Stone} to \texttt{Gravel} do not create a growing central condition or dependency on \texttt{Dirt}.

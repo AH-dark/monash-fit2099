@@ -1,0 +1,40 @@
+\section{REQ3: Animals and Feeding}
+
+\subsection{Classes in this feature}
+
+REQ3 introduces abstract \texttt{Animal}, concrete \texttt{Chicken} and \texttt{Cow}, and reusable \texttt{WanderBehaviour}, which implements the engine \texttt{Behaviour} contract. Feeding uses the \texttt{Feedable} and \texttt{FarmerFood} interfaces with \texttt{FeedAction}. Existing \texttt{RawParsnip} and \texttt{RawTomato} become farmer food, while the new portable \texttt{Egg} and \texttt{Milk} items represent animal products. The key engine collaborators are \texttt{Actor}, \texttt{Action}, \texttt{Item}, \texttt{Inventory}, \texttt{Location}, and \texttt{GameMap}.
+
+\subsection{Roles and responsibilities}
+
+\texttt{Animal} owns characteristics shared by autonomous farm animals. It is an \texttt{Actor}, implements \texttt{Feedable}, and maintains an ordered map of behaviours. Its \texttt{playTurn} asks behaviours in priority order for an action and falls back to \texttt{DoNothingAction}. It does not contain path selection. \texttt{WanderBehaviour} owns that separate concern: it gathers enterable exits, uses the engine to create their movement actions, and randomly selects one. Consequently the same wandering policy can be reused by another Actor without inheriting Animal.
+
+\texttt{Chicken} and \texttt{Cow} own the effects that vary by animal. \texttt{FarmerFood} provides the independent food effect on the farmer, which \texttt{RawParsnip} and \texttt{RawTomato} implement. \texttt{FeedAction} coordinates one feeding transaction but delegates both effects. \texttt{Egg} and \texttt{Milk} deliberately contain only item identity, display character, and portability because the requirement gives them no consumption or other special behaviour.
+
+\subsection{Integration with the existing engine}
+
+Animals integrate through \texttt{Actor.playTurn}; no world-loop modification is needed. \texttt{WanderBehaviour} uses \texttt{Location.getExits}, \texttt{canActorEnter}, and \texttt{getMoveAction}, preserving all engine movement rules. Injected random sources make both wandering and drops controllable in tests.
+
+The engine asks each carried item for actions against an adjacent actor. Raw food uses this \texttt{Item.allowableActions(Actor, Location)} hook and queries \texttt{location.getActorAs(Feedable.class)}. A \texttt{FeedAction} is created only when that capability is present. Therefore, with no qualifying food in the farmer's inventory, no item can contribute a feed action. No special scan in \texttt{Farmer}, \texttt{Animal}, or the world is required.
+
+\subsection{Runtime interaction and flow}
+
+For every carried raw food and adjacent Feedable actor, the menu contains one action for that exact food item. The action is offered even when current SP is below two. If selected while tired, it reports failure and leaves SP, food, and both actors unchanged. Otherwise it deducts two SP, invokes \texttt{Feedable.applyFeedEffect}, invokes \texttt{FarmerFood.applyFoodEffectOnFarmer}, removes the exact food item, and combines the two returned message fragments.
+
+The current interaction policy passes the farmer's map location to the animal effect so rewards drop near the farmer and are practical to collect. A Chicken heals itself by three and drops one Egg plus a 50-percent chance of a second, so
+the multiplicity is 1..2. A Cow heals itself by five and drops exactly one Milk. The food axis is independent: Parsnip increases the farmer's maximum STAMINA by one, whereas Tomato increases maximum HEALTH by two. The action retains the target location supplied by the engine as interaction context; the present drop policy does not otherwise need that reference.
+
+\subsection{Why this design}
+
+There are two orthogonal reasons feeding varies: animal species and food type. \texttt{Feedable} models the animal axis and \texttt{FarmerFood} models the food axis. \texttt{FeedAction} composes one implementation of each at runtime. Adding Chicken--Tomato, Cow--Parsnip, or future combinations therefore requires no central matrix of conditions. This is OCP and DIP: the coordinator depends on interfaces, while concrete classes can grow independently.
+
+SRP separates turn selection, wandering, species effects, food effects, and transaction ordering. Each unit is cohesive and reusable. Using the existing item-to-adjacent-actor hook and capability query avoids duplicate inventory and type-checking logic (DRY). The flow is also KISS: one guard followed by two delegated effects and one identity-based removal. Coupling is limited to the two small contracts and normal engine abstractions.
+
+\subsection{Alternatives and trade-offs}
+
+A nested condition such as ``if Chicken and Tomato'' was rejected because every new animal multiplies the cases for every food and forces existing code to change. Letting each animal scan the farmer's inventory was also rejected: it would couple autonomous Actors to player storage, duplicate engine action discovery, and obscure which item is consumed. Placing wandering directly in \texttt{Animal.playTurn} would prevent reuse and mix policy with scheduling.
+
+The chosen composition makes \texttt{FeedAction} hold several references, and each compatible food creates its own menu entry. A large inventory could make the menu verbose, but it keeps the selected identity and outcome unambiguous. The current stored target-location reference is redundant under the farmer-centred drop policy; it is a small cost and could be removed if that policy becomes permanent.
+
+\subsection{Future maintainability}
+
+A new animal extends \texttt{Animal} and supplies one feed effect. A new food implements \texttt{FarmerFood} and uses the same item hook. New movement policies implement \texttt{Behaviour} and can be inserted at a priority. Existing animals, foods, and \texttt{FeedAction} remain closed to those extensions. Egg and Milk can later gain capabilities or actions without changing the feeding design.

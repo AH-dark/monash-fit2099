@@ -1,0 +1,39 @@
+\section{REQ2: The First Harvest}
+
+\subsection{Classes in this feature}
+
+REQ2 adds the abstract \texttt{Crop} ground with concrete \texttt{ParsnipCrop} and \texttt{TomatoCrop}; the \texttt{Harvestable} interface and \texttt{HarvestAction}; the abstract \texttt{Product} item with \texttt{RawParsnip} and \texttt{RawTomato}; and the \texttt{Consumable} interface with \texttt{ConsumeAction}. It integrates these types with engine \texttt{Ground}, \texttt{Location}, \texttt{Action}, \texttt{Item}, \texttt{Inventory}, \texttt{Actor}, and \texttt{ActorStatistics}.
+
+\subsection{Roles and responsibilities}
+
+\texttt{Crop} contains behaviour shared by all harvestable crop grounds. It stores an injectable \texttt{Random} source and uses \texttt{allowableActions} to create a \texttt{HarvestAction} for a crop under or adjacent to the farmer. Each concrete crop owns its variable rules through \texttt{staminaCost} and \texttt{harvest}: yield, replacement ground, random drop, and any statistic effect therefore remain together.
+
+\texttt{HarvestAction} knows how to perform the common transaction: compare current SP with the cost supplied by \texttt{Harvestable}, deduct precisely that cost, and delegate the harvest. It does not identify a crop type. Abstract \texttt{Product} makes all produce portable and supplies a consume action while leaving the effect abstract through \texttt{Consumable}. \texttt{RawParsnip} heals one HP; \texttt{RawTomato} raises maximum HEALTH by two. Finally, \texttt{ConsumeAction} applies a selected object's consumable effect and removes that exact outer \texttt{Item} from inventory.
+
+\subsection{Integration with the existing engine}
+
+Inheritance from \texttt{Ground} lets crops use the normal engine action hook. The hook receives both the crop's \texttt{Location} and its direction from the actor, so the action can target the current or an adjacent crop and describe the direction without reimplementing map traversal. Harvesting adds products through \texttt{Actor.getInventory}; a harvested location returns to \texttt{Dirt} through \texttt{Location.setGround}. Nearby bonus produce is placed with \texttt{Location.addItem}, making it available to the engine's normal pickup mechanism.
+
+\texttt{Product} extends \texttt{Item}, so inventory identity, portability, display, pickup, and drop behaviour come from the engine. Its carried-item \texttt{allowableActions(Actor, GameMap)} hook creates \texttt{ConsumeAction(this, this)}: the first reference is the concrete item to remove and the second is its \texttt{Consumable} capability. Effects use the engine's bounded statistic operations rather than exposing or duplicating statistic state.
+
+\subsection{Runtime interaction and flow}
+
+When a crop contributes an action, \texttt{HarvestAction.execute} first asks the \texttt{Harvestable} for its cost. Parsnip costs one SP. On success it adds one \texttt{RawParsnip} to inventory, changes the crop tile to Dirt, and makes one 50-percent decision. If true and at least one nearby location exists, it chooses one uniformly and drops one additional RawParsnip there. Tomato costs two SP, adds exactly two \texttt{RawTomato} objects, changes the tile to Dirt, and raises maximum STAMINA by one. The engine's maximum-stat operation also restores the current statistic to its new maximum.
+
+The random source is constructor-injectable. Tests can pass a seeded or controlled \texttt{Random}, exercise both boolean outcomes, and assert inventory yield, nearby item count, and the selected tile without relying on chance. This avoids a global random singleton and keeps tests repeatable.
+
+For consumption, the chosen product creates an action holding its own item identity. The action calls \texttt{consume} and then removes that same reference. This matters when several identically named tomatoes are present: deleting by name or ``first matching type'' could remove a different object.
+
+\subsection{Why this design}
+
+The design separates the stable algorithm from variable crop rules. This is the Template Method idea expressed through a small interface and delegation: \texttt{HarvestAction} supplies the common guard, while polymorphic crops supply cost and outcome. It follows OCP because a new crop implements \texttt{Harvestable} without changing the action, and DIP because the action depends on that contract. SRP gives the action orchestration, crops agricultural rules, products effects, and inventory ownership to the engine. Shared action creation and portability in \texttt{Crop} and \texttt{Product} avoid repetition (DRY), while the shallow hierarchy keeps the design understandable (KISS). These focused classes have high cohesion and only small, explicit dependencies.
+
+\subsection{Alternatives and trade-offs}
+
+A switch in \texttt{HarvestAction} over Parsnip and Tomato was rejected because cost, yield, random behaviour, and stat effects would accumulate in one class and violate OCP. Storing crop rules in enums or parallel maps was also rejected: it would separate data from behaviour and still need branches for non-uniform effects. A generic ``consume any matching item'' action was rejected because it would lose exact inventory identity.
+
+The main cost is one class per meaningful crop or product variant. Also, \texttt{Crop} carries a random source even when a crop such as Tomato does not currently use it. This small uniformity cost is preferable to hard-wired global randomness and keeps random crops testable.
+
+\subsection{Future maintainability}
+
+A new crop supplies constructors, \texttt{staminaCost}, and \texttt{harvest}; a new edible product extends \texttt{Product} and implements \texttt{consume}. Neither existing action changes. A new harvest effect can use existing Actor and Location APIs locally in that crop, while new non-food products may still share the Product abstraction for inventory and later processing.

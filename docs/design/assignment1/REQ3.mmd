@@ -1,0 +1,164 @@
+classDiagram
+direction TB
+
+class GameEntity {
+    <<abstract>>
+    -Map statistics
+    +modifyStatistic(Enum name, StatisticOperations operation, int value) void
+    +modifyStatisticMaximum(Enum name, StatisticOperations operation, int value) void
+}
+
+class Actor {
+    <<abstract>>
+    #String name
+    -Inventory inventory
+    +getInventory() Inventory
+    +playTurn(ActionList actions, Action lastAction, GameMap map, Display display) Action
+    +heal(int points) void
+}
+
+class Farmer {
+    +Farmer(String name)
+}
+
+class Animal {
+    <<abstract>>
+    #Map behaviours
+    #Animal(String name, char displayChar, int hitPoints)
+    +playTurn(ActionList actions, Action lastAction, GameMap map, Display display) Action
+    +toString() String
+}
+
+class Chicken {
+    #Random random
+    +Chicken()
+    +Chicken(Random random)
+    +applyFeedEffect(Actor farmer, Location animalLocation) String
+}
+
+class Cow {
+    #Random random
+    +Cow()
+    +Cow(Random random)
+    +applyFeedEffect(Actor farmer, Location animalLocation) String
+}
+
+class Behaviour {
+    <<interface>>
+    +operate(Actor entity, Location location) Action
+}
+
+class WanderBehaviour {
+    -Random random
+    +WanderBehaviour()
+    +WanderBehaviour(Random random)
+    +operate(Actor entity, Location location) Action
+}
+
+class Feedable {
+    <<interface>>
+    +applyFeedEffect(Actor farmer, Location animalLocation) String
+}
+
+class FarmerFood {
+    <<interface>>
+    +applyFoodEffectOnFarmer(Actor farmer) String
+}
+
+class Item {
+    <<abstract>>
+    +allowableActions(Actor otherActor, Location location) ActionList
+}
+
+class Product {
+    <<abstract>>
+}
+
+class RawParsnip {
+    +consume(Actor actor) String
+    +applyFoodEffectOnFarmer(Actor farmer) String
+    +allowableActions(Actor otherActor, Location location) ActionList
+}
+
+class RawTomato {
+    +consume(Actor actor) String
+    +applyFoodEffectOnFarmer(Actor farmer) String
+    +allowableActions(Actor otherActor, Location location) ActionList
+}
+
+class Egg {
+    +Egg()
+}
+
+class Milk {
+    +Milk()
+}
+
+class Inventory {
+    -List~Item~ items
+    +remove(Item item) void
+    +getItems() List~Item~
+}
+
+class Action {
+    <<abstract>>
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class FeedAction {
+    -Actor animal
+    -Feedable feedable
+    -FarmerFood food
+    -Item foodItem
+    -Location animalLocation
+    +FeedAction(Actor animal, Feedable feedable, FarmerFood food, Item foodItem, Location animalLocation)
+    +execute(Actor actor, GameMap map) String
+    +menuDescription(Actor actor) String
+}
+
+class Location {
+    +getActorAs(Class type) Object
+    +getNearbyLocations(int radius) List~Location~
+    +addItem(Item item) void
+}
+
+GameEntity <|-- Actor
+GameEntity <|-- Item
+Actor <|-- Farmer
+Actor <|-- Animal
+Animal <|-- Chicken
+Animal <|-- Cow
+Animal ..|> Feedable
+Behaviour <|.. WanderBehaviour
+Animal o-- "1..*" Behaviour : prioritised behaviours
+Animal --> WanderBehaviour : default behaviour
+Item <|-- Product
+Product <|-- RawParsnip
+Product <|-- RawTomato
+RawParsnip ..|> FarmerFood
+RawTomato ..|> FarmerFood
+Item <|-- Egg
+Item <|-- Milk
+Action <|-- FeedAction
+Actor *-- "1" Inventory
+Inventory o-- "0..*" Item : carries food
+RawParsnip ..> FeedAction : creates when target is Feedable
+RawTomato ..> FeedAction : creates when target is Feedable
+RawParsnip ..> Feedable : queries at target
+RawTomato ..> Feedable : queries at target
+FeedAction --> "1" Actor : target animal
+FeedAction --> "1" Feedable : animal effect axis
+FeedAction --> "1" FarmerFood : food effect axis
+FeedAction --> "1" Item : exact food entry
+FeedAction --> "1" Location : target context
+FeedAction ..> Inventory : removes food on success
+Chicken ..> "1..2" Egg : creates per feed
+Cow ..> "1" Milk : creates per feed
+Chicken ..> Location : drops near farmer
+Cow ..> Location : drops near farmer
+WanderBehaviour ..> Location : selects enterable exit
+
+note for FeedAction "The action is still offered below 2 SP so execute can report the tired outcome. It is offered only by a carried FarmerFood item targeting a Feedable actor."
+note for Chicken "Animal-specific effects: heal 3 HP and drop 1..2 Eggs."
+note for Cow "Animal-specific effects: heal 5 HP and drop exactly 1 Milk."
