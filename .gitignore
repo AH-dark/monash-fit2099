@@ -1,5 +1,7 @@
 .idea
 *.iml
 out
+.gradle/
+build/
 .DS_Store
 docs/javadoc/
