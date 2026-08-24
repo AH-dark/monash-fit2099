@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.ToolAbility;
@@ -40,13 +41,16 @@ public class WaterAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
+        Ground originalGround = target.getGround();
         if (actor.hasAbility(ToolAbility.CAN_WATER)
                 && actor.getStatistic(ActorStatistics.STAMINA) >= 2) {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
-            target.setGround(waterable.wateredResult());
-            return "Farmer Bob waters the dirt into a puddle.";
+            Ground wateredGround = waterable.wateredResult();
+            target.setGround(wateredGround);
+            return "Farmer Bob waters " + originalGround + " into " + wateredGround + ".";
         }
-        return "You are either too tired to water dirt or don't have a Watering Can to water dirt.";
+        return "You are either too tired to water " + originalGround
+                + " or don't have a Watering Can to water " + originalGround + ".";
     }
 
     /**
@@ -57,6 +61,6 @@ public class WaterAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob waters the dirt";
+        return "Farmer Bob waters " + target.getGround();
     }
 }
