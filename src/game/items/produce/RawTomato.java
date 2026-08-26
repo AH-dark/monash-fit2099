@@ -5,9 +5,7 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
-import game.actions.FeedAction;
 import game.capabilities.FarmerFood;
-import game.capabilities.Feedable;
 
 /**
  * A raw tomato product.
@@ -65,11 +63,6 @@ public class RawTomato extends Product implements FarmerFood {
      */
     @Override
     public ActionList allowableActions(Actor otherActor, Location location) {
-        ActionList actions = new ActionList();
-        Feedable f = location.getActorAs(Feedable.class);
-        if (f != null) {
-            actions.add(new FeedAction(otherActor, f, this, this, location));
-        }
-        return actions;
+        return feedActionsFor(otherActor, location);
     }
 }

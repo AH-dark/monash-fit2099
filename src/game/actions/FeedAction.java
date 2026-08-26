@@ -57,7 +57,7 @@ public class FeedAction extends Action {
     public String execute(Actor actor, GameMap map) {
         if (actor.getStatistic(ActorStatistics.STAMINA) >= 2) {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
-            String a = feedable.applyFeedEffect(actor, map.locationOf(actor));
+            String a = feedable.applyFeedEffect(actor, animalLocation);
             String b = food.applyFoodEffectOnFarmer(actor);
             actor.getInventory().remove(foodItem);
             return "Farmer Bob feeds the " + animal + ". " + a + " " + b;

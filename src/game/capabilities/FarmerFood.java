@@ -1,6 +1,10 @@
 package game.capabilities;
 
+import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.items.Item;
+import edu.monash.fit2099.engine.positions.Location;
+import game.actions.FeedAction;
 
 /**
  * A capability for food items that affect the farmer directly.
@@ -17,4 +21,20 @@ public interface FarmerFood {
      * @return the food effect's message fragment
      */
     String applyFoodEffectOnFarmer(Actor farmer);
+
+    /**
+     * Provides a feed action when this food targets a feedable animal.
+     *
+     * @param otherActor the actor being targeted
+     * @param location the location of the targeted actor
+     * @return a list containing the feed action, or an empty list when the target is not feedable
+     */
+    default ActionList feedActionsFor(Actor otherActor, Location location) {
+        ActionList actions = new ActionList();
+        Feedable feedable = location.getActorAs(Feedable.class);
+        if (feedable != null && this instanceof Item foodItem) {
+            actions.add(new FeedAction(otherActor, feedable, this, foodItem, location));
+        }
+        return actions;
+    }
 }
