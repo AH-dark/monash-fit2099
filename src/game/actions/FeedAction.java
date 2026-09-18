@@ -60,7 +60,7 @@ public class FeedAction extends Action {
             String a = feedable.applyFeedEffect(actor, animalLocation);
             String b = food.applyFoodEffectOnFarmer(actor);
             actor.getInventory().remove(foodItem);
-            return "Farmer Bob feeds the " + animal + ". " + a + " " + b;
+            return actor + " feeds the " + animal + ". " + a + " " + b;
         }
         return "You are too tired to feed this animal.";
     }
@@ -73,6 +73,6 @@ public class FeedAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob feeds " + foodItem + " to the " + animal;
+        return actor + " feeds " + foodItem + " to the " + animal;
     }
 }

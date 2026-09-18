@@ -61,7 +61,7 @@ public class HarvestAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob harvests the crop"
+        return actor + " harvests the crop"
                 + (direction.isEmpty() ? "" : " to the " + direction);
     }
 }

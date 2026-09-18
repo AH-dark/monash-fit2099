@@ -51,7 +51,7 @@ public class ProcessAction extends Action {
         Product wrapped = facility.wrap(product);
         actor.getInventory().remove(item);
         actor.getInventory().add(wrapped);
-        return "Farmer Bob processes " + item + " into " + wrapped;
+        return actor + " processes " + item + " into " + wrapped;
     }
 
     /**
@@ -62,7 +62,7 @@ public class ProcessAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob processes " + item + " at the " + facility
+        return actor + " processes " + item + " at the " + facility
                 + (direction.isEmpty() ? "" : " to the " + direction);
     }
 }

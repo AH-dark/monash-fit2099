@@ -47,7 +47,7 @@ public class TillAction extends Action {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
             Ground tilledGround = tillable.tilledResult();
             target.setGround(tilledGround);
-            return "Farmer Bob tills " + originalGround + " into " + tilledGround + ".";
+            return actor + " tills " + originalGround + " into " + tilledGround + ".";
         }
         return "You are either too tired to till " + originalGround
                 + " or don't have a Hoe to till " + originalGround + ".";
@@ -61,6 +61,6 @@ public class TillAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob tills " + target.getGround();
+        return actor + " tills " + target.getGround();
     }
 }

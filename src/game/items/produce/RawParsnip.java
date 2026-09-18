@@ -31,7 +31,7 @@ public class RawParsnip extends Product implements FarmerFood {
     @Override
     public String consume(Actor actor) {
         actor.heal(1);
-        return "Farmer Bob eats a Parsnip.";
+        return actor + " eats a Parsnip.";
     }
 
     /**
@@ -47,7 +47,7 @@ public class RawParsnip extends Product implements FarmerFood {
                 StatisticOperations.INCREASE,
                 1
         );
-        return "Bob's max stamina rises.";
+        return farmer + "'s max stamina rises.";
     }
 
     /**

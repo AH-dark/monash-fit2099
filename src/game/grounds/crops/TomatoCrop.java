@@ -60,6 +60,6 @@ public class TomatoCrop extends Crop {
                 StatisticOperations.INCREASE,
                 1
         );
-        return "Farmer Bob harvests a Tomato.";
+        return actor + " harvests a Tomato.";
     }
 }
