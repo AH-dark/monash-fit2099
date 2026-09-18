@@ -1,0 +1,45 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Stack Queue Valley",
+            "request": "launch",
+            "mainClass": "game.Application",
+            "projectName": "fit2099-s2-2026-assignment-group",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "preLaunchTask": "gradle: classes"
+        },
+        {
+            "type": "java",
+            "name": "Run Mars Demo",
+            "request": "launch",
+            "mainClass": "edu.monash.fit2099.demo.mars.Application",
+            "projectName": "fit2099-s2-2026-assignment-group",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "preLaunchTask": "gradle: classes"
+        },
+        {
+            "type": "java",
+            "name": "Run Forest Demo",
+            "request": "launch",
+            "mainClass": "edu.monash.fit2099.demo.forest.Application",
+            "projectName": "fit2099-s2-2026-assignment-group",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "preLaunchTask": "gradle: classes"
+        },
+        {
+            "type": "java",
+            "name": "Run Conway's Life Demo",
+            "request": "launch",
+            "mainClass": "edu.monash.fit2099.demo.conwayslife.Application",
+            "projectName": "fit2099-s2-2026-assignment-group",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "preLaunchTask": "gradle: classes"
+        }
+    ]
+}

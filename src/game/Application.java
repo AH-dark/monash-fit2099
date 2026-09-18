@@ -2,11 +2,29 @@ package game;
 
 import edu.monash.fit2099.engine.displays.Display;
 
+/**
+ * Starts the Stack Queue Valley game.
+ * Created by:
+ *
+ * @author AH-dark
+ * Modified by:
+ */
 public class Application {
+    /**
+     * Constructor.
+     */
+    public Application() {
+    }
+
+    /**
+     * Displays the game title, initialises the world, and starts the game loop.
+     *
+     * @param args command-line arguments, which are not used
+     */
     public static void main(String[] args) {
         Display display = new Display();
         StackQueueValleyWorld world = new StackQueueValleyWorld(display);
-        try{
+        try {
             for (String line : FancyMessage.GAME_TITLE.split("\n")) {
                 new Display().println(line);
                 try {
@@ -17,8 +35,7 @@ public class Application {
             }
             world.initialise();
             world.run();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // General exception, to help debugging.
             e.printStackTrace();
         }

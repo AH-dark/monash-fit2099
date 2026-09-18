@@ -1,0 +1,23 @@
+package game.items;
+
+import edu.monash.fit2099.engine.items.Item;
+import game.capabilities.ToolAbility;
+
+/**
+ * A farming tool used to till dirt into soil.
+ * Created by:
+ *
+ * @author AH-dark
+ * Modified by:
+ */
+public class Hoe extends Item {
+
+    /**
+     * Constructor.
+     */
+    public Hoe() {
+        super("Hoe", 'h');
+        this.makePortable();
+        this.enableAbility(ToolAbility.CAN_TILL);
+    }
+}
