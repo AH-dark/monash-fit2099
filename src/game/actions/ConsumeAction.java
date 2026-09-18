@@ -50,6 +50,6 @@ public class ConsumeAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob eats " + item;
+        return actor + " eats " + item;
     }
 }

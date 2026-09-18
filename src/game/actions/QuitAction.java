@@ -27,8 +27,9 @@ public class QuitAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
+        String farewell = actor + " leaves the valley.";
         map.removeActor(actor);
-        return "Farmer Bob leaves the valley.";
+        return farewell;
     }
 
     /**
@@ -39,6 +40,6 @@ public class QuitAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob leaves the valley";
+        return actor + " leaves the valley";
     }
 }

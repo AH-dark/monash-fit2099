@@ -35,7 +35,7 @@ public class RawTomato extends Product implements FarmerFood {
                 StatisticOperations.INCREASE,
                 2
         );
-        return "Farmer Bob eats a Tomato.";
+        return actor + " eats a Tomato.";
     }
 
     /**
@@ -51,7 +51,7 @@ public class RawTomato extends Product implements FarmerFood {
                 StatisticOperations.INCREASE,
                 2
         );
-        return "Bob's max health rises.";
+        return farmer + "'s max health rises.";
     }
 
     /**

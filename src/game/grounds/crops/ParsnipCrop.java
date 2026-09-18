@@ -60,6 +60,6 @@ public class ParsnipCrop extends Crop {
                 dropTile.addItem(new RawParsnip());
             }
         }
-        return "Farmer Bob harvests a Parsnip.";
+        return actor + " harvests a Parsnip.";
     }
 }

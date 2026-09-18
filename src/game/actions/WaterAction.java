@@ -47,7 +47,7 @@ public class WaterAction extends Action {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
             Ground wateredGround = waterable.wateredResult();
             target.setGround(wateredGround);
-            return "Farmer Bob waters " + originalGround + " into " + wateredGround + ".";
+            return actor + " waters " + originalGround + " into " + wateredGround + ".";
         }
         return "You are either too tired to water " + originalGround
                 + " or don't have a Watering Can to water " + originalGround + ".";
@@ -61,6 +61,6 @@ public class WaterAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "Farmer Bob waters " + target.getGround();
+        return actor + " waters " + target.getGround();
     }
 }
