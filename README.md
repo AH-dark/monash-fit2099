@@ -89,3 +89,53 @@ J.R.......
 ```
 
 Coordinates are `(x, y)` with `x` as the column and `y` as the row, both zero-based. The farmer starts at `(0, 1)`, the Chicken at `(4, 4)`, and the Cow at `(6, 2)`. The tile at `(1, 4)` sits between the Preserves Jar and the Drying Rack, so it is the only tile adjacent to both facilities.
+
+## Development
+
+### Requirements
+
+JDK 17 or newer. Gradle itself does not need to be installed — the wrapper in this repository pins Gradle 9.7.1 and downloads it on first use.
+
+### Project Layout
+
+| Path                      | Contents                                                             |
+|---------------------------|----------------------------------------------------------------------|
+| `src/game/`               | Assignment code: actors, actions, grounds, items, capabilities.      |
+| `src/edu/monash/fit2099/` | The provided game engine and the Mars / Forest / Conway demos.       |
+| `test/game/`              | JUnit 5 tests, mirroring the `src/game/` package structure.          |
+
+Gradle is configured with `src` as the main source directory and `test` as the test source directory, so there is no `src/main/java` nesting.
+
+### Commands
+
+| Command             | What it does                                            |
+|---------------------|---------------------------------------------------------|
+| `./gradlew run`     | Launches the game (`game.Application`).                 |
+| `./gradlew test`    | Runs the JUnit 5 suite and prints each test result.     |
+| `./gradlew build`   | Compiles everything and runs the tests.                 |
+| `./gradlew classes` | Compiles main sources only — the quickest sanity check. |
+
+On Windows use `gradlew.bat` instead of `./gradlew`.
+
+### Running the Game
+
+```bash
+./gradlew run --console=plain -q
+```
+
+The game reads keystrokes from standard input, so `--console=plain` is needed to keep Gradle's progress bar from fighting the game for the terminal. `-q` suppresses Gradle's task banners so only the game output remains.
+
+### Tests
+
+```bash
+./gradlew test
+```
+
+Tests live in `test/` and use JUnit 5. `test/game/support/` holds shared helpers — `TestMaps` builds small maps to act on, and `TestFarmer` is a farmer with directly controllable stamina. Prefer reusing those over hand-rolling fixtures, so a test stays focused on the rule it covers.
+
+### VS Code
+
+The repository ships with a `.vscode/` setup. On opening the folder VS Code will suggest the two extensions it needs: the Java Extension Pack and the Gradle extension.
+
+- **Run and Debug** offers four launch configurations: `Run Stack Queue Valley` for the assignment game, plus `Run Mars Demo`, `Run Forest Demo` and `Run Conway's Life Demo` for the engine demos. Each compiles first and runs in the integrated terminal, so the game is interactive.
+- **Tasks** provides `gradle: build` (the default build task) and `gradle: classes`.
