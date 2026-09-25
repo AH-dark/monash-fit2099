@@ -3,6 +3,7 @@ package game.actions;
 import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
+import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actors.Merchant;
@@ -26,7 +27,8 @@ public class SellAction extends Action {
     }
 
     /**
-     * Sells the item to Merchant and increase farmers coins by selling price capped at maximum coins a farmer can have.
+     * Sells the item to the merchant and increases the farmer's coins by its selling price,
+     * up to the farmer's maximum coin limit.
      *
      * @param actor The actor performing the action.
      * @param map   The map the actor is on.
@@ -34,11 +36,15 @@ public class SellAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
+        int price = sellable.getSellingPrice();
         actor.modifyStatistic(
                 ActorStatistics.MANA,
                 StatisticOperations.INCREASE,
-                sellable.getSellingPrice()
+                price
         );
+        actor.getInventory().remove((Item) sellable);
+        merchant.getInventory().add((Item) sellable);
+
         return sellable.sell(actor, map.locationOf(merchant));
     }
 
@@ -50,7 +56,6 @@ public class SellAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "The farmer sells " + sellable + " to the Merchant for "
-                + sellable.getSellingPrice() + " coins.";
+        return "The farmer sells " + sellable + " to the Merchant.";
     }
 }

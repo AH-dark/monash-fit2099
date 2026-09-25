@@ -1,14 +1,57 @@
 package game.items;
 
+import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
+import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.Sellable;
 
-public class Diamond extends Item {
-    /***
-     * Constructor.
-     *  @param name the name of this Item
-     * @param displayChar the character to use to represent this item if it is on the ground
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Represents a diamond that can be sold to a merchant.
+ */
+public class Diamond extends Item implements Sellable {
+    private final Random random = new Random();
+    private final int sellingPrice = 5000;
+
+    /**
+     * Constructor for Diamond.
      */
-    public Diamond(String name, char displayChar) {
-        super(name, displayChar);
+    public Diamond() {
+        super("Diamond", 'd');
+
+    }
+
+    /**
+     * Returns the selling price of the diamond.
+     *
+     * @return the selling price
+     */
+    @Override
+    public int getSellingPrice() {
+        return sellingPrice;
+    }
+
+    /**
+     * Sells the diamond to a merchant and
+     * Gives the merchant a 50% chance to take another random item from the farmer's inventory.
+     * @param actor the actor selling the diamond
+     * @param location the merchant's location
+     * @return a message describing the selling outcome */
+    @Override
+    public String sell(Actor actor, Location location) {
+        if (random.nextBoolean()) {
+            List<Item> inventory = actor.getInventory().getItems();
+
+            if (!inventory.isEmpty()) {
+                Item randomItem = inventory.get(random.nextInt(inventory.size()));
+                actor.getInventory().remove(randomItem);
+
+                return "The farmer sold a Diamond and the Merchant took "
+                        + randomItem + " from the Farmer's inventory as well.";
+            }
+        }
+        return "The farmer sold a Diamond.";
     }
 }
