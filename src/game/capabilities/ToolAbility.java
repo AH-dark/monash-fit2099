@@ -16,5 +16,10 @@ public enum ToolAbility {
     /**
      * Indicates that the item can water soil into a puddle.
      */
-    CAN_WATER
+    CAN_WATER,
+
+    /**
+     * Indicates that the item can break breakable grounds and items.
+     */
+    CAN_BREAK
 }
