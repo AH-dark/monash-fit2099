@@ -5,6 +5,7 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actors.Merchant;
 import game.capabilities.Buyable;
@@ -38,17 +39,20 @@ public class BuyAction extends Action {
     @Override
     public String execute(Actor actor, GameMap map) {
         int cost = buyable.getCost();
+        Location merchantLocation = map.locationOf(merchant);
+
         if (actor.getStatistic(ActorStatistics.MANA) >= cost) {
             actor.modifyStatistic(
                     ActorStatistics.MANA,
                     StatisticOperations.DECREASE,
                     cost
             );
-            return buyable.buy(actor, map.locationOf(merchant));
+
+            return buyable.buy(actor, merchantLocation);
         }
+
         return "The farmer does not have sufficient coins to buy " + buyable;
     }
-
     /**
      * Describes the selling action in the action menu.
      *

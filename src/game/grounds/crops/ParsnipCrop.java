@@ -1,21 +1,23 @@
 package game.grounds.crops;
 
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Location;
+import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import game.capabilities.Buyable;
 import game.grounds.Dirt;
 import game.items.produce.RawParsnip;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 /**
  * A parsnip crop that yields a parsnip and may scatter another nearby.
- * Created by:
- *
- * @author AH-dark
- * Modified by:
  */
-public class ParsnipCrop extends Crop {
+public class ParsnipCrop extends Crop implements Buyable {
+    private final int cost = 250;
+
     /**
      * Constructor using a new random source.
      */
@@ -45,7 +47,7 @@ public class ParsnipCrop extends Crop {
     /**
      * Harvests one parsnip and may scatter another onto a nearby tile.
      *
-     * @param actor the actor harvesting the crop
+     * @param actor    the actor harvesting the crop
      * @param location the location containing this crop
      * @return the harvest success text
      */
@@ -61,5 +63,45 @@ public class ParsnipCrop extends Crop {
             }
         }
         return actor + " harvests a Parsnip.";
+    }
+
+    /**
+     * Returns the item's cost.
+     *
+     * @return the cost of the item
+     */
+    @Override
+    public int getCost() {
+        return cost;
+    }
+
+    /**
+     * Performs the item's behavior when bought.
+     *
+     * @param actor    the actor buying the item
+     * @param location the merchant's location
+     * @return a message describing the buying outcome
+     */
+    @Override
+    public String buy(Actor actor, Location location) {
+        List<Location> nearby = new ArrayList<>(location.getNearbyLocations(1));
+        // if nearby location all occupied
+        if (nearby.isEmpty()) {
+            actor.modifyStatistic(
+                    ActorStatistics.MANA,
+                    StatisticOperations.INCREASE,
+                    cost
+            );
+
+            return "The Merchant could not plant a ParsnipCrop. "
+                    + "The farmer's coins were refunded.";
+        }
+        Location cropLocation = nearby.get(random.nextInt(nearby.size()));
+        cropLocation.setGround(new ParsnipCrop(random));
+        for (int i = 0; i < Math.min(3, nearby.size()); i++) {
+            Location dropAt = nearby.remove(random.nextInt(nearby.size()));
+            dropAt.addItem(new RawParsnip());
+        }
+        return "The farmer bought a ParsnipCrop and 3 Parsnips were dropped.";
     }
 }
