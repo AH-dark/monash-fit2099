@@ -31,6 +31,7 @@ public class Farmer extends Actor {
     public Farmer(String name) {
         super("Farmer " + name, '@', 100);
         this.addNewStatistic(ActorStatistics.STAMINA, new BaseStatistic(20));
+        this.addNewStatistic(ActorStatistics.MANA, new BaseStatistic(10000));
         this.getInventory().add(new Hoe());
         this.getInventory().add(new WateringCan());
     }

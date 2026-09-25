@@ -1,4 +1,4 @@
 package game.capabilities;
 
-public interface Sellable {
+public interface Sellable{
 }
