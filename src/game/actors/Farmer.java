@@ -43,7 +43,7 @@ public class Farmer extends Actor {
      */
     @Override
     public String toString() {
-        return this.name;
+        return this.name ;
     }
 
     /**
@@ -66,6 +66,8 @@ public class Farmer extends Actor {
         display.println(this.toString());
         display.println("HP: " + this.getStatistic(ActorStatistics.HEALTH));
         display.println("SP: " + this.getStatistic(ActorStatistics.STAMINA));
+        display.println("Coins: " + this.getStatistic(ActorStatistics.MANA));
+
 
         StringBuilder inventory = new StringBuilder("Inventory: [");
         for (Item item : this.getInventory().getItems()) {

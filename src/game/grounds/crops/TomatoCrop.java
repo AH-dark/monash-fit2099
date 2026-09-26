@@ -16,15 +16,14 @@ import java.util.Random;
  * A tomato crop that yields tomatoes and increases maximum stamina.
  */
 public class TomatoCrop extends Crop implements Buyable {
+    private final Random random = new Random();
     private final int cost = 500;
     private int lastCost;
     /**
      * Constructor using an injectable random source.
-     *
-     * @param random the random source
      */
-    public TomatoCrop(Random random) {
-        super('T', "Tomato crop", random);
+    public TomatoCrop() {
+        super('T', "Tomato crop");
     }
 
     /**
@@ -96,7 +95,7 @@ public class TomatoCrop extends Crop implements Buyable {
                     + "The farmer's coins were refunded.";
         }
         Location cropLocation = nearby.get(random.nextInt(nearby.size()));
-        cropLocation.setGround(new TomatoCrop(random));
+        cropLocation.setGround(new TomatoCrop());
         return "The farmer paid " + cost + " coins and bought a " + this.getClass().getSimpleName();
     }
 }
