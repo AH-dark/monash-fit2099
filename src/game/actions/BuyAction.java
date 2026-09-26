@@ -3,7 +3,6 @@ package game.actions;
 import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
-import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
@@ -60,7 +59,8 @@ public class BuyAction extends Action {
      * @return a description describing the selling action.
      */
     @Override
-    public String menuDescription(Actor actor) {
+    public String menuDescription(Actor actor)
+    {
         return "The farmer buys " + buyable + " from the Merchant.";
     }
 }

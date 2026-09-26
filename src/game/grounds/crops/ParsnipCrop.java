@@ -85,6 +85,7 @@ public class ParsnipCrop extends Crop implements Buyable {
     @Override
     public String buy(Actor actor, Location location) {
         List<Location> nearby = new ArrayList<>(location.getNearbyLocations(1));
+        nearby.removeIf(tile -> tile.getGround() instanceof Crop);
         // if nearby location all occupied
         if (nearby.isEmpty()) {
             actor.modifyStatistic(
