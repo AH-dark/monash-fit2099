@@ -14,7 +14,7 @@ import java.util.Random;
  * no way of telling in advance that the journey will go wrong.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class UnreliableDestination implements Destination {

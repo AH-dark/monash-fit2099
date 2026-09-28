@@ -13,7 +13,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * happens to the victim on each of those turns.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public abstract class TimedStatus implements Status {

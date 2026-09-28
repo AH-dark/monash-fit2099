@@ -9,7 +9,7 @@ package game.capabilities;
  * that spreads the charge never changes.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface Chargeable {

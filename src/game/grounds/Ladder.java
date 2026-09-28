@@ -13,7 +13,7 @@ import java.util.Random;
  * one risks a fall, but a fall never stops the journey.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Ladder extends TeleportGround {

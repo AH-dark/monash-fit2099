@@ -22,7 +22,7 @@ import java.util.Random;
  * already on.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class AlienDevice extends Item {

@@ -18,7 +18,7 @@ import java.util.List;
  * this action without changing it.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class TeleportAction extends Action {

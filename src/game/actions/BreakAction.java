@@ -11,7 +11,7 @@ import game.capabilities.ToolAbility;
  * Breaks a breakable ground or item, provided the actor carries a breaking tool.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class BreakAction extends Action {

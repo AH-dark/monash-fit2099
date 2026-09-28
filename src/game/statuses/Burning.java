@@ -10,7 +10,7 @@ import edu.monash.fit2099.engine.actors.Actor;
  * by an exploding geode are the same class with different numbers.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Burning extends TimedStatus {

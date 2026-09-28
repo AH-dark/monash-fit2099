@@ -16,7 +16,7 @@ import java.util.Random;
  * A rock blocking the way through the mines, which can be broken with a pickaxe.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Rock extends Ground implements Breakable {

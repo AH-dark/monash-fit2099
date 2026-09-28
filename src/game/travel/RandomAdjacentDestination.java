@@ -11,7 +11,7 @@ import java.util.Random;
  * A destination that throws the actor onto a random tile next to where they set off.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class RandomAdjacentDestination implements Destination {

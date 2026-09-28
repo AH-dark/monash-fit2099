@@ -12,7 +12,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * long as they remain on the charged ground.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Charged implements Status {

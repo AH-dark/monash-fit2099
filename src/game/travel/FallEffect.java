@@ -12,7 +12,7 @@ import java.util.Random;
  * has already arrived.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class FallEffect implements TravelEffect {

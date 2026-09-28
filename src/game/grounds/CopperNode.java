@@ -13,7 +13,7 @@ import game.items.minerals.CopperOre;
  * A copper node embedded in the mines, which can be broken with a pickaxe.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class CopperNode extends Ground implements Breakable {

@@ -12,7 +12,7 @@ import game.items.Fire;
  * supplied by whoever configures the effect.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class IgniteSurroundingsEffect implements TravelEffect {

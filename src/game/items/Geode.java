@@ -18,7 +18,7 @@ import java.util.Set;
  * actor's inventory.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Geode extends Item implements Breakable {

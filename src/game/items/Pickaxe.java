@@ -7,7 +7,7 @@ import game.capabilities.ToolAbility;
  * A mining tool used to break rocks, copper nodes, and geodes.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Pickaxe extends Item {

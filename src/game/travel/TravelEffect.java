@@ -12,7 +12,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * can reuse either piece without touching the other.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface TravelEffect {

@@ -12,7 +12,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * it lies or at the location of the actor carrying it.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface Breakable {

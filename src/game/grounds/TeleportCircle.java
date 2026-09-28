@@ -12,7 +12,7 @@ import java.util.List;
  * traveller lands on is spared.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class TeleportCircle extends TeleportGround {

@@ -4,7 +4,7 @@ package game.items.minerals;
  * A stone, dropped when a rock is broken.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Stone extends Mineral {

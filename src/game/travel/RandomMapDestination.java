@@ -17,7 +17,7 @@ import java.util.Random;
  * search into a long or endless loop.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class RandomMapDestination implements Destination {

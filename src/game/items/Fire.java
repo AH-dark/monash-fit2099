@@ -13,7 +13,7 @@ import game.statuses.Burning;
  * teleportation circle and the fiercer fire left by an exploding geode.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Fire extends Item {

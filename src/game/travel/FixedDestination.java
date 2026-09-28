@@ -11,7 +11,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * mines.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class FixedDestination implements Destination {
