@@ -3,6 +3,7 @@ package game.items.produce;
 import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
+import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.FarmerFood;
@@ -48,6 +49,16 @@ public class RawParsnip extends Product implements FarmerFood {
                 1
         );
         return farmer + "'s max stamina rises.";
+    }
+
+    /**
+     * Returns the carried item backing this food, which is this parsnip itself.
+     *
+     * @return this parsnip as an item
+     */
+    @Override
+    public Item asItem() {
+        return this;
     }
 
     /**
