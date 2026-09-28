@@ -12,7 +12,7 @@ import game.items.produce.Product;
  * An abstract processing facility that transforms carried products.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public abstract class ProcessingFacility extends Ground {

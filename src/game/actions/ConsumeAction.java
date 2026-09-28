@@ -10,7 +10,7 @@ import game.capabilities.Consumable;
  * Consumes a carried product and removes its outer item from inventory.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class ConsumeAction extends Action {

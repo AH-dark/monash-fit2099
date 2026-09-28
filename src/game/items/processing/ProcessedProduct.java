@@ -7,7 +7,7 @@ import game.items.produce.Product;
  * An abstract processing layer that wraps a preceding product.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public abstract class ProcessedProduct extends Product {

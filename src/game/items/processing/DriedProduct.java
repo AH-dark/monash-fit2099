@@ -9,7 +9,7 @@ import game.items.produce.Product;
  * A processing layer that dries the product, energising the actor.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class DriedProduct extends ProcessedProduct {

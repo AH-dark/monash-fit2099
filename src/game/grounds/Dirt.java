@@ -12,7 +12,7 @@ import game.capabilities.Waterable;
 /**
  * A class that represents dirt.
  * Created by:
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  *
  */

@@ -14,7 +14,7 @@ import game.capabilities.Waterable;
  * Waters ground beneath the farmer when the required tool and stamina are available.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class WaterAction extends Action {

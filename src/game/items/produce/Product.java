@@ -11,7 +11,7 @@ import game.capabilities.Consumable;
  * A portable product that can be consumed or processed.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public abstract class Product extends Item implements Consumable {

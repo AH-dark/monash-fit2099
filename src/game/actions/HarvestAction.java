@@ -12,7 +12,7 @@ import game.capabilities.Harvestable;
  * Harvests a crop on or adjacent to the farmer when enough stamina is available.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class HarvestAction extends Action {

@@ -6,7 +6,7 @@ import edu.monash.fit2099.engine.displays.Display;
  * Starts the Stack Queue Valley game.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Application {

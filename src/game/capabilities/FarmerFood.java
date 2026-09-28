@@ -10,7 +10,7 @@ import game.actions.FeedAction;
  * A capability for food items that affect the farmer directly.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface FarmerFood {

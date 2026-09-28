@@ -14,7 +14,7 @@ import game.capabilities.ToolAbility;
  * Tills ground beneath the farmer when the required tool and stamina are available.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class TillAction extends Action {

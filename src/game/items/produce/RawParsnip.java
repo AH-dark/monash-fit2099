@@ -12,7 +12,7 @@ import game.capabilities.FarmerFood;
  * A raw parsnip product.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class RawParsnip extends Product implements FarmerFood {

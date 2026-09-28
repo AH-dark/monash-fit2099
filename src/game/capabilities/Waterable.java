@@ -6,7 +6,7 @@ import edu.monash.fit2099.engine.positions.Ground;
  * A capability for ground that can be watered.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface Waterable {
