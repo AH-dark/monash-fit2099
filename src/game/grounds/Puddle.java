@@ -12,7 +12,7 @@ import game.statuses.Charged;
  * top of the original puddle rather than a change to it: the no-argument constructor
  * is untouched, so everything that simply creates puddles carries on working.
  * Created by:
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  *
  */

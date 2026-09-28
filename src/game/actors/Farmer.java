@@ -20,7 +20,7 @@ import game.items.WateringCan;
  * The player-controlled farmer in Stack Queue Valley.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Farmer extends Actor {

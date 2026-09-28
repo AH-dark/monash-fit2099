@@ -7,7 +7,7 @@ import game.items.produce.Product;
  * A facility that preserves carried products.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class PreservesJar extends ProcessingFacility {

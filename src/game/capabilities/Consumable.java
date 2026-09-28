@@ -6,7 +6,7 @@ import edu.monash.fit2099.engine.actors.Actor;
  * A capability for products that can be consumed by an actor.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface Consumable {

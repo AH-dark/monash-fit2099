@@ -11,7 +11,7 @@ import java.util.Random;
  * A cow that wanders around the farm.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Cow extends Animal {

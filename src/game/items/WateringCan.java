@@ -7,7 +7,7 @@ import game.capabilities.ToolAbility;
  * A farming tool used to water soil into a puddle.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class WateringCan extends Item {

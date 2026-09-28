@@ -18,7 +18,7 @@ import java.util.TreeMap;
  * A base class for animals that act according to prioritised behaviours.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public abstract class Animal extends Actor implements Feedable {

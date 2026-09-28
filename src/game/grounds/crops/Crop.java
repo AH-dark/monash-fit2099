@@ -13,7 +13,7 @@ import java.util.Random;
  * A harvestable crop ground with an injectable random source.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public abstract class Crop extends Ground implements Harvestable {

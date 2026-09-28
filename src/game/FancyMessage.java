@@ -4,7 +4,7 @@ package game;
  * Stores formatted messages displayed by the game.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class FancyMessage {

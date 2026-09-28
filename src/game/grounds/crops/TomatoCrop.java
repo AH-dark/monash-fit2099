@@ -13,7 +13,7 @@ import java.util.Random;
  * A tomato crop that yields tomatoes and increases maximum stamina.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class TomatoCrop extends Crop {
