@@ -7,7 +7,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * A contract for grounds that can be harvested by an actor.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface Harvestable {

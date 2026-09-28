@@ -12,7 +12,7 @@ import game.capabilities.FarmerFood;
  * A raw tomato product.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class RawTomato extends Product implements FarmerFood {

@@ -7,7 +7,7 @@ import game.items.produce.Product;
  * A processing layer that preserves the product, healing the actor slightly.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class PreservedProduct extends ProcessedProduct {

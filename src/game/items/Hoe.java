@@ -7,7 +7,7 @@ import game.capabilities.ToolAbility;
  * A farming tool used to till dirt into soil.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class Hoe extends Item {

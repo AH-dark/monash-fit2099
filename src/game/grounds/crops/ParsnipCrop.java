@@ -12,7 +12,7 @@ import java.util.Random;
  * A parsnip crop that yields a parsnip and may scatter another nearby.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class ParsnipCrop extends Crop {

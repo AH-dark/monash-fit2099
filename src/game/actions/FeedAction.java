@@ -14,7 +14,7 @@ import game.capabilities.Feedable;
  * An action that lets the farmer feed carried food to a nearby feedable animal.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class FeedAction extends Action {

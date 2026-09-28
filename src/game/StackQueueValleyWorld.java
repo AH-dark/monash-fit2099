@@ -22,7 +22,7 @@ import java.util.List;
  * Configures the Stack Queue Valley world, map, and starting actors.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class StackQueueValleyWorld extends World {
