@@ -10,6 +10,8 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.WanderBehaviour;
 import game.capabilities.ActorAbility;
+import game.behaviours.AttackBehaviour;
+import game.capabilities.AttackReactive;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -17,7 +19,7 @@ import java.util.TreeMap;
 /**
  * Base class for hostile creatures that act according to prioritised behaviours.
  */
-public abstract class HostileCreature extends Actor {
+public abstract class HostileCreature extends Actor implements AttackReactive {
 
     /**
      * Behaviours available to this hostile creature, ordered by priority.
@@ -34,6 +36,7 @@ public abstract class HostileCreature extends Actor {
     protected HostileCreature(String name, char displayChar, int hitPoints) {
         super(name, displayChar, hitPoints);
         this.enableAbility(ActorAbility.HOSTILE);
+        this.addBehaviour(1, new AttackBehaviour());
         this.addBehaviour(999, new WanderBehaviour());
     }
 
@@ -74,5 +77,19 @@ public abstract class HostileCreature extends Actor {
         }
 
         return new DoNothingAction();
+    }
+
+    /**
+     * Provides the default reaction for a hostile creature when attacked.
+     * Subclasses can override this to provide creature-specific effects.
+     *
+     * @param attacker the actor performing the attack
+     * @param map the map where the attack occurs
+     * @param targetLocation the hostile creature's location
+     * @return an empty description when there is no special reaction
+     */
+    @Override
+    public String reactToAttack(Actor attacker, GameMap map, Location targetLocation) {
+        return "";
     }
 }
