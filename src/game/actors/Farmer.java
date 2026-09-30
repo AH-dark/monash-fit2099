@@ -15,6 +15,7 @@ import game.actions.QuitAction;
 import game.items.Hoe;
 import game.items.Pickaxe;
 import game.items.WateringCan;
+import game.capabilities.ActorAbility;
 
 /**
  * The player-controlled farmer in Stack Queue Valley.
@@ -36,6 +37,7 @@ public class Farmer extends Actor {
         this.getInventory().add(new Hoe());
         this.getInventory().add(new WateringCan());
         this.getInventory().add(new Pickaxe());
+        this.enableAbility(ActorAbility.FARMER);
     }
 
     /**
