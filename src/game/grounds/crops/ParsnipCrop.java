@@ -1,6 +1,7 @@
 package game.grounds.crops;
 
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.grounds.Dirt;
 import game.items.produce.RawParsnip;
@@ -61,5 +62,10 @@ public class ParsnipCrop extends Crop {
             }
         }
         return actor + " harvests a Parsnip.";
+    }
+
+    @Override
+    public Ground wateredResult() {
+        return null;
     }
 }

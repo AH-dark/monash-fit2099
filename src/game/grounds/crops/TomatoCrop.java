@@ -2,6 +2,7 @@ package game.grounds.crops;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.grounds.Dirt;
@@ -61,5 +62,10 @@ public class TomatoCrop extends Crop {
                 1
         );
         return actor + " harvests a Tomato.";
+    }
+
+    @Override
+    public Ground wateredResult() {
+        return null;
     }
 }
