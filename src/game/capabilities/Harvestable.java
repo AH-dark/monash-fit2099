@@ -16,7 +16,7 @@ public interface Harvestable {
      *
      * @return the stamina cost
      */
-    int staminaCost();
+    int harvestStaminaCost();
 
     /**
      * Harvests this ground and applies its yield and effects.

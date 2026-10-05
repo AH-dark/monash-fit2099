@@ -40,7 +40,7 @@ public class TomatoCrop extends Crop {
      * @return two stamina points
      */
     @Override
-    public int staminaCost() {
+    public int harvestStaminaCost() {
         return 2;
     }
 
@@ -67,5 +67,15 @@ public class TomatoCrop extends Crop {
     @Override
     public Ground wateredResult() {
         return null;
+    }
+
+    @Override
+    public int waterStaminaCost() {
+        return 0;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 0;
     }
 }

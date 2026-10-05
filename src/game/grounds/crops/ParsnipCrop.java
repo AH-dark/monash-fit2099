@@ -33,13 +33,10 @@ public class ParsnipCrop extends Crop {
         super('P', "Parsnip crop", random);
     }
 
-    /**
-     * Returns the stamina required to harvest a parsnip crop.
-     *
-     * @return one stamina point
-     */
+    private int wateredAmount;
+
     @Override
-    public int staminaCost() {
+    public int harvestStaminaCost() {
         return 1;
     }
 
@@ -66,6 +63,21 @@ public class ParsnipCrop extends Crop {
 
     @Override
     public Ground wateredResult() {
-        return null;
+        wateredAmount++;
+        int removeChance = Math.min(100, 10 + wateredAmount);
+        if (random.nextInt(100) < removeChance) {
+            return new Dirt();
+        }
+        return this;
+    }
+
+    @Override
+    public int waterStaminaCost() {
+        return 1;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 20;
     }
 }

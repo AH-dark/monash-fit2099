@@ -11,8 +11,9 @@ public class CauliflowerCrop extends Crop {
         super(displayChar, name, random);
     }
 
+
     @Override
-    public int staminaCost() {
+    public int harvestStaminaCost() {
         return 0;
     }
 
@@ -24,5 +25,15 @@ public class CauliflowerCrop extends Crop {
     @Override
     public Ground wateredResult() {
         return null;
+    }
+
+    @Override
+    public int waterStaminaCost() {
+        return 0;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 0;
     }
 }

@@ -18,8 +18,9 @@ public class StrawberryCrop extends Crop {
         super('S', "StrawberryCrop");
     }
 
+
     @Override
-    public int staminaCost() {
+    public int harvestStaminaCost() {
         return 1;
     }
 
@@ -41,6 +42,16 @@ public class StrawberryCrop extends Crop {
         dropStrawberry();
         dropStrawberry();
         return this;
+    }
+
+    @Override
+    public int waterStaminaCost() {
+        return 1;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 0;
     }
 
     private void dropStrawberry() {

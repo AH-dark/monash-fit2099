@@ -46,8 +46,13 @@ public class Dirt extends Ground implements Tillable, Waterable {
     }
 
     @Override
-    public int staminaCost() {
+    public int waterStaminaCost() {
         return 2;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 0;
     }
 
     /**

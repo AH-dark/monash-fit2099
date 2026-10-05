@@ -12,8 +12,8 @@ public class MelonCrop extends Crop{
     }
 
     @Override
-    public int staminaCost() {
-        return 0;
+    public int harvestStaminaCost() {
+        return 5;
     }
 
     @Override
@@ -24,5 +24,15 @@ public class MelonCrop extends Crop{
     @Override
     public Ground wateredResult() {
         return null;
+    }
+
+    @Override
+    public int waterStaminaCost() {
+        return 1;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 0;
     }
 }

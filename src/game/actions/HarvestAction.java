@@ -42,11 +42,11 @@ public class HarvestAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
-        if (actor.getStatistic(ActorStatistics.STAMINA) >= crop.staminaCost()) {
+        if (actor.getStatistic(ActorStatistics.STAMINA) >= crop.harvestStaminaCost()) {
             actor.modifyStatistic(
                     ActorStatistics.STAMINA,
                     StatisticOperations.DECREASE,
-                    crop.staminaCost()
+                    crop.harvestStaminaCost()
             );
             return crop.harvest(actor, target);
         }
