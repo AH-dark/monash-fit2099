@@ -43,8 +43,8 @@ public class WaterAction extends Action {
     public String execute(Actor actor, GameMap map) {
         Ground originalGround = target.getGround();
         if (actor.hasAbility(ToolAbility.CAN_WATER)
-                && actor.getStatistic(ActorStatistics.STAMINA) >= 2) {
-            actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
+                && actor.getStatistic(ActorStatistics.STAMINA) >= waterable.staminaCost()) {
+            actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, waterable.staminaCost());
             Ground wateredGround = waterable.wateredResult();
             target.setGround(wateredGround);
             return actor + " waters " + originalGround + " into " + wateredGround + ".";

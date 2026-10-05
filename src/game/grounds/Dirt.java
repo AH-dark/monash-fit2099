@@ -45,6 +45,11 @@ public class Dirt extends Ground implements Tillable, Waterable {
         return new Puddle();
     }
 
+    @Override
+    public int staminaCost() {
+        return 2;
+    }
+
     /**
      * Returns actions available for this dirt location.
      *

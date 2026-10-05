@@ -16,4 +16,6 @@ public interface Waterable {
      * @return the watered ground
      */
     Ground wateredResult();
+    int staminaCost();
+
 }
