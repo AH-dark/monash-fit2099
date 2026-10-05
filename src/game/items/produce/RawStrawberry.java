@@ -1,6 +1,7 @@
 package game.items.produce;
 
 import edu.monash.fit2099.engine.GameEntity;
+import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.capabilities.Status;
@@ -15,9 +16,11 @@ public class RawStrawberry extends Product {
     /**
      * Constructor.RawStrawberry
      */
-    public RawStrawberry() {
-        super("Strawberry", 's');
-
+    public RawStrawberry(boolean rotten) {
+        super(rotten ? "Rotten Strawberry" : "Strawberry", 's');
+        if (rotten) {
+            enableAbility(FoodAbility.IS_ROTTEN);
+        }
     }
 
     @Override
@@ -27,7 +30,7 @@ public class RawStrawberry extends Product {
         } else {
             actor.addStatus(new Healing(2));
         }
-        return actor + "Consumed" + this;
+        return actor + "consumed" + this;
     }
 
 
