@@ -10,6 +10,7 @@ import game.actors.Farmer;
 import game.grounds.Dirt;
 import game.grounds.Puddle;
 import game.grounds.Soil;
+import game.grounds.crops.MelonCrop;
 import game.grounds.crops.ParsnipCrop;
 import game.grounds.crops.StrawberryCrop;
 import game.grounds.crops.TomatoCrop;
@@ -52,13 +53,15 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('J', PreservesJar::new);
         groundCreator.registerGround('R', DryingRack::new);
         groundCreator.registerGround('S', StrawberryCrop::new);
+        groundCreator.registerGround('M', MelonCrop::new);
+
 
 
         List<String> farm = Arrays.asList(
 
                 "..P....T..",
                 "....S.....",
-                ".......P..",
+                ".M.....P..",
                 "...T......",
                 // Both facilities are adjacent to the operating tile at (1,4).
                 "J.R.......",

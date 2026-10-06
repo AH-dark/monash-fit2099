@@ -46,6 +46,7 @@ public class WaterAction extends Action {
                 && actor.getStatistic(ActorStatistics.STAMINA) >= waterable.waterStaminaCost()) {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, waterable.waterStaminaCost());
             actor.heal(waterable.waterHealAmount());
+            waterable.wateredBy(actor);
             Ground wateredGround = waterable.wateredResult();
             target.setGround(wateredGround);
             return actor + " waters " + originalGround + " into " + wateredGround + ".";

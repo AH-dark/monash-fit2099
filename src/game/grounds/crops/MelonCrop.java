@@ -1,14 +1,20 @@
 package game.grounds.crops;
 
+import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
-
-import java.util.Random;
+import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import game.grounds.Dirt;
+import game.items.produce.RawMelon;
 
 public class MelonCrop extends Crop{
-    protected MelonCrop(char displayChar, String name, Random random) {
-        super(displayChar, name, random);
+    private Location location;
+    private int wateredAmount;
+
+    public MelonCrop() {
+        super('M', "Melon");
     }
 
     @Override
@@ -18,12 +24,41 @@ public class MelonCrop extends Crop{
 
     @Override
     public String harvest(Actor actor, Location location) {
-        return "";
+        location.setGround(new Dirt());
+
+        if (random.nextInt(100) < 50) {
+            int damage = Math.max(0, 20 - wateredAmount);
+            explode(location, damage);
+            return actor + " harvests " + this + " and it exploded";
+        }
+
+        actor.getInventory().add(new RawMelon());
+        return actor + " harvests " + this;
+    }
+
+    private void explode(Location crop, int damage) {
+        if (crop.containsAnActor()) {
+            crop.getActor().hurt(damage);
+        }
+        for (Location adjacent : crop.getNearbyLocations(1)) {
+            if  (adjacent.containsAnActor()) {
+                adjacent.getActor().hurt(damage);
+            }
+        }
     }
 
     @Override
     public Ground wateredResult() {
-        return null;
+        wateredAmount++;
+        return this;
+    }
+
+    @Override
+    public String wateredBy(Actor actor) {
+        if (random.nextInt(100) < 50) {
+            actor.modifyStatisticMaximum(ActorStatistics.STAMINA, StatisticOperations.INCREASE, 1);
+        }
+        return "";
     }
 
     @Override

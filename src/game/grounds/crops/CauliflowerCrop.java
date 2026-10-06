@@ -7,8 +7,8 @@ import edu.monash.fit2099.engine.positions.Location;
 import java.util.Random;
 
 public class CauliflowerCrop extends Crop {
-    protected CauliflowerCrop(char displayChar, String name, Random random) {
-        super(displayChar, name, random);
+    protected CauliflowerCrop() {
+        super('C', "Cauliflower");
     }
 
 
@@ -29,7 +29,7 @@ public class CauliflowerCrop extends Crop {
 
     @Override
     public int waterStaminaCost() {
-        return 0;
+        return 2;
     }
 
     @Override

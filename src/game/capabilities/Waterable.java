@@ -1,5 +1,6 @@
 package game.capabilities;
 
+import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
 
 /**
@@ -20,5 +21,9 @@ public interface Waterable {
     int waterStaminaCost();
 
     int waterHealAmount();
+
+    default String wateredBy(Actor actor) {
+        return "";
+    }
 
 }

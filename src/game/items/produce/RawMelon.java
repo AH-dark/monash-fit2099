@@ -12,7 +12,7 @@ public class RawMelon extends Product{
     /**
      * Constructor.RawMelon
      */
-    protected RawMelon() {
+    public RawMelon() {
         super("RawMelon", 'm');
     }
 
