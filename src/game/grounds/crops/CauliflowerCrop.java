@@ -15,7 +15,6 @@ public class CauliflowerCrop extends Crop {
         super('C', "Cauliflower");
     }
 
-
     @Override
     public int harvestStaminaCost() {
         return 3;
@@ -54,8 +53,6 @@ public class CauliflowerCrop extends Crop {
         }
         return "";
     }
-
-
 
     @Override
     public int waterStaminaCost() {

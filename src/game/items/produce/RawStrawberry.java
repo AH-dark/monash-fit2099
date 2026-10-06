@@ -5,9 +5,18 @@ import game.capabilities.FoodAbility;
 import game.statuses.Healing;
 import game.statuses.Rotting;
 
+/**
+ * produce.RawStrawberry
+ * A class represents strawberry items that actor harvested
+ *
+ * @author Teresa Hung
+ * @version 1.0
+ * @since 2026-10-03
+ */
 public class RawStrawberry extends Product {
     /**
      * Constructor.RawStrawberry
+     * If rotten, applies is_rotten
      */
     public RawStrawberry(boolean rotten) {
         super(rotten ? "Rotten Strawberry" : "Strawberry", 's');
@@ -16,6 +25,14 @@ public class RawStrawberry extends Product {
         }
     }
 
+    /**
+     * Consume strawberry
+     * If is rotten, actor gets rotting status
+     * If not, actor gets healing status
+     *
+     * @param actor the actor consuming the cauliflower
+     * @return a String description of the consume action
+     */
     @Override
     public String consume(Actor actor) {
         if (hasAbility(FoodAbility.IS_ROTTEN)) {
