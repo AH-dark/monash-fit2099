@@ -45,6 +45,10 @@ public class Merchant extends Actor {
      */
     @Override
     public Action playTurn(ActionList actions, Action lastAction, GameMap map, Display display) {
+        if (!this.isConscious()) {
+            this.unconscious(map);
+            return new DoNothingAction();
+        }
         for (Behaviour<Actor, Action> behaviour : behaviours.values()) {
             Action action = behaviour.operate(this, map.locationOf(this));
             if (action != null) {
@@ -68,6 +72,9 @@ public class Merchant extends Actor {
     public ActionList allowableActions(Actor actor, String direction, GameMap map) {
         // when adjacent add trading action
         ActionList actions = new ActionList();
+        if (!this.isConscious()) {
+            return actions;
+        }
         for (Item item : actor.getInventory().getItems()) {
             if (item instanceof Sellable sellable) {
                 actions.add(new SellAction(sellable, this));
