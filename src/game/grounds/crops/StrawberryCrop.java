@@ -53,6 +53,11 @@ public class StrawberryCrop extends Crop {
         return 0;
     }
 
+    @Override
+    public String wateredBy(Actor actor, Location location) {
+        return "";
+    }
+
     private void dropStrawberry() {
         List<Location> nearby = location.getNearbyLocations(1);
         if (!nearby.isEmpty()) {

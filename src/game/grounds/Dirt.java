@@ -55,6 +55,11 @@ public class Dirt extends Ground implements Tillable, Waterable {
         return 0;
     }
 
+    @Override
+    public String wateredBy(Actor actor, Location location) {
+        return "";
+    }
+
     /**
      * Returns actions available for this dirt location.
      *

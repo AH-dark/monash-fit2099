@@ -6,6 +6,7 @@ import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.HarvestAction;
 import game.actions.WaterAction;
+import game.capabilities.FoodAbility;
 import game.capabilities.Harvestable;
 import game.capabilities.Waterable;
 
@@ -42,6 +43,7 @@ public abstract class Crop extends Ground implements Harvestable, Waterable {
     protected Crop(char displayChar, String name, Random random) {
         super(displayChar, name);
         this.random = random;
+        this.enableAbility(FoodAbility.CANT_CONVERT);
     }
 
     /**

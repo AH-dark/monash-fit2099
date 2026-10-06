@@ -6,6 +6,7 @@ import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.ProcessAction;
+import game.capabilities.FoodAbility;
 import game.items.produce.Product;
 
 /**
@@ -24,6 +25,7 @@ public abstract class ProcessingFacility extends Ground {
      */
     protected ProcessingFacility(char displayChar, String name) {
         super(displayChar, name);
+        this.enableAbility(FoodAbility.CANT_CONVERT);
     }
 
     /**

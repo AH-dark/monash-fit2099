@@ -54,7 +54,7 @@ public class MelonCrop extends Crop{
     }
 
     @Override
-    public String wateredBy(Actor actor) {
+    public String wateredBy(Actor actor, Location location) {
         if (random.nextInt(100) < 50) {
             actor.modifyStatisticMaximum(ActorStatistics.STAMINA, StatisticOperations.INCREASE, 1);
         }

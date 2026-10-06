@@ -80,4 +80,9 @@ public class ParsnipCrop extends Crop {
     public int waterHealAmount() {
         return 20;
     }
+
+    @Override
+    public String wateredBy(Actor actor, Location location) {
+        return "";
+    }
 }

@@ -78,4 +78,9 @@ public class TomatoCrop extends Crop {
     public int waterHealAmount() {
         return 0;
     }
+
+    @Override
+    public String wateredBy(Actor actor, Location location) {
+        return "";
+    }
 }

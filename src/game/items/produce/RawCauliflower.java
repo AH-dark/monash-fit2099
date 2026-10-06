@@ -8,7 +8,7 @@ public class RawCauliflower extends Product{
     /**
      * Constructor.RawCauliflower
      */
-    protected RawCauliflower() {
+    public RawCauliflower() {
         super("RawCauliflower", 'c');
     }
 
