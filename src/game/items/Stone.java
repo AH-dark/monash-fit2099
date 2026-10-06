@@ -3,9 +3,11 @@ package game.items;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.FoodAbility;
 import game.capabilities.Sellable;
 import game.grounds.Rock;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -22,6 +24,7 @@ public class Stone extends Item implements Sellable {
      */
     public Stone() {
         super("Stone", 's');
+        this.makePortable();
     }
 
     /**
@@ -43,11 +46,14 @@ public class Stone extends Item implements Sellable {
      */
     @Override
     public String sell(Actor actor, Location location) {
-        List<Location> nearby = location.getNearbyLocations(1);
-        if (!nearby.isEmpty()) {
-            Location dropAt = nearby.get(random.nextInt(nearby.size()));
-            dropAt.setGround(new Rock());
-
+        List<Location> buildable = new ArrayList<>();
+        for (Location tile : location.getNearbyLocations(1)) {
+            if (!tile.containsAnActor() && !tile.getGround().hasAbility(FoodAbility.CANT_CONVERT)) {
+                buildable.add(tile);
+            }
+        }
+        if (!buildable.isEmpty()) {
+            buildable.get(random.nextInt(buildable.size())).setGround(new Rock());
             return "The farmer sold a Stone and the Merchant built a Rock.";
         }
         return "The farmer sold a Stone.";

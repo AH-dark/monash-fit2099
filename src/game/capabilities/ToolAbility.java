@@ -4,7 +4,7 @@ package game.capabilities;
  * Tool-related capabilities used by items carried by the farmer.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public enum ToolAbility {

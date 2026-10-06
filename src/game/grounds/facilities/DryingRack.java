@@ -7,7 +7,7 @@ import game.items.produce.Product;
  * A facility that dries carried products.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class DryingRack extends ProcessingFacility {

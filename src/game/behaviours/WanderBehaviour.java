@@ -14,7 +14,7 @@ import java.util.Random;
  * A behaviour that moves an actor to a random enterable adjacent location.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class WanderBehaviour implements Behaviour<Actor, Action> {

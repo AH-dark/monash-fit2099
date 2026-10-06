@@ -12,7 +12,7 @@ import game.capabilities.Harvestable;
  * Harvests a crop on or adjacent to the farmer when enough stamina is available.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class HarvestAction extends Action {
@@ -42,11 +42,11 @@ public class HarvestAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
-        if (actor.getStatistic(ActorStatistics.STAMINA) >= crop.staminaCost()) {
+        if (actor.getStatistic(ActorStatistics.STAMINA) >= crop.harvestStaminaCost()) {
             actor.modifyStatistic(
                     ActorStatistics.STAMINA,
                     StatisticOperations.DECREASE,
-                    crop.staminaCost()
+                    crop.harvestStaminaCost()
             );
             return crop.harvest(actor, target);
         }

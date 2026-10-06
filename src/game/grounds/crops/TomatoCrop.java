@@ -2,6 +2,7 @@ package game.grounds.crops;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.Buyable;
@@ -12,27 +13,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * A tomato crop that yields tomatoes and increases maximum stamina.
- */
 public class TomatoCrop extends Crop implements Buyable {
-    private final Random random = new Random();
     private final int cost = 500;
     private int lastCost;
+
     /**
-     * Constructor using an injectable random source.
+     * Constructor of a Tomato Crop
+     *
      */
     public TomatoCrop() {
         super('T', "Tomato crop");
     }
 
-    /**
-     * Returns the stamina required to harvest a tomato crop.
-     *
-     * @return two stamina points
-     */
     @Override
-    public int staminaCost() {
+    public int harvestStaminaCost() {
         return 2;
     }
 
@@ -54,6 +48,26 @@ public class TomatoCrop extends Crop implements Buyable {
                 1
         );
         return actor + " harvests a Tomato.";
+    }
+
+    @Override
+    public Ground wateredResult() {
+        return null;
+    }
+
+    @Override
+    public int waterStaminaCost() {
+        return 0;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 0;
+    }
+
+    @Override
+    public String wateredBy(Actor actor, Location location) {
+        return "";
     }
 
     /**
@@ -78,24 +92,16 @@ public class TomatoCrop extends Crop implements Buyable {
      */
     @Override
     public String buy(Actor actor, Location location) {
+        Location spot = plantNear(location, new TomatoCrop());
+        if (spot == null) {
+            // refunds lastCost, which is 0 for a free crop
+            actor.modifyStatistic(ActorStatistics.MANA, StatisticOperations.INCREASE, lastCost);
+            return "The Merchant could not plant a Tomato crop nearby. The farmer's coins were refunded.";
+        }
         if (lastCost == 0) {
-            return "The Merchant is generous and requires no payment to plant the " + this.getClass().getSimpleName();
+            return "The Merchant is generous and planted a Tomato crop without payment.";
         }
-        List<Location> nearby = new ArrayList<>(location.getNearbyLocations(1));
-        // instanceof is necessary to check whether an adjacent location is occupied by a Crop.
-        nearby.removeIf(tile -> tile.getGround() instanceof Crop);
-        // if nearby location all occupied
-        if (nearby.isEmpty()) {
-            actor.modifyStatistic(
-                    ActorStatistics.MANA,
-                    StatisticOperations.INCREASE,
-                    lastCost
-            );
-            return "The Merchant could not plant a TomatoCrop nearby. "
-                    + "The farmer's coins were refunded.";
-        }
-        Location cropLocation = nearby.get(random.nextInt(nearby.size()));
-        cropLocation.setGround(new TomatoCrop());
-        return "The farmer paid " + cost + " coins and bought a " + this.getClass().getSimpleName();
+        return "The farmer paid " + lastCost + " coins and the Merchant planted a Tomato crop.";
     }
 }
+

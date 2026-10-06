@@ -8,7 +8,7 @@ import edu.monash.fit2099.engine.positions.GameMap;
  * Removes the farmer from the valley and ends the game.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class QuitAction extends Action {

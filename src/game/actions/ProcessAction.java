@@ -11,7 +11,7 @@ import game.items.produce.Product;
  * An action that processes a carried product at an adjacent facility.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class ProcessAction extends Action {

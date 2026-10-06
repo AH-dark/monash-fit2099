@@ -5,7 +5,7 @@ import edu.monash.fit2099.engine.positions.Ground;
 /**
  * A class that represents a puddle.
  * Created by:
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  *
  */

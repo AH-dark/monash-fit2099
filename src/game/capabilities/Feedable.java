@@ -7,7 +7,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * A capability for animals that can be fed by an actor.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public interface Feedable {

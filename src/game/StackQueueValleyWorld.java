@@ -11,8 +11,7 @@ import game.actors.Merchant;
 import game.grounds.Dirt;
 import game.grounds.Puddle;
 import game.grounds.Soil;
-import game.grounds.crops.ParsnipCrop;
-import game.grounds.crops.TomatoCrop;
+import game.grounds.crops.*;
 import game.grounds.facilities.DryingRack;
 import game.grounds.facilities.PreservesJar;
 
@@ -23,7 +22,7 @@ import java.util.List;
  * Configures the Stack Queue Valley world, map, and starting actors.
  * Created by:
  *
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  */
 public class StackQueueValleyWorld extends World {
@@ -51,11 +50,17 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('T', TomatoCrop::new);
         groundCreator.registerGround('J', PreservesJar::new);
         groundCreator.registerGround('R', DryingRack::new);
+        groundCreator.registerGround('S', StrawberryCrop::new);
+        groundCreator.registerGround('M', MelonCrop::new);
+        groundCreator.registerGround('C', CauliflowerCrop::new);
+
+
 
         List<String> farm = Arrays.asList(
+
                 "..P....T..",
-                "..........",
-                ".......P..",
+                "..C.S.....",
+                ".M.....P..",
                 "...T......",
                 // Both facilities are adjacent to the operating tile at (1,4).
                 "J.R.......",

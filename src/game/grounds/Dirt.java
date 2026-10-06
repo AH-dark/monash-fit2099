@@ -12,7 +12,7 @@ import game.capabilities.Waterable;
 /**
  * A class that represents dirt.
  * Created by:
- * @author AH-dark
+ * @author Haoran Qin
  * Modified by:
  *
  */
@@ -43,6 +43,21 @@ public class Dirt extends Ground implements Tillable, Waterable {
     @Override
     public Ground wateredResult() {
         return new Puddle();
+    }
+
+    @Override
+    public int waterStaminaCost() {
+        return 2;
+    }
+
+    @Override
+    public int waterHealAmount() {
+        return 0;
+    }
+
+    @Override
+    public String wateredBy(Actor actor, Location location) {
+        return "";
     }
 
     /**

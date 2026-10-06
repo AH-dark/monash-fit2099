@@ -20,6 +20,7 @@ public class Diamond extends Item implements Sellable {
      */
     public Diamond() {
         super("Diamond", 'd');
+        this.makePortable();
 
     }
 
