@@ -3,10 +3,10 @@ package game.grounds.crops;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
-import game.capabilities.FoodAbility;
 import game.grounds.Dirt;
 import game.grounds.Puddle;
 import game.items.produce.RawCauliflower;
+import java.util.Random;
 
 /**
  * crops.CauliflowerCrop
@@ -27,7 +27,16 @@ public class CauliflowerCrop extends WaterableCrop {
      * Constructor.CauliflowerCrop
      */
     public CauliflowerCrop() {
-        super('C', "Cauliflower");
+        this(new Random());
+    }
+
+    /**
+     * Creates a cauliflower with an injectable source for watering and harvesting.
+     *
+     * @param random the source deciding its chance-based outcomes
+     */
+    public CauliflowerCrop(Random random) {
+        super('C', "Cauliflower", random);
     }
 
     /**
@@ -40,10 +49,19 @@ public class CauliflowerCrop extends WaterableCrop {
     }
 
     /**
-     * Checks if cauliflower is watered more than 5 times
+     * Reports whether the crop has received its five required waterings.
+     *
+     * @return true after at least five waterings
+     */
+    @Override
+    public boolean canHarvest() {
+        return wateredAmount >= 5;
+    }
+
+    /**
+     * Checks if cauliflower has been watered at least 5 times
      * If yes, 50% chance of successful harvesting, adds one cauliflower to inventory
      * If failed, actor gets nothing
-     * 50% chance of dropping a second Parsnip on any adjacent tile
      *
      * @param actor the actor harvesting the crop
      * @param location the location of this crop
@@ -51,7 +69,7 @@ public class CauliflowerCrop extends WaterableCrop {
      */
     @Override
     public String harvest(Actor actor, Location location) {
-        if (wateredAmount < 5) {
+        if (!canHarvest()) {
             return actor + " can't harvest " + this + " yet";
         }
         location.setGround(new Dirt());
@@ -74,8 +92,7 @@ public class CauliflowerCrop extends WaterableCrop {
     }
 
     /**
-     * 50% chance every ground adjacent will become puddles
-     * Only classes that dont have "CANT_CONVERT" ability can be converted
+     * 50% chance every adjacent non-crop ground becomes a puddle.
      *
      * @param actor the actor watering the crop
      * @param location the location of this crop
@@ -85,7 +102,7 @@ public class CauliflowerCrop extends WaterableCrop {
     public String wateredBy(Actor actor, Location location) {
         if (random.nextInt(100) < 50) {
             for (Location adjacent : location.getNearbyLocations(1)) {
-                if (!adjacent.getGround().hasAbility(FoodAbility.CANT_CONVERT)) {
+                if (adjacent.getGroundAs(Crop.class) == null) {
                     adjacent.setGround(new Puddle());
                 }
 

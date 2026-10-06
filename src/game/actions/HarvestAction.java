@@ -42,6 +42,9 @@ public class HarvestAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
+        if (!crop.canHarvest()) {
+            return crop.harvest(actor, target);
+        }
         if (actor.getStatistic(ActorStatistics.STAMINA) >= crop.harvestStaminaCost()) {
             actor.modifyStatistic(
                     ActorStatistics.STAMINA,
