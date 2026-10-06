@@ -15,7 +15,7 @@ import game.capabilities.Waterable;
  * Created by:
  *
  * @author AH-dark
- * Modified by:
+ * Modified by: Teresa Hung
  */
 public class WaterAction extends Action {
     private final Location target;

@@ -8,7 +8,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * Created by:
  *
  * @author AH-dark
- * Modified by:
+ * Modified by: Teresa Hung
  */
 public interface Harvestable {
     /**
