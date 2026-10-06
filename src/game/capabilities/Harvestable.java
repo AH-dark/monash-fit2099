@@ -8,7 +8,7 @@ import edu.monash.fit2099.engine.positions.Location;
  * Created by:
  *
  * @author Haoran Qin
- * Modified by:
+ * Modified by: Teresa Hung
  */
 public interface Harvestable {
     /**
@@ -16,7 +16,7 @@ public interface Harvestable {
      *
      * @return the stamina cost
      */
-    int staminaCost();
+    int harvestStaminaCost();
 
     /**
      * Harvests this ground and applies its yield and effects.
