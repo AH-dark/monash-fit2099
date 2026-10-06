@@ -1,9 +1,7 @@
-package game.items;
+package game.items.minerals;
 
 import edu.monash.fit2099.engine.actors.Actor;
-import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
-import game.capabilities.FoodAbility;
 import game.capabilities.Sellable;
 import game.grounds.Rock;
 
@@ -14,7 +12,7 @@ import java.util.Random;
 /**
  * Represents a stone that can be sold to a merchant.
   */
-public class Stone extends Item implements Sellable {
+public class Stone extends Mineral implements Sellable {
     private final Random random = new Random();
     private final int sellingPrice = 10;
 
@@ -48,7 +46,7 @@ public class Stone extends Item implements Sellable {
     public String sell(Actor actor, Location location) {
         List<Location> buildable = new ArrayList<>();
         for (Location tile : location.getNearbyLocations(1)) {
-            if (!tile.containsAnActor() && !tile.getGround().hasAbility(FoodAbility.CANT_CONVERT)) {
+            if (!tile.containsAnActor()) {
                 buildable.add(tile);
             }
         }

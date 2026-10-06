@@ -12,6 +12,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * A tomato crop that yields tomatoes and increases maximum stamina.
+ * Created by:
+ *
+ * @author Haoran Qin
+ * Modified by:
+ */
 public class TomatoCrop extends Crop implements Buyable {
     private final int cost = 500;
     private int lastCost;

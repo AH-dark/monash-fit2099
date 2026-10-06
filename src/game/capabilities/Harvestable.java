@@ -12,6 +12,15 @@ import edu.monash.fit2099.engine.positions.Location;
  */
 public interface Harvestable {
     /**
+     * Reports whether this ground is ready for harvesting.
+     *
+     * @return true when its harvesting prerequisites are satisfied
+     */
+    default boolean canHarvest() {
+        return true;
+    }
+
+    /**
      * Returns the stamina required to harvest this ground.
      *
      * @return the stamina cost

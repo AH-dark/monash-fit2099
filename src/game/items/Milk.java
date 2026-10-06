@@ -8,7 +8,11 @@ import game.capabilities.Sellable;
 import java.util.Random;
 
 /**
- * Represents a bottle of milk that can be sold to a merchant.
+ * A bottle of milk that can be sold to a merchant.
+ * Created by:
+ *
+ * @author Haoran Qin
+ * Modified by:
  */
 public class Milk extends Item implements Sellable {
     private final Random random = new Random();

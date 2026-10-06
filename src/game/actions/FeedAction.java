@@ -51,9 +51,12 @@ public class FeedAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
+        if (!animal.isConscious()) {
+            return animal + " is unconscious and cannot be fed.";
+        }
         if (actor.getStatistic(ActorStatistics.STAMINA) >= 2) {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
-            String a = feedable.applyFeedEffect(actor, map.locationOf(actor));
+            String a = feedable.applyFeedEffect(actor, map.locationOf(animal));
             String b = food.applyFoodEffectOnFarmer(actor);
             actor.getInventory().remove(foodItem);
             return actor + " feeds the " + animal + ". " + a + " " + b;

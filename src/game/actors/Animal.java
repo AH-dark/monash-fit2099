@@ -50,6 +50,10 @@ public abstract class Animal extends Actor implements Feedable {
      */
     @Override
     public Action playTurn(ActionList actions, Action lastAction, GameMap map, Display display) {
+        if (!this.isConscious()) {
+            this.unconscious(map);
+            return new DoNothingAction();
+        }
         Location location = map.locationOf(this);
         for (Behaviour<Actor, Action> behaviour : this.behaviours.values()) {
             Action action = behaviour.operate(this, location);

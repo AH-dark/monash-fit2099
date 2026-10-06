@@ -1,4 +1,4 @@
-package game.items;
+package game.items.minerals;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
@@ -11,17 +11,26 @@ import java.util.Random;
 /**
  * Represents a diamond that can be sold to a merchant.
  */
-public class Diamond extends Item implements Sellable {
-    private final Random random = new Random();
+public class Diamond extends Mineral implements Sellable {
+    private final Random random;
     private final int sellingPrice = 5000;
 
     /**
      * Constructor for Diamond.
      */
     public Diamond() {
+        this(new Random());
+    }
+
+    /**
+     * Creates a diamond with an injectable source for the merchant's theft.
+     *
+     * @param random the source deciding whether and which carried item is stolen
+     */
+    public Diamond(Random random) {
         super("Diamond", 'd');
         this.makePortable();
-
+        this.random = random;
     }
 
     /**

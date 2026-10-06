@@ -62,7 +62,7 @@ class FeedActionTest {
         Location farmerLoc = map.at(0, 1);
         Location cowLoc = map.at(8, 1);
 
-        FeedAction action = new FeedAction(cow, cow, food, food, cowLoc);
+        FeedAction action = new FeedAction(cow, cow, food, food);
         action.execute(farmer, map);
 
         assertEquals(1, countItemsAround(cowLoc, Milk.class),
@@ -84,7 +84,7 @@ class FeedActionTest {
         map.addActor(farmer, map.at(0, 1));
         map.addActor(chicken, map.at(2, 1));
 
-        FeedAction action = new FeedAction(chicken, chicken, food, food, map.at(2, 1));
+        FeedAction action = new FeedAction(chicken, chicken, food, food);
         String result = action.execute(farmer, map);
 
         assertEquals(18, farmer.getStatistic(ActorStatistics.STAMINA),
@@ -105,7 +105,7 @@ class FeedActionTest {
         map.addActor(farmer, map.at(0, 1));
         map.addActor(chicken, map.at(2, 1));
 
-        FeedAction action = new FeedAction(chicken, chicken, food, food, map.at(2, 1));
+        FeedAction action = new FeedAction(chicken, chicken, food, food);
         String result = action.execute(farmer, map);
 
         assertEquals(1, farmer.getStatistic(ActorStatistics.STAMINA),

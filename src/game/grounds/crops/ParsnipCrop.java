@@ -15,6 +15,10 @@ import java.util.Random;
 
 /**
  * A parsnip crop that yields a parsnip and may scatter another nearby.
+ * Created by:
+ *
+ * @author Haoran Qin
+ * Modified by:
  */
 public class ParsnipCrop extends WaterableCrop implements Buyable{
     private final int cost = 250;

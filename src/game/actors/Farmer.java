@@ -13,6 +13,7 @@ import edu.monash.fit2099.engine.statistics.BaseStatistic;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actions.QuitAction;
 import game.items.Hoe;
+import game.items.Pickaxe;
 import game.items.WateringCan;
 
 /**
@@ -34,6 +35,7 @@ public class Farmer extends Actor {
         this.addNewStatistic(ActorStatistics.MANA, new BaseStatistic(10000));
         this.getInventory().add(new Hoe());
         this.getInventory().add(new WateringCan());
+        this.getInventory().add(new Pickaxe());
     }
 
     /**

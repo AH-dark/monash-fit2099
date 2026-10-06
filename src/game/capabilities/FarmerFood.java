@@ -42,8 +42,8 @@ public interface FarmerFood {
     default ActionList feedActionsFor(Actor otherActor, Location location) {
         ActionList actions = new ActionList();
         Feedable feedable = location.getActorAs(Feedable.class);
-        if (feedable != null) {
-            actions.add(new FeedAction(otherActor, feedable, this, asItem()));   // was: ..., asItem(), location)
+        if (feedable != null && otherActor.isConscious()) {
+            actions.add(new FeedAction(otherActor, feedable, this, asItem()));
         }
         return actions;
     }

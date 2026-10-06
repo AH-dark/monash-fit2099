@@ -54,7 +54,7 @@ public class Rotting implements Status {
      */
     @Override
     public boolean isStatusActive() {
-        return duration == 0;
+        return duration > 0;
     }
 
     /**
