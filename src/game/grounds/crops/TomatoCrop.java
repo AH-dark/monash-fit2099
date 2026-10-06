@@ -4,9 +4,12 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import game.capabilities.Buyable;
 import game.grounds.Dirt;
 import game.items.produce.RawTomato;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -16,30 +19,20 @@ import java.util.Random;
  * @author Haoran Qin
  * Modified by:
  */
-public class TomatoCrop extends Crop {
+public class TomatoCrop extends Crop implements Buyable {
+    private final int cost = 500;
+    private int lastCost;
+
     /**
-     * Constructor using a new random source.
+     * Constructor of a Tomato Crop
+     *
      */
     public TomatoCrop() {
         super('T', "Tomato crop");
     }
 
-    /**
-     * Constructor using an injectable random source.
-     *
-     * @param random the random source
-     */
-    public TomatoCrop(Random random) {
-        super('T', "Tomato crop", random);
-    }
-
-    /**
-     * Returns the stamina required to harvest a tomato crop.
-     *
-     * @return two stamina points
-     */
     @Override
-    public int staminaCost() {
+    public int harvestStaminaCost() {
         return 2;
     }
 
@@ -62,4 +55,39 @@ public class TomatoCrop extends Crop {
         );
         return actor + " harvests a Tomato.";
     }
+
+    /**
+     * Returns the cost of the tomato crop for the current purchase.
+     * There is a 50% chance that the crop is free.
+     *
+     * @return 500 coins or 0 coins
+     */
+    @Override
+    public int getCost() {
+        lastCost = random.nextBoolean()? cost : 0;
+        return lastCost;
+    }
+
+    /**
+     * Plants the tomato crop at a random valid location adjacent to the Merchant.
+     * If no valid location is available, the purchase cost is refunded.
+     *
+     * @param actor the actor buying the crop
+     * @param location the Merchant's location
+     * @return a message describing the buying outcome
+     */
+    @Override
+    public String buy(Actor actor, Location location) {
+        Location spot = plantNear(location, new TomatoCrop());
+        if (spot == null) {
+            // refunds lastCost, which is 0 for a free crop
+            actor.modifyStatistic(ActorStatistics.MANA, StatisticOperations.INCREASE, lastCost);
+            return "The Merchant could not plant a Tomato crop nearby. The farmer's coins were refunded.";
+        }
+        if (lastCost == 0) {
+            return "The Merchant is generous and planted a Tomato crop without payment.";
+        }
+        return "The farmer paid " + lastCost + " coins and the Merchant planted a Tomato crop.";
+    }
 }
+

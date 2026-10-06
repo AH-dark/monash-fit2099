@@ -43,7 +43,7 @@ public interface FarmerFood {
         ActionList actions = new ActionList();
         Feedable feedable = location.getActorAs(Feedable.class);
         if (feedable != null) {
-            actions.add(new FeedAction(otherActor, feedable, this, asItem(), location));
+            actions.add(new FeedAction(otherActor, feedable, this, asItem()));
         }
         return actions;
     }

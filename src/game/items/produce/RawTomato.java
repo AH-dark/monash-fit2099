@@ -17,7 +17,7 @@ import game.capabilities.FarmerFood;
  */
 public class RawTomato extends Product implements FarmerFood {
     /**
-     * Constructor.
+     * Constructor.RawTomato
      */
     public RawTomato() {
         super("Tomato", 'o');

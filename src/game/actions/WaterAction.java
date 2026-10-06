@@ -15,7 +15,7 @@ import game.capabilities.Waterable;
  * Created by:
  *
  * @author Haoran Qin
- * Modified by:
+ * Modified by: Teresa Hung
  */
 public class WaterAction extends Action {
     private final Location target;
@@ -43,8 +43,10 @@ public class WaterAction extends Action {
     public String execute(Actor actor, GameMap map) {
         Ground originalGround = target.getGround();
         if (actor.hasAbility(ToolAbility.CAN_WATER)
-                && actor.getStatistic(ActorStatistics.STAMINA) >= 2) {
-            actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
+                && actor.getStatistic(ActorStatistics.STAMINA) >= waterable.waterStaminaCost()) {
+            actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, waterable.waterStaminaCost());
+            actor.heal(waterable.waterHealAmount());
+            waterable.wateredBy(actor, target);
             Ground wateredGround = waterable.wateredResult();
             target.setGround(wateredGround);
             return actor + " waters " + originalGround + " into " + wateredGround + ".";

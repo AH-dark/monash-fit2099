@@ -32,6 +32,7 @@ public class Farmer extends Actor {
     public Farmer(String name) {
         super("Farmer " + name, '@', 100);
         this.addNewStatistic(ActorStatistics.STAMINA, new BaseStatistic(20));
+        this.addNewStatistic(ActorStatistics.MANA, new BaseStatistic(10000));
         this.getInventory().add(new Hoe());
         this.getInventory().add(new WateringCan());
         this.getInventory().add(new Pickaxe());
@@ -44,7 +45,7 @@ public class Farmer extends Actor {
      */
     @Override
     public String toString() {
-        return this.name;
+        return this.name ;
     }
 
     /**
@@ -67,6 +68,8 @@ public class Farmer extends Actor {
         display.println(this.toString());
         display.println("HP: " + this.getStatistic(ActorStatistics.HEALTH));
         display.println("SP: " + this.getStatistic(ActorStatistics.STAMINA));
+        display.println("Coins: " + this.getStatistic(ActorStatistics.MANA));
+
 
         StringBuilder inventory = new StringBuilder("Inventory: [");
         for (Item item : this.getInventory().getItems()) {

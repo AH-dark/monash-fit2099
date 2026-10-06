@@ -22,7 +22,6 @@ public class FeedAction extends Action {
     private final Feedable feedable;
     private final FarmerFood food;
     private final Item foodItem;
-    private final Location animalLocation;
 
     /**
      * Constructor.
@@ -31,19 +30,16 @@ public class FeedAction extends Action {
      * @param feedable the animal's feedable capability
      * @param food the food's farmer-effect capability
      * @param foodItem the carried food item to consume
-     * @param animalLocation the location of the animal
      */
     public FeedAction(
             Actor animal,
             Feedable feedable,
             FarmerFood food,
-            Item foodItem,
-            Location animalLocation) {
+            Item foodItem) {
         this.animal = animal;
         this.feedable = feedable;
         this.food = food;
         this.foodItem = foodItem;
-        this.animalLocation = animalLocation;
     }
 
     /**
@@ -57,7 +53,7 @@ public class FeedAction extends Action {
     public String execute(Actor actor, GameMap map) {
         if (actor.getStatistic(ActorStatistics.STAMINA) >= 2) {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, 2);
-            String a = feedable.applyFeedEffect(actor, animalLocation);
+            String a = feedable.applyFeedEffect(actor, map.locationOf(animal));
             String b = food.applyFoodEffectOnFarmer(actor);
             actor.getInventory().remove(foodItem);
             return actor + " feeds the " + animal + ". " + a + " " + b;

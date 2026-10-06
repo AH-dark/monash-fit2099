@@ -9,13 +9,17 @@ import game.actors.Chicken;
 import game.actors.Cow;
 import game.actors.Farmer;
 import game.grounds.CopperNode;
+import game.actors.Merchant;
 import game.grounds.Dirt;
 import game.grounds.Ladder;
 import game.grounds.Puddle;
 import game.grounds.Rock;
 import game.grounds.Soil;
 import game.grounds.TeleportCircle;
+import game.grounds.crops.CauliflowerCrop;
+import game.grounds.crops.MelonCrop;
 import game.grounds.crops.ParsnipCrop;
+import game.grounds.crops.StrawberryCrop;
 import game.grounds.crops.TomatoCrop;
 import game.grounds.facilities.DryingRack;
 import game.grounds.facilities.PreservesJar;
@@ -64,11 +68,17 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('T', TomatoCrop::new);
         groundCreator.registerGround('J', PreservesJar::new);
         groundCreator.registerGround('R', DryingRack::new);
+        groundCreator.registerGround('S', StrawberryCrop::new);
+        groundCreator.registerGround('M', MelonCrop::new);
+        groundCreator.registerGround('C', CauliflowerCrop::new);
+
+
 
         List<String> farm = Arrays.asList(
+
                 "..P....T..",
-                "..........",
-                ".......P..",
+                "..C.S.....",
+                ".M.....P..",
                 "...T......",
                 // Both facilities are adjacent to the operating tile at (1,4).
                 "J.R.......",
@@ -88,6 +98,7 @@ public class StackQueueValleyWorld extends World {
 
         placeMiningContent(farmMap, minesMap);
 
+        farmMap.addActor(new Merchant(), farmMap.at(8, 5));
         // Place one Chicken and one Cow on distinct free Dirt tiles.
         farmMap.addActor(new Chicken(), farmMap.at(4, 4));
         farmMap.addActor(new Cow(), farmMap.at(6, 2));

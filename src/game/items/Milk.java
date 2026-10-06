@@ -1,20 +1,56 @@
 package game.items;
 
+import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
+import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.Sellable;
+
+import java.util.Random;
 
 /**
- * A bottle of milk with no actions of its own.
+ * A bottle of milk that can be sold to a merchant.
  * Created by:
  *
  * @author Haoran Qin
  * Modified by:
  */
-public class Milk extends Item {
+public class Milk extends Item implements Sellable {
+    private final Random random = new Random();
+    private final int sellingPrice = 60;
+    private int lastSellingPrice;
+
     /**
-     * Constructor.
+     * Constructor for Milk.
      */
     public Milk() {
         super("Bottle of Milk", 'M');
         makePortable();
     }
+
+
+    /**
+     * Returns the amount the farmer receives for the milk in this transaction.
+     * The merchant has a 50% chance of paying 60 coins and a 50% chance of paying nothing.
+     * @return the selling price
+     */
+    @Override
+    public int getSellingPrice() {
+        lastSellingPrice = random.nextBoolean() ? sellingPrice : 0;
+        return lastSellingPrice;
+    }
+
+
+    /**
+     * Describes the outcome of selling the milk.
+     *
+     * @param actor    the actor selling the milk
+     * @param location the merchant's location
+     * @return a message describing the selling outcome
+     */
+    @Override
+    public String sell(Actor actor, Location location) {
+        if (lastSellingPrice == 0) return "The Merchant took the milk but paid Nothing.";
+        return "The farmer sold a Bottle of Milk for 60 coins to the Merchant.";
+    }
+
 }

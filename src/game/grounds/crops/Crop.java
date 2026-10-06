@@ -5,8 +5,11 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.HarvestAction;
+import game.capabilities.FoodAbility;
 import game.capabilities.Harvestable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -40,6 +43,7 @@ public abstract class Crop extends Ground implements Harvestable {
     protected Crop(char displayChar, String name, Random random) {
         super(displayChar, name);
         this.random = random;
+        this.enableAbility(FoodAbility.CANT_CONVERT);
     }
 
     /**
@@ -55,5 +59,24 @@ public abstract class Crop extends Ground implements Harvestable {
         ActionList actions = new ActionList();
         actions.add(new HarvestAction(location, this, direction));
         return actions;
+    }
+
+    /**
+     * Plants a new crop on a random tile next to origin that does not already hold a crop.
+     *
+     * @param origin  the location to plant around (the merchant's location)
+     * @param newCrop the crop to plant
+     * @return the location it was planted on, or null if every adjacent tile already holds a crop
+     */
+    protected Location plantNear(Location origin, Crop newCrop) {
+        List<Location> free = new ArrayList<>(origin.getNearbyLocations(1));
+        // instanceof is the only way to ask "is this ground a crop" here
+        free.removeIf(tile -> tile.getGround() instanceof Crop);
+        if (free.isEmpty()) {
+            return null;
+        }
+        Location spot = free.get(random.nextInt(free.size()));
+        spot.setGround(newCrop);
+        return spot;
     }
 }
