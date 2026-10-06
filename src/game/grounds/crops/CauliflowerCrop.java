@@ -16,7 +16,7 @@ import game.items.produce.RawCauliflower;
  * @version 1.0
  * @since 2026-10-06
  */
-public class CauliflowerCrop extends Crop {
+public class CauliflowerCrop extends WaterableCrop {
     //private attribute
     /**
      * Amount the crop is watered

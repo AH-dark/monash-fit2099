@@ -2,7 +2,6 @@ package game.grounds.crops;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
-import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.Buyable;
@@ -48,26 +47,6 @@ public class TomatoCrop extends Crop implements Buyable {
                 1
         );
         return actor + " harvests a Tomato.";
-    }
-
-    @Override
-    public Ground wateredResult() {
-        return null;
-    }
-
-    @Override
-    public int waterStaminaCost() {
-        return 0;
-    }
-
-    @Override
-    public int waterHealAmount() {
-        return 0;
-    }
-
-    @Override
-    public String wateredBy(Actor actor, Location location) {
-        return "";
     }
 
     /**

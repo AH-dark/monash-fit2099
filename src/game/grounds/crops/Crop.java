@@ -5,10 +5,8 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.HarvestAction;
-import game.actions.WaterAction;
 import game.capabilities.FoodAbility;
 import game.capabilities.Harvestable;
-import game.capabilities.Waterable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +19,7 @@ import java.util.Random;
  * @author Haoran Qin
  * Modified by:
  */
-public abstract class Crop extends Ground implements Harvestable, Waterable {
+public abstract class Crop extends Ground implements Harvestable {
     /** Random source used by crop-specific harvest behavior. */
     protected final Random random;
 
@@ -60,7 +58,6 @@ public abstract class Crop extends Ground implements Harvestable, Waterable {
     public ActionList allowableActions(Actor actor, Location location, String direction) {
         ActionList actions = new ActionList();
         actions.add(new HarvestAction(location, this, direction));
-        actions.add(new WaterAction(location, this));
         return actions;
     }
 

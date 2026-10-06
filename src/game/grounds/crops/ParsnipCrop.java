@@ -16,7 +16,7 @@ import java.util.Random;
 /**
  * A parsnip crop that yields a parsnip and may scatter another nearby.
  */
-public class ParsnipCrop extends Crop implements Buyable{
+public class ParsnipCrop extends WaterableCrop implements Buyable{
     private final int cost = 250;
     /**
      * Constructor using a new random source.

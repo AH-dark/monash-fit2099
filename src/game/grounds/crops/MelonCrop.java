@@ -16,7 +16,7 @@ import game.items.produce.RawMelon;
  * @version 1.0
  * @since 2026-10-06
  */
-public class MelonCrop extends Crop{
+public class MelonCrop extends WaterableCrop{
     //private attribute
     /**
      * Location of the crop

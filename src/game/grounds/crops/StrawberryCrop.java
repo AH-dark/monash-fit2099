@@ -17,7 +17,7 @@ import java.util.List;
  * @version 1.0
  * @since 2026-10-03
  */
-public class StrawberryCrop extends Crop {
+public class StrawberryCrop extends WaterableCrop {
     //private attribute
     /**
      * Location of the crop
