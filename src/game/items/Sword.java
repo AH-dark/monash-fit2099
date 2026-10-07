@@ -15,6 +15,10 @@ import game.capabilities.Coatable;
 import game.coatings.Coating;
 import game.actions.CoatAction;
 import game.capabilities.CoatingSource;
+import edu.monash.fit2099.engine.positions.Ground;
+import game.capabilities.Chargeable;
+import game.coatings.ChargedGroundCoatingSource;
+import game.statuses.Charged;
 
 import java.util.Objects;
 import java.util.Random;
@@ -189,9 +193,25 @@ public class Sword extends Item implements Buyable, Weapon, Coatable {
         }
 
         for (Exit exit : ownerLocation.getExits()) {
+            Location adjacentLocation = exit.getDestination();
+
             for (CoatingSource source :
-                    exit.getDestination().getItemsAs(CoatingSource.class)) {
+                    adjacentLocation.getItemsAs(CoatingSource.class)) {
                 actions.add(new CoatAction(this, source));
+            }
+
+            Ground adjacentGround = adjacentLocation.getGround();
+
+            if (adjacentGround != null
+                    && adjacentLocation.getGroundAs(Chargeable.class) != null
+                    && adjacentGround.hasStatus(Charged.class)) {
+
+                actions.add(
+                        new CoatAction(
+                                this,
+                                new ChargedGroundCoatingSource()
+                        )
+                );
             }
         }
 
