@@ -5,6 +5,7 @@ import edu.monash.fit2099.engine.positions.DefaultGroundCreator;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.positions.World;
+import edu.monash.fit2099.engine.GameEngineException;
 import game.actors.Chicken;
 import game.actors.Cow;
 import game.actors.Farmer;
@@ -26,6 +27,9 @@ import game.grounds.facilities.PreservesJar;
 import game.items.AlienDevice;
 import game.items.Geode;
 import game.travel.FixedDestination;
+import game.actors.Bat;
+import game.actors.CaveGhost;
+import game.actors.Slime;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -97,6 +101,7 @@ public class StackQueueValleyWorld extends World {
         this.addGameMap(minesMap);
 
         placeMiningContent(farmMap, minesMap);
+        placeHostileCreatures(minesMap);
 
         farmMap.addActor(new Merchant(), farmMap.at(8, 5));
         // Place one Chicken and one Cow on distinct free Dirt tiles.
@@ -105,6 +110,23 @@ public class StackQueueValleyWorld extends World {
 
         Farmer farmer = new Farmer("Bob");
         this.addPlayer(farmer, farmMap.at(0, 1));
+    }
+
+    /**
+     * Places the hostile creatures required in the mines.
+     *
+     * <p>The creatures are placed on ordinary traversable dirt tiles so they do not
+     * interfere with ladders, teleport circles, mining nodes, or other mine features.
+     *
+     * @param minesMap the mines map
+     * @throws GameEngineException if a creature cannot be placed
+     */
+    private void placeHostileCreatures(GameMap minesMap)
+            throws GameEngineException {
+
+        minesMap.addActor(new Bat(), minesMap.at(8, 0));
+        minesMap.addActor(new Slime(), minesMap.at(5, 5));
+        minesMap.addActor(new CaveGhost(), minesMap.at(2, 1));
     }
 
     /**
