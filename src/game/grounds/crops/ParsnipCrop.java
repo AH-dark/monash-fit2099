@@ -52,6 +52,12 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
         return actor + " harvests a Parsnip.";
     }
 
+    /**
+     * Records one more watering, after which the crop is ruined and replaced by dirt
+     * with a chance of 10% plus the number of times it has been watered.
+     *
+     * @return dirt if the crop is ruined, otherwise this crop
+     */
     @Override
     public Ground wateredResult() {
         wateredAmount++;
@@ -62,16 +68,33 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
         return this;
     }
 
+    /**
+     * Returns the stamina cost of watering this crop.
+     *
+     * @return the watering stamina cost (1)
+     */
     @Override
     public int waterStaminaCost() {
         return WATER_STAMINA_COST;
     }
 
+    /**
+     * Returns the amount the actor is healed by watering this crop.
+     *
+     * @return the healing amount (20)
+     */
     @Override
     public int waterHealAmount() {
         return WATER_HEAL_AMOUNT;
     }
 
+    /**
+     * Parsnip crops have no extra watering side effect.
+     *
+     * @param actor the actor watering the crop
+     * @param location the location of this crop
+     * @return an empty string
+     */
     @Override
     public String wateredBy(Actor actor, Location location) {
         return "";

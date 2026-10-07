@@ -6,8 +6,8 @@ import game.statuses.Healing;
 import game.statuses.Rotting;
 
 /**
- * produce.RawStrawberry
- * A class represents strawberry items that actor harvested
+ * A strawberry that can be consumed. A rotten strawberry poisons the consumer for
+ * 1 damage per turn over 3 turns; a fresh one heals 1 HP per turn over 2 turns.
  *
  * @author Teresa Hung
  * @version 1.0
@@ -15,8 +15,9 @@ import game.statuses.Rotting;
  */
 public class RawStrawberry extends Product {
     /**
-     * Constructor.RawStrawberry
-     * If rotten, applies is_rotten
+     * Creates a strawberry.
+     *
+     * @param rotten true if the strawberry is rotten
      */
     public RawStrawberry(boolean rotten) {
         super(rotten ? "Rotten Strawberry" : "Strawberry", 's');
@@ -26,11 +27,9 @@ public class RawStrawberry extends Product {
     }
 
     /**
-     * Consume strawberry
-     * If is rotten, actor gets rotting status
-     * If not, actor gets healing status
+     * Applies a rotting status if this strawberry is rotten, otherwise a healing status.
      *
-     * @param actor the actor consuming the cauliflower
+     * @param actor the actor consuming the strawberry
      * @return a String description of the consume action
      */
     @Override
@@ -42,6 +41,4 @@ public class RawStrawberry extends Product {
         }
         return actor + " consumed " + this;
     }
-
-
 }
