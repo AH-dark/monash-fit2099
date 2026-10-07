@@ -4,13 +4,12 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import static edu.monash.fit2099.engine.statistics.StatisticOperations.INCREASE;
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.CoatingSource;
 import game.coatings.Coating;
 import game.coatings.MelonCoating;
 
 /**
- * produce.RawMelon
- * A class represents melon items that actor harvested
  * A harvested raw melon that can be consumed or used as a coating source.
  *
  * <p>When used as a coating source, the melon provides a {@link MelonCoating}
@@ -23,15 +22,14 @@ import game.coatings.MelonCoating;
  */
 public class RawMelon extends Product implements CoatingSource {
     /**
-     * Constructor.RawMelon
+     * Creates a raw melon.
      */
     public RawMelon() {
         super("RawMelon", 'm');
     }
 
     /**
-     * Consume melon, increase actor max hp by 10
-     * Removes the melon from the actor's inventory
+     * Increases the consumer's maximum HP by 10 and removes the melon from their inventory.
      *
      * @param actor the actor consuming the melon
      * @return a String description of the consume action
@@ -54,13 +52,27 @@ public class RawMelon extends Product implements CoatingSource {
     }
 
     /**
-     * Removes this melon after it has been used as a coating source.
+     * Removes this melon from the game after it has been used as a coating source,
+     * whether it was carried by the actor or lying on a tile next to them.
      *
      * @param actor the actor applying the coating
      * @param map the current game map
      */
     @Override
     public void onCoatingApplied(Actor actor, GameMap map) {
-        actor.getInventory().remove(this);
+        if (actor.getInventory().getItems().contains(this)) {
+            actor.getInventory().remove(this);
+            return;
+        }
+        Location here = map.locationOf(actor);
+        if (here == null) {
+            return;
+        }
+        for (Location nearby : here.getNearbyLocations(1)) {
+            if (nearby.getItems().contains(this)) {
+                nearby.removeItem(this);
+                return;
+            }
+        }
     }
 }
