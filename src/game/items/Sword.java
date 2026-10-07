@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.Buyable;
+import game.capabilities.TradeResult;
 
 import java.util.Random;
 
@@ -13,7 +14,7 @@ import java.util.Random;
  */
 public class Sword extends Item implements Buyable {
     private final Random random = new Random();
-    private final int cost = 3000;
+    private static final int COST = 3000;
     /***
      * Constructor for a Sword Item.
      */
@@ -29,7 +30,7 @@ public class Sword extends Item implements Buyable {
      */
     @Override
     public int getCost() {
-        return cost;
+        return COST;
     }
 
     /**
@@ -42,12 +43,11 @@ public class Sword extends Item implements Buyable {
      * @return a message describing the buying outcome
      */
     @Override
-    public String buy(Actor actor, Location location) {
+    public TradeResult buy(Actor actor, Location location) {
         if (random.nextBoolean()) {
             actor.getInventory().add(this);
-            return "The Merchant sold the Farmer a Sword.";
+            return new TradeResult(COST, "The Merchant sold the Farmer a Sword.");
         }
-
-        return "The Merchant took the Farmer's coins but gave nothing.";
+        return new TradeResult(COST, "The Merchant took the Farmer's coins but gave nothing.");
     }
 }

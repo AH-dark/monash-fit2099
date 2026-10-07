@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.Sellable;
+import game.capabilities.TradeResult;
 
 import java.util.List;
 import java.util.Random;
@@ -50,18 +51,16 @@ public class Diamond extends Mineral implements Sellable {
      * @param location the merchant's location
      * @return a message describing the selling outcome */
     @Override
-    public String sell(Actor actor, Location location) {
+    public TradeResult sell(Actor actor, Location location) {
         if (random.nextBoolean()) {
             List<Item> inventory = actor.getInventory().getItems();
-
             if (!inventory.isEmpty()) {
-                Item randomItem = inventory.get(random.nextInt(inventory.size()));
-                actor.getInventory().remove(randomItem);
-
-                return "The farmer sold a Diamond and the Merchant took "
-                        + randomItem + " from the Farmer's inventory as well.";
+                Item stolen = inventory.get(random.nextInt(inventory.size()));
+                actor.getInventory().remove(stolen);
+                return new TradeResult(sellingPrice,
+                        "The farmer sold a Diamond and the Merchant took " + stolen + " as well.");
             }
         }
-        return "The farmer sold a Diamond.";
+        return new TradeResult(sellingPrice, "The farmer sold a Diamond.");
     }
 }

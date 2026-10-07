@@ -5,13 +5,13 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.Buyable;
+import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawTomato;
 
 
 public class TomatoCrop extends Crop implements Buyable {
-    private final int COST = 500;
-    private int lastCost;
+    private static final int COST = 500;
     private static final int HARVEST_STAMINA_COST = 2;
     private static final int MAX_STAMINA_BONUS = 1;
 
@@ -56,8 +56,7 @@ public class TomatoCrop extends Crop implements Buyable {
      */
     @Override
     public int getCost() {
-        lastCost = random.nextBoolean()? COST : 0;
-        return lastCost;
+        return COST;
     }
 
     /**
@@ -69,17 +68,14 @@ public class TomatoCrop extends Crop implements Buyable {
      * @return a message describing the buying outcome
      */
     @Override
-    public String buy(Actor actor, Location location) {
-        Location spot = plantNear(location, new TomatoCrop());
-        if (spot == null) {
-            // refunds lastCost, which is 0 for a free crop
-            actor.modifyStatistic(ActorStatistics.MANA, StatisticOperations.INCREASE, lastCost);
-            return "The Merchant could not plant a Tomato crop nearby. The farmer's coins were refunded.";
+    public TradeResult buy(Actor actor, Location location) {
+        if (plantNear(location, new TomatoCrop()) == null) {
+            return new TradeResult(0, "The Merchant could not plant a Tomato crop nearby.");
         }
-        if (lastCost == 0) {
-            return "The Merchant is generous and planted a Tomato crop without payment.";
+        if (random.nextBoolean()) {
+            return new TradeResult(0, "The Merchant is generous and planted a Tomato crop without payment.");
         }
-        return "The farmer paid " + lastCost + " coins and the Merchant planted a Tomato crop.";
+        return new TradeResult(COST, "The farmer paid " + COST + " coins and the Merchant planted a Tomato crop.");
     }
 }
 

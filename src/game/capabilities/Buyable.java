@@ -20,7 +20,7 @@ public interface Buyable {
      *
      * @param actor the actor buying the item
      * @param location the merchant's location
-     * @return a message describing the buying outcome
+     * @return the result of trading
      */
-    String buy(Actor actor, Location location);
+    TradeResult buy(Actor actor, Location location);
 }

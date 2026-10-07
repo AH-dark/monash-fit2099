@@ -19,5 +19,5 @@ public interface Sellable{
      * @param location the merchant's location
      * @return a message describing the selling outcome
      */
-    String sell(Actor actor, Location location);
+    TradeResult sell(Actor actor, Location location);
 }

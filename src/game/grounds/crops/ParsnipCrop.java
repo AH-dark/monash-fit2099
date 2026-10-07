@@ -1,11 +1,10 @@
 package game.grounds.crops;
 
 import edu.monash.fit2099.engine.actors.Actor;
-import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
-import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.Buyable;
+import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawParsnip;
 import java.util.List;
@@ -96,14 +95,13 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
      * @return a message describing the buying outcome
      */
     @Override
-    public String buy(Actor actor, Location location) {
+    public TradeResult buy(Actor actor, Location location) {
         Location cropLocation = plantNear(location, new ParsnipCrop());
         if (cropLocation == null) {
-            actor.modifyStatistic(ActorStatistics.MANA, StatisticOperations.INCREASE, COST);
-            return "The Merchant could not plant a Parsnip crop. The farmer's coins were refunded.";
+            return new TradeResult(0, "The Merchant could not plant a Parsnip crop.");
         }
         scatterParsnips(cropLocation, 3);
-        return "The farmer bought a Parsnip crop and 3 Parsnips were dropped around it.";
+        return new TradeResult(COST, "The farmer bought a Parsnip crop and 3 Parsnips were dropped around it.");
     }
 
     private void scatterParsnips(Location around, int count) {

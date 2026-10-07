@@ -8,6 +8,7 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actors.Merchant;
 import game.capabilities.Sellable;
+import game.capabilities.TradeResult;
 
 /**
  * An action that allows a farmer to sell a sellable item to a merchant.
@@ -36,16 +37,12 @@ public class SellAction extends Action {
      */
     @Override
     public String execute(Actor actor, GameMap map) {
-        int price = sellable.getSellingPrice();
-        actor.modifyStatistic(
-                ActorStatistics.MANA,
-                StatisticOperations.INCREASE,
-                price
-        );
         actor.getInventory().remove((Item) sellable);
         merchant.getInventory().add((Item) sellable);
 
-        return sellable.sell(actor, map.locationOf(merchant));
+        TradeResult result = sellable.sell(actor, map.locationOf(merchant));
+        actor.modifyStatistic(ActorStatistics.MANA, StatisticOperations.INCREASE, result.coins());
+        return result.message();
     }
 
     /**
