@@ -8,44 +8,32 @@ import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.Buyable;
 import game.grounds.Dirt;
 import game.items.produce.RawParsnip;
-
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 /**
  * A parsnip crop that yields a parsnip and may scatter another nearby.
- * Created by:
- *
- * @author Haoran Qin
- * Modified by:
  */
 public class ParsnipCrop extends WaterableCrop implements Buyable{
-    private final int cost = 250;
-    /**
-     * Constructor using a new random source.
-     */
-    public ParsnipCrop() {
-        super('P', "Parsnip crop");
-    }
-
+    private static final int COST = 250;
+    private static final int HARVEST_STAMINA_COST = 1;
+    private static final int WATER_STAMINA_COST = 1;
+    private static final int WATER_HEAL_AMOUNT = 20;
     /**
      * Constructor using an injectable random source.
      *
-     * @param random the random source
      */
-    public ParsnipCrop(Random random) {
-        super('P', "Parsnip crop", random);
+    public ParsnipCrop() {
+        super('P', "Parsnip crop");
     }
     private int wateredAmount;
     /**
      * Returns the stamina required to harvest a parsnip crop.
      *
-     * @return one stamina point
+     * @return the stamina required to harvest a parsnipcrop
      */
     @Override
     public int harvestStaminaCost() {
-        return 1;
+        return HARVEST_STAMINA_COST;
     }
 
     /**
@@ -60,11 +48,7 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
         actor.getInventory().add(new RawParsnip());
         location.setGround(new Dirt());
         if (random.nextBoolean()) {
-            List<Location> nearby = location.getNearbyLocations(1);
-            if (!nearby.isEmpty()) {
-                Location dropTile = nearby.get(random.nextInt(nearby.size()));
-                dropTile.addItem(new RawParsnip());
-            }
+            scatterParsnips(location, 1);
         }
         return actor + " harvests a Parsnip.";
     }
@@ -81,12 +65,12 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
 
     @Override
     public int waterStaminaCost() {
-        return 1;
+        return WATER_STAMINA_COST;
     }
 
     @Override
     public int waterHealAmount() {
-        return 20;
+        return WATER_HEAL_AMOUNT;
     }
 
     @Override
@@ -101,7 +85,7 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
      */
     @Override
     public int getCost() {
-        return cost;
+        return COST;
     }
 
     /**
@@ -113,15 +97,20 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
      */
     @Override
     public String buy(Actor actor, Location location) {
-        Location cropLocation = plantNear(location, new ParsnipCrop(random));
+        Location cropLocation = plantNear(location, new ParsnipCrop());
         if (cropLocation == null) {
-            actor.modifyStatistic(ActorStatistics.MANA, StatisticOperations.INCREASE, cost);
+            actor.modifyStatistic(ActorStatistics.MANA, StatisticOperations.INCREASE, COST);
             return "The Merchant could not plant a Parsnip crop. The farmer's coins were refunded.";
         }
-        List<Location> around = cropLocation.getNearbyLocations(1);
-        for (int i = 0; i < 3 && !around.isEmpty(); i++) {
-            around.get(random.nextInt(around.size())).addItem(new RawParsnip());
-        }
+        scatterParsnips(cropLocation, 3);
         return "The farmer bought a Parsnip crop and 3 Parsnips were dropped around it.";
     }
+
+    private void scatterParsnips(Location around, int count) {
+        List<Location> nearby = around.getNearbyLocations(1);
+        for (int i = 0; i < count && !nearby.isEmpty(); i++) {
+            nearby.get(random.nextInt(nearby.size())).addItem(new RawParsnip());
+        }
+    }
+
 }

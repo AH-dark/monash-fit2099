@@ -8,20 +8,12 @@ import game.capabilities.Buyable;
 import game.grounds.Dirt;
 import game.items.produce.RawTomato;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
 
-/**
- * A tomato crop that yields tomatoes and increases maximum stamina.
- * Created by:
- *
- * @author Haoran Qin
- * Modified by:
- */
 public class TomatoCrop extends Crop implements Buyable {
-    private final int cost = 500;
+    private final int COST = 500;
     private int lastCost;
+    private static final int HARVEST_STAMINA_COST = 2;
+    private static final int MAX_STAMINA_BONUS = 1;
 
     /**
      * Constructor of a Tomato Crop
@@ -33,7 +25,7 @@ public class TomatoCrop extends Crop implements Buyable {
 
     @Override
     public int harvestStaminaCost() {
-        return 2;
+        return HARVEST_STAMINA_COST;
     }
 
     /**
@@ -51,7 +43,7 @@ public class TomatoCrop extends Crop implements Buyable {
         actor.modifyStatisticMaximum(
                 ActorStatistics.STAMINA,
                 StatisticOperations.INCREASE,
-                1
+                MAX_STAMINA_BONUS
         );
         return actor + " harvests a Tomato.";
     }
@@ -64,7 +56,7 @@ public class TomatoCrop extends Crop implements Buyable {
      */
     @Override
     public int getCost() {
-        lastCost = random.nextBoolean()? cost : 0;
+        lastCost = random.nextBoolean()? COST : 0;
         return lastCost;
     }
 
