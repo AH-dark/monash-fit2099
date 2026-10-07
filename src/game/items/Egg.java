@@ -61,11 +61,14 @@ public class Egg extends Item implements Sellable {
     @Override
     public TradeResult sell(Actor actor, Location location) {
         if (random.nextBoolean()) {
-            List<Location> nearby = location.getNearbyLocations(1);
-            if (!nearby.isEmpty()) {
-                Location dropAt = nearby.get(random.nextInt(nearby.size()));
+            Chicken chicken = new Chicken();
+            List<Location> validTiles = location.getNearbyLocations(1).stream()
+                    .filter(tile -> !tile.containsAnActor() && tile.canActorEnter(chicken))
+                    .toList();
+            if (!validTiles.isEmpty()) {
+                Location dropAt = validTiles.get(random.nextInt(validTiles.size()));
                 try {
-                    dropAt.addActor(new Chicken());
+                    dropAt.addActor(chicken);
                     return new TradeResult(sellingPrice, "The farmer sold an Egg and the Merchant placed a Chicken.");
                 } catch (GameEngineException e) {
                     return new TradeResult(sellingPrice, "The farmer sold an Egg, but the Merchant could not place a Chicken.");
