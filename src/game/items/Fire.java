@@ -4,9 +4,15 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import game.statuses.Burning;
+import game.capabilities.CoatingSource;
+import game.coatings.Coating;
+import game.coatings.FireCoating;
 
 /**
  * A fire burning on a location, which cannot be picked up.
+ *
+ * <p>Fire also acts as a coating source, allowing an adjacent coatable object
+ * to receive a fire coating.
  *
  * <p>Both the length of time the fire itself lasts and the burn it inflicts are
  * supplied by whatever lit it, so one class covers the brief fire left behind by a
@@ -16,7 +22,7 @@ import game.statuses.Burning;
  * @author Haoran Qin
  * Modified by:
  */
-public class Fire extends Item {
+public class Fire extends Item implements CoatingSource {
 
     private final int burnDamagePerTurn;
     private final int burnDuration;
@@ -68,5 +74,15 @@ public class Fire extends Item {
         if (remainingLifespan <= 0) {
             currentLocation.removeItem(this);
         }
+    }
+
+    /**
+     * Provides the fire coating available from this fire.
+     *
+     * @return a fire coating
+     */
+    @Override
+    public Coating provideCoating() {
+        return new FireCoating();
     }
 }

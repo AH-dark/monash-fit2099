@@ -40,7 +40,7 @@ public class RawStrawberry extends Product {
         } else {
             actor.addStatus(new Healing(2));
         }
-        return actor + "consumed" + this;
+        return actor + " consumed " + this;
     }
 
 
