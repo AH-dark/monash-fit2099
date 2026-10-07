@@ -1,64 +1,39 @@
 package game.statuses;
 
-import edu.monash.fit2099.engine.GameEntity;
-import edu.monash.fit2099.engine.actors.ActorStatistics;
-import edu.monash.fit2099.engine.capabilities.Status;
-import edu.monash.fit2099.engine.positions.Location;
-import edu.monash.fit2099.engine.statistics.StatisticOperations;
-
+import edu.monash.fit2099.engine.actors.Actor;
 
 /**
- * statuses.Rotting
- * A status that damages actors for a fixed number of turns
- * representing the effect of eating rotten items
+ * A poison status that deals 1 damage to its holder every turn for a fixed number
+ * of turns, representing the effect of eating a rotten strawberry.
  *
  * @author Teresa Hung
- * @version 1.0
+ * @version 1.1
  * @since 2026-10-03
  */
-public class Rotting implements Status {
+public class Rotting extends TimedStatus {
+    private static final int DAMAGE_PER_TURN = 1;
 
-    //private attribute
     /**
-     * Number of turns the status will stay
-     */
-    private int duration;
-    // In the future healing might heal for x turns
-    /**
-     * Constructor.Rotting
-     * Creates a rotting status that lasts for a duration
+     * Creates a rotting status that lasts for the given number of turns.
      *
      * @param duration the number of turns the status stays active
      */
     public Rotting(int duration) {
-        this.duration = duration;
+        super(duration);
     }
 
     /**
-     * Applies the rotting effect for one turn
-     * Decreases the entity's health by 1 and deduct the duration by 1.
+     * Damages the holder by 1 HP.
      *
-     * @param gameEntity the actor affected by this status
-     * @param location the location of the actor
+     * @param victim the actor holding this status
      */
     @Override
-    public void tickStatus(GameEntity gameEntity, Location location) {
-        gameEntity.modifyStatistic(ActorStatistics.HEALTH, StatisticOperations.DECREASE, 1);
-        duration--;
+    protected void applyEffect(Actor victim) {
+        victim.hurt(DAMAGE_PER_TURN);
     }
 
     /**
-     * Checks whether this status is still active
-     *
-     * @return true while the status should be, false if it has expired
-     */
-    @Override
-    public boolean isStatusActive() {
-        return duration > 0;
-    }
-
-    /**
-     * Returns the name of this status
+     * Returns the name of this status.
      *
      * @return the string "Rotting"
      */
@@ -66,5 +41,4 @@ public class Rotting implements Status {
     public String toString() {
         return "Rotting";
     }
-
 }
