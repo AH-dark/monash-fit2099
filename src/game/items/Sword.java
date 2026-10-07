@@ -13,6 +13,8 @@ import game.actions.AttackAction;
 import game.capabilities.ActorAbility;
 import game.capabilities.Coatable;
 import game.coatings.Coating;
+import game.actions.CoatAction;
+import game.capabilities.CoatingSource;
 
 import java.util.Objects;
 import java.util.Random;
@@ -178,6 +180,12 @@ public class Sword extends Item implements Buyable, Weapon, Coatable {
                         )
                 );
             }
+        }
+
+        for (CoatingSource source :
+                owner.getInventory().getItemsAs(CoatingSource.class)) {
+            actions.add(new CoatAction(this, source));
+
         }
 
         return actions;
