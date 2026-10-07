@@ -188,6 +188,13 @@ public class Sword extends Item implements Buyable, Weapon, Coatable {
 
         }
 
+        for (Exit exit : ownerLocation.getExits()) {
+            for (CoatingSource source :
+                    exit.getDestination().getItemsAs(CoatingSource.class)) {
+                actions.add(new CoatAction(this, source));
+            }
+        }
+
         return actions;
     }
 
