@@ -11,6 +11,9 @@ import game.coatings.FireCoating;
 /**
  * A fire burning on a location, which cannot be picked up.
  *
+ * <p>Fire also acts as a coating source, allowing an adjacent coatable object
+ * to receive a fire coating.
+ *
  * <p>Both the length of time the fire itself lasts and the burn it inflicts are
  * supplied by whatever lit it, so one class covers the brief fire left behind by a
  * teleportation circle and the fiercer fire left by an exploding geode.

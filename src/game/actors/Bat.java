@@ -10,6 +10,9 @@ import java.util.Random;
 
 /**
  * A hostile bat found in the mines.
+ *
+ * <p>The bat has 50 hit points and attacks for 35 damage with a 90% hit rate.
+ * Whenever it is attacked, it drops a fresh strawberry on an adjacent tile.
  */
 public class Bat extends HostileCreature {
 

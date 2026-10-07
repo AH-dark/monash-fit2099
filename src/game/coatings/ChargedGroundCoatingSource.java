@@ -3,7 +3,10 @@ package game.coatings;
 import game.capabilities.CoatingSource;
 
 /**
- * Adapts electrical charge from a charged ground into a weapon coating source.
+ * Adapts electrical charge from charged ground into a generic coating source.
+ *
+ * <p>This source is independent of any specific ground implementation, allowing
+ * any chargeable ground that is currently charged to provide a charged coating.
  */
 public class ChargedGroundCoatingSource implements CoatingSource {
 

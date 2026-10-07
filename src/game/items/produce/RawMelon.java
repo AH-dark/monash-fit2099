@@ -11,6 +11,11 @@ import game.coatings.MelonCoating;
 /**
  * produce.RawMelon
  * A class represents melon items that actor harvested
+ * A harvested raw melon that can be consumed or used as a coating source.
+ *
+ * <p>When used as a coating source, the melon provides a {@link MelonCoating}
+ * and is removed from the actor's inventory after the coating is applied.
+ *
  *
  * @author Teresa Hung
  * @version 1.0
@@ -28,7 +33,7 @@ public class RawMelon extends Product implements CoatingSource {
      * Consume melon, increase actor max hp by 10
      * Removes the melon from the actor's inventory
      *
-     * @param actor the actor consuming the cauliflower
+     * @param actor the actor consuming the melon
      * @return a String description of the consume action
      */
     @Override

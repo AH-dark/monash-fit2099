@@ -24,8 +24,11 @@ import java.util.Objects;
 import java.util.Random;
 
 /**
- * A sword that can be purchased from the Merchant.
- * There is a 50% chance that the Merchant gives the sword to the Farmer.
+ * A sword that can be purchased from the Merchant and used to attack hostile creatures.
+ *
+ * <p>The sword deals 20 damage with an 85% hit rate and can hold one coating at a time.
+ * Applying a new coating replaces the existing coating. The Merchant has a 50% chance
+ * of giving the sword to the Farmer when it is purchased.
  */
 public class Sword extends Item implements Buyable, Weapon, Coatable {
     private final Random random = new Random();
@@ -36,8 +39,8 @@ public class Sword extends Item implements Buyable, Weapon, Coatable {
     private final Random combatRandom;
     private Coating coating;
 
-    /***
-     * Constructor for a Sword Item.
+    /**
+     * Creates a portable sword with normal combat randomness.
      */
     public Sword() {
         super("Sword", '/');
@@ -156,11 +159,14 @@ public class Sword extends Item implements Buyable, Weapon, Coatable {
     }
 
     /**
-     * Returns sword attack actions against adjacent hostile actors.
+     * Returns the actions currently available through the carried sword.
+     *
+     * <p>This includes attacks against adjacent hostile actors and coating actions
+     * from carried coating sources, adjacent item sources, and adjacent charged ground.
      *
      * @param owner the actor carrying the sword
      * @param map the current game map
-     * @return available sword actions
+     * @return available attack and coating actions
      */
     @Override
     public ActionList allowableActions(Actor owner, GameMap map) {

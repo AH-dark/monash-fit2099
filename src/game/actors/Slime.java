@@ -14,6 +14,10 @@ import java.util.Random;
 
 /**
  * A hostile slime found in the mines.
+ *
+ * <p>The slime has 150 hit points and attacks for 15 damage with a 50% hit rate.
+ * Whenever it is attacked, it has a 50% chance to spawn another slime on an
+ * available adjacent tile.
  */
 public class Slime extends HostileCreature {
 

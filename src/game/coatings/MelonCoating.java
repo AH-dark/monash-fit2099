@@ -7,6 +7,9 @@ import edu.monash.fit2099.engine.positions.Location;
 
 /**
  * A coating that creates an explosion around the attack target.
+ *
+ * <p>The explosion deals 15 damage to every actor standing on a tile
+ * adjacent to the target.
  */
 public class MelonCoating implements Coating {
 

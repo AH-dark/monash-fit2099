@@ -9,6 +9,10 @@ import game.capabilities.AttackReactive;
 
 /**
  * An action that allows an actor to attack another actor using a weapon.
+ *
+ * <p>After the weapon attack is performed, targets that support
+ * {@link AttackReactive} are given an opportunity to react before
+ * unconscious targets are removed from the map.
  */
 public class AttackAction extends Action {
 

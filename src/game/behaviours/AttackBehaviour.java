@@ -10,7 +10,10 @@ import game.actions.AttackAction;
 import game.capabilities.ActorAbility;
 
 /**
- * A behaviour that attacks an adjacent farmer.
+ * A behaviour that attacks an adjacent farmer using the actor's intrinsic weapon.
+ *
+ * <p>If no farmer is adjacent, or the actor has no intrinsic weapon,
+ * this behaviour produces no action so that lower-priority behaviours can run.
  */
 public class AttackBehaviour implements Behaviour<Actor, Action> {
 

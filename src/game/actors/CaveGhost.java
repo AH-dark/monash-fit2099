@@ -11,6 +11,10 @@ import java.util.Random;
 
 /**
  * A hostile cave ghost found in the mines.
+ *
+ * <p>The cave ghost has 250 hit points and attacks for 25 damage with a 75% hit rate.
+ * If an attack kills it, the cave ghost explodes and deals 50 damage to every actor
+ * standing on an adjacent tile.
  */
 public class CaveGhost extends HostileCreature {
 

@@ -59,7 +59,10 @@ public class StackQueueValleyWorld extends World {
     }
 
     /**
-     * Creates the farm map and places the facilities, animals, and player.
+     * Creates the farm and mines maps and places their starting content.
+     *
+     * <p>This includes farm facilities and actors, mining and travel features,
+     * hostile creatures in the mines, and the player.
      *
      * @throws Exception if the world cannot be initialised
      */

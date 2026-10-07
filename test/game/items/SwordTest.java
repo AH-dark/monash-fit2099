@@ -10,6 +10,8 @@ import game.coatings.Coating;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
+import game.actors.Slime;
+import game.coatings.ChargedCoating;
 
 import java.util.Random;
 
@@ -81,6 +83,80 @@ class SwordTest {
         assertEquals(
                 45,
                 bat.getStatistic(ActorStatistics.HEALTH)
+        );
+    }
+
+    @Test
+    void coatingPersistsAcrossMultipleAttacks() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+
+        TestFarmer farmer = new TestFarmer(20);
+        Bat bat = new Bat();
+
+        map.addActor(farmer, map.at(1, 2));
+        map.addActor(bat, map.at(1, 1));
+
+        Sword sword = new Sword(new FixedRandom(85));
+        RecordingCoating coating = new RecordingCoating();
+
+        sword.applyCoating(coating);
+
+        sword.attack(farmer, bat, map);
+        sword.attack(farmer, bat, map);
+
+        assertEquals(
+                40,
+                bat.getStatistic(ActorStatistics.HEALTH)
+        );
+    }
+
+    @Test
+    void applyingNewCoatingReplacesExistingCoating() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+
+        TestFarmer farmer = new TestFarmer(20);
+        Bat bat = new Bat();
+
+        map.addActor(farmer, map.at(1, 2));
+        map.addActor(bat, map.at(1, 1));
+
+        Sword sword = new Sword(new FixedRandom(85));
+
+        RecordingCoating firstCoating = new RecordingCoating();
+        RecordingCoating secondCoating = new RecordingCoating();
+
+        sword.applyCoating(firstCoating);
+        sword.applyCoating(secondCoating);
+
+        sword.attack(farmer, bat, map);
+
+        assertFalse(firstCoating.applied);
+        assertTrue(secondCoating.applied);
+
+        assertEquals(
+                45,
+                bat.getStatistic(ActorStatistics.HEALTH)
+        );
+    }
+
+    @Test
+    void chargedCoatingAddsThirtyDamageOnTopOfSwordDamage() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+
+        TestFarmer farmer = new TestFarmer(20);
+        Slime slime = new Slime();
+
+        map.addActor(farmer, map.at(1, 2));
+        map.addActor(slime, map.at(1, 1));
+
+        Sword sword = new Sword(new FixedRandom(84));
+        sword.applyCoating(new ChargedCoating());
+
+        sword.attack(farmer, slime, map);
+
+        assertEquals(
+                100,
+                slime.getStatistic(ActorStatistics.HEALTH)
         );
     }
 

@@ -18,6 +18,10 @@ import java.util.TreeMap;
 
 /**
  * Base class for hostile creatures that act according to prioritised behaviours.
+ *
+ * <p>All hostile creatures can attack an adjacent farmer and otherwise wander.
+ * Subclasses can add additional behaviours and override their reaction to being
+ * attacked without changing the shared hostile-creature logic.
  */
 public abstract class HostileCreature extends Actor implements AttackReactive {
 
