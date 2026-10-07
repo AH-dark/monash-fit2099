@@ -5,21 +5,48 @@ import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.Buyable;
 import game.capabilities.TradeResult;
+import edu.monash.fit2099.engine.actions.ActionList;
+import edu.monash.fit2099.engine.positions.Exit;
+import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.weapons.Weapon;
+import game.actions.AttackAction;
+import game.capabilities.ActorAbility;
+import game.capabilities.Coatable;
+import game.coatings.Coating;
 
+import java.util.Objects;
 import java.util.Random;
 
 /**
  * A sword that can be purchased from the Merchant.
  * There is a 50% chance that the Merchant gives the sword to the Farmer.
  */
-public class Sword extends Item implements Buyable {
+public class Sword extends Item implements Buyable, Weapon, Coatable {
     private final Random random = new Random();
     private static final int COST = 3000;
+    private static final int DAMAGE = 20;
+    private static final int HIT_RATE = 85;
+
+    private final Random combatRandom;
+    private Coating coating;
+
     /***
      * Constructor for a Sword Item.
      */
     public Sword() {
         super("Sword", '/');
+        this.makePortable();
+        this.combatRandom = new Random();
+    }
+
+    /**
+     * Constructor used for deterministic combat testing.
+     *
+     * @param combatRandom random generator used for combat hit rolls
+     */
+    Sword(Random combatRandom) {
+        super("Sword", '/');
+        this.combatRandom = Objects.requireNonNull(combatRandom);
         this.makePortable();
     }
 
@@ -50,4 +77,110 @@ public class Sword extends Item implements Buyable {
         }
         return new TradeResult(COST, "The Merchant took the Farmer's coins but gave nothing.");
     }
+
+    /**
+     * Applies a new coating to the sword.
+     * Any existing coating is replaced.
+     *
+     * @param coating the new coating
+     */
+    @Override
+    public void applyCoating(Coating coating) {
+        this.coating = Objects.requireNonNull(coating);
+    }
+
+    /**
+     * Checks whether an actor is a valid sword target.
+     *
+     * @param actor the actor being checked
+     * @return true if the actor is hostile
+     */
+    private boolean isValidTarget(Actor actor) {
+        return actor != null && actor.hasAbility(ActorAbility.HOSTILE);
+    }
+
+    /**
+     * Attacks a hostile actor with the sword.
+     * The sword deals 20 damage with an 85% hit rate.
+     * Any coating activates on every attack attempt, including misses.
+     *
+     * @param attacker the actor performing the attack
+     * @param target the targeted actor
+     * @param map the current game map
+     * @return a description of the attack
+     */
+    @Override
+    public String attack(Actor attacker, Actor target, GameMap map) {
+        if (!isValidTarget(target)) {
+            return attacker + " cannot attack " + target + " with Sword.";
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        if (this.combatRandom.nextInt(100) >= HIT_RATE) {
+            result.append(attacker)
+                    .append(" misses ")
+                    .append(target)
+                    .append(" with Sword.");
+        } else {
+            target.hurt(DAMAGE);
+
+            result.append(attacker)
+                    .append(" slashes ")
+                    .append(target)
+                    .append(" for ")
+                    .append(DAMAGE)
+                    .append(" damage.");
+        }
+
+        if (this.coating != null) {
+            String coatingResult = this.coating.applyOnAttack(
+                    attacker,
+                    target,
+                    map
+            );
+
+            if (coatingResult != null && !coatingResult.isBlank()) {
+                result.append(System.lineSeparator())
+                        .append(coatingResult);
+            }
+        }
+
+        return result.toString();
+    }
+
+    /**
+     * Returns sword attack actions against adjacent hostile actors.
+     *
+     * @param owner the actor carrying the sword
+     * @param map the current game map
+     * @return available sword actions
+     */
+    @Override
+    public ActionList allowableActions(Actor owner, GameMap map) {
+        ActionList actions = new ActionList();
+
+        Location ownerLocation = map.locationOf(owner);
+
+        if (ownerLocation == null) {
+            return actions;
+        }
+
+        for (Exit exit : ownerLocation.getExits()) {
+            Actor target = exit.getDestination().getActor();
+
+            if (isValidTarget(target)) {
+                actions.add(
+                        new AttackAction(
+                                target,
+                                this,
+                                exit.getName()
+                        )
+                );
+            }
+        }
+
+        return actions;
+    }
+
 }
