@@ -30,6 +30,8 @@ import game.travel.FixedDestination;
 import game.actors.Bat;
 import game.actors.CaveGhost;
 import game.actors.Slime;
+import game.actors.mossback.Mossback;
+import game.items.produce.RawParsnip;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -110,6 +112,10 @@ public class StackQueueValleyWorld extends World {
         // Place one Chicken and one Cow on distinct free Dirt tiles.
         farmMap.addActor(new Chicken(), farmMap.at(4, 4));
         farmMap.addActor(new Cow(), farmMap.at(6, 2));
+
+        farmMap.addActor(new Mossback(), farmMap.at(5, 0));
+        farmMap.at(4, 0).addItem(new RawParsnip());
+        farmMap.at(6, 0).addItem(new RawParsnip());
 
         Farmer farmer = new Farmer("Bob");
         this.addPlayer(farmer, farmMap.at(0, 1));
