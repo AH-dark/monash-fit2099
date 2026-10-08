@@ -46,10 +46,11 @@ public class WaterAction extends Action {
                 && actor.getStatistic(ActorStatistics.STAMINA) >= waterable.waterStaminaCost()) {
             actor.modifyStatistic(ActorStatistics.STAMINA, StatisticOperations.DECREASE, waterable.waterStaminaCost());
             actor.heal(waterable.waterHealAmount());
-            waterable.wateredBy(actor, target);
+            String sideEffect = waterable.wateredBy(actor, target);
             Ground wateredGround = waterable.wateredResult();
             target.setGround(wateredGround);
-            return actor + " waters " + originalGround + " into " + wateredGround + ".";
+            String result = actor + " waters " + originalGround + " into " + wateredGround + ".";
+            return sideEffect.isEmpty() ? result : result + " " + sideEffect;
         }
         return "You are either too tired to water " + originalGround
                 + " or don't have a Watering Can to water " + originalGround + ".";

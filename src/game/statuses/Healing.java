@@ -1,63 +1,39 @@
 package game.statuses;
 
-import edu.monash.fit2099.engine.GameEntity;
-import edu.monash.fit2099.engine.actors.ActorStatistics;
-import edu.monash.fit2099.engine.capabilities.Status;
-import edu.monash.fit2099.engine.positions.Location;
-import edu.monash.fit2099.engine.statistics.StatisticOperations;
+import edu.monash.fit2099.engine.actors.Actor;
 
 /**
- * statuses.Healing
- * A status that heal actors for a fixed number of turns
- * representing the effect of eating heal items
+ * A status that heals its holder by 1 HP every turn for a fixed number of turns,
+ * representing the effect of eating a fresh strawberry.
  *
  * @author Teresa Hung
- * @version 1.0
+ * @version 1.1
  * @since 2026-10-03
  */
-public class Healing implements Status {
+public class Healing extends TimedStatus {
+    private static final int HEAL_PER_TURN = 1;
 
-    //private attribute
     /**
-     * Number of turns the status will stay
-     */
-    private int duration;
-// In the future healing might heal for x turns
-    /**
-     * Constructor.Healing
-     * Creates a healing status that lasts for a duration
+     * Creates a healing status that lasts for the given number of turns.
      *
      * @param duration the number of turns the status stays active
      */
     public Healing(int duration) {
-        this.duration = duration;
+        super(duration);
     }
 
     /**
-     * Applies the healing effect for one turn
-     * Increase the entity's health by 1 and deduct the duration by 1.
+     * Heals the holder by 1 HP.
      *
-     * @param gameEntity the actor affected by this status
-     * @param location the location of the actor
+     * @param victim the actor holding this status
      */
     @Override
-    public void tickStatus(GameEntity gameEntity, Location location) {
-        gameEntity.modifyStatistic(ActorStatistics.HEALTH, StatisticOperations.INCREASE, 1);
-        duration--;
+    protected void applyEffect(Actor victim) {
+        victim.heal(HEAL_PER_TURN);
     }
 
     /**
-     * Checks whether this status is still active
-     *
-     * @return true while the status should be, false if it has expired
-     */
-    @Override
-    public boolean isStatusActive() {
-        return duration > 0;
-    }
-
-    /**
-     * Returns the name of this status
+     * Returns the name of this status.
      *
      * @return the string "Healing"
      */
@@ -65,5 +41,4 @@ public class Healing implements Status {
     public String toString() {
         return "Healing";
     }
-
 }

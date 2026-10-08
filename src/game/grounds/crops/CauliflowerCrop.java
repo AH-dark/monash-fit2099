@@ -9,22 +9,20 @@ import game.items.produce.RawCauliflower;
 import java.util.Random;
 
 /**
- * crops.CauliflowerCrop
- * A class represents Cauliflower crops in ground that is harvestable and waterable
+ * A cauliflower crop that can only be harvested after five waterings.
  *
  * @author Teresa Hung
  * @version 1.0
  * @since 2026-10-06
  */
 public class CauliflowerCrop extends WaterableCrop {
-    //private attribute
     /**
-     * Amount the crop is watered
+     * Number of times the crop has been watered.
      */
     private int wateredAmount;
 
     /**
-     * Constructor.CauliflowerCrop
+     * Creates a cauliflower crop.
      */
     public CauliflowerCrop() {
         this(new Random());
@@ -40,8 +38,9 @@ public class CauliflowerCrop extends WaterableCrop {
     }
 
     /**
-     * Stamina cost for harvest actions
-     *  @return cost 3
+     * Returns the stamina cost of harvesting this crop.
+     *
+     * @return the harvest stamina cost (3)
      */
     @Override
     public int harvestStaminaCost() {
@@ -59,9 +58,9 @@ public class CauliflowerCrop extends WaterableCrop {
     }
 
     /**
-     * Checks if cauliflower has been watered at least 5 times
-     * If yes, 50% chance of successful harvesting, adds one cauliflower to inventory
-     * If failed, actor gets nothing
+     * Fails with a message until the crop has been watered five times. Once ready,
+     * the crop is removed and there is a 50% chance a cauliflower is added to the
+     * harvester's inventory; otherwise the harvest yields nothing.
      *
      * @param actor the actor harvesting the crop
      * @param location the location of this crop
@@ -82,8 +81,9 @@ public class CauliflowerCrop extends WaterableCrop {
     }
 
     /**
-     *  Increase amount watered by 1 everytime watered
-     *  @return this crop
+     * Records one more watering.
+     *
+     * @return this crop
      */
     @Override
     public Ground wateredResult() {
@@ -105,7 +105,6 @@ public class CauliflowerCrop extends WaterableCrop {
                 if (adjacent.getGroundAs(Crop.class) == null) {
                     adjacent.setGround(new Puddle());
                 }
-
             }
             return "Nearby ground is watered";
         }
@@ -113,16 +112,19 @@ public class CauliflowerCrop extends WaterableCrop {
     }
 
     /**
-     * Stamina cost for water actions
-     *  @return cost 2
+     * Returns the stamina cost of watering this crop.
+     *
+     * @return the watering stamina cost (2)
      */
     @Override
     public int waterStaminaCost() {
         return 2;
     }
+
     /**
-     * healing amount for water actions
-     *  @return cost 0
+     * Returns the amount the actor is healed by watering this crop.
+     *
+     * @return 0, as watering a cauliflower does not heal
      */
     @Override
     public int waterHealAmount() {

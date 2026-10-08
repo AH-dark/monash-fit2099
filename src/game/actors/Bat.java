@@ -2,10 +2,12 @@ package game.actors;
 
 import game.weapons.CreatureIntrinsicWeapon;
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.positions.Exit;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.items.produce.RawStrawberry;
 
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -20,6 +22,8 @@ public class Bat extends HostileCreature {
     private static final int DAMAGE = 35;
     private static final int HIT_RATE = 90;
 
+    private final Random random;
+
     /**
      * Creates a bat using normal game randomness.
      */
@@ -31,10 +35,11 @@ public class Bat extends HostileCreature {
      * Creates a bat using an injected random number generator.
      * Package-private to support deterministic testing.
      *
-     * @param random the random number generator used by the bat's weapon
+     * @param random the random number generator used by the bat's weapon and drops
      */
     Bat(Random random) {
         super("Bat", 'b', HIT_POINTS);
+        this.random = random;
 
         this.setIntrinsicWeapon(
                 new CreatureIntrinsicWeapon(
@@ -48,7 +53,7 @@ public class Bat extends HostileCreature {
     }
 
     /**
-     * Drops a fresh Strawberry on an adjacent tile whenever this Bat is attacked.
+     * Drops a fresh Strawberry on a randomly chosen adjacent tile whenever this Bat is attacked.
      *
      * @param attacker the actor attacking the Bat
      * @param map the current game map
@@ -65,8 +70,8 @@ public class Bat extends HostileCreature {
             return "";
         }
 
-        Location dropLocation =
-                targetLocation.getExits().get(0).getDestination();
+        List<Exit> exits = targetLocation.getExits();
+        Location dropLocation = exits.get(random.nextInt(exits.size())).getDestination();
 
         dropLocation.addItem(new RawStrawberry(false));
 
