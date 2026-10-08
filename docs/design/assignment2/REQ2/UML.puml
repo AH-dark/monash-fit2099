@@ -1,15 +1,15 @@
-@startuml REQ2-class-diagram
+@startuml
 !pragma layout elk
 set separator none
 top to bottom direction
 skinparam shadowing false
 skinparam backgroundColor white
-skinparam packageStyle folder
+skinparam packageStyle rectangle
 skinparam defaultFontName SansSerif
 skinparam defaultFontSize 14
 skinparam classAttributeIconSize 0
 skinparam nodesep 35
-skinparam ranksep 65
+skinparam ranksep 45
 skinparam ArrowColor #202020
 skinparam classBorderColor #202020
 skinparam classBackgroundColor white
@@ -19,140 +19,178 @@ hide circle
 
 title REQ2 - Mining in the mines
 
-package "engine" as engine #FFFFFF;line:Orange {
-  package "items" as ei {
-    abstract class Item <<abstract>> #EEEEEE
+frame "Travel" as travelView {
+  package "edu.monash.fit2099.engine" as travelEngine #FFFFFF;line:Orange {
+    abstract class "positions.Ground" as travelGround #EEEEEE
+    abstract class "items.Item" as travelItem #EEEEEE
+    abstract class "actions.Action" as travelAction #EEEEEE
   }
-  package "actions" as ea {
-    abstract class Action <<abstract>> #EEEEEE
-  }
-  package "positions" as ep {
-    abstract class Ground <<abstract>> #EEEEEE
-    class Location #EEEEEE
-  }
-  package "capabilities" as ec {
-    interface Status <<interface>> #EEEEEE
-  }
-}
-
-package "game" as game #FFFFFF;line:SeaGreen {
-  package "actions" as ga #FFFFFF;line:Gray {
-    class TeleportAction #E8F3FF
-    class BreakAction #E8F3FF
-  }
-  package "grounds" as gg #FFFFFF;line:Blue {
-    abstract class TeleportGround <<abstract>> #E8F3FF {
+  package "game.grounds" as travelGrounds #FFFFFF;line:Blue {
+    abstract class TeleportGround #E8F3FF {
       - destinations: List<Destination>
       - effects: List<TravelEffect>
+      - verb: String
     }
     class Ladder #E8F3FF
     class TeleportCircle #E8F3FF
-    class Rock #E8F3FF {
-      - shockwave: Destination
-    }
-    class CopperNode #E8F3FF
-    class Puddle #FFF0CC
   }
-  package "items" as gi #FFFFFF;line:LightCoral {
-    class Pickaxe #E8F3FF
+  package "game.items" as travelItems #FFFFFF;line:LightCoral {
     class AlienDevice #E8F3FF {
       - destinations: List<Destination>
     }
-    class Geode #E8F3FF
-    class Fire #E8F3FF
-    package "minerals" as gm #FFFFFF;line:LightCoral {
-      abstract class Mineral <<abstract>> #E8F3FF
-      class Stone #E8F3FF
-      class CopperOre #E8F3FF
-      class Diamond #E8F3FF
+    class "Fire" as travelFire <<reference>> #EEEEEE
+  }
+  package "game.actions" as travelActions #FFFFFF;line:Gray {
+    class TeleportAction #E8F3FF {
+      - destination: Destination
+      - effects: List<TravelEffect>
+      - verb: String
     }
   }
-  package "travel" as gt #FFFFFF;line:MediumPurple {
-    interface Destination <<interface>> #E8F3FF
-    class FixedDestination #E8F3FF
+  package "game.travel" as travelStrategies #FFFFFF;line:MediumPurple {
+    interface Destination #E8F3FF
+    class FixedDestination #E8F3FF {
+      - target: Location
+    }
     class RandomMapDestination #E8F3FF
     class RandomAdjacentDestination #E8F3FF
     class UnreliableDestination #E8F3FF {
       - intended: Destination
       - fallback: Destination
     }
-    interface TravelEffect <<interface>> #E8F3FF
+    interface TravelEffect #E8F3FF
     class FallEffect #E8F3FF
     class IgniteSurroundingsEffect #E8F3FF
   }
-  package "capabilities" as gc #FFFFFF;line:Red {
-    interface Breakable <<interface>> #E8F3FF
-    interface Chargeable <<interface>> #E8F3FF
-    enum ToolAbility <<enumeration>> #FFF0CC
+
+  travelGround <|-- TeleportGround
+  TeleportGround <|-- Ladder
+  TeleportGround <|-- TeleportCircle
+  travelItem <|-- AlienDevice
+  travelAction <|-- TeleportAction
+  Destination <|.. FixedDestination
+  Destination <|.. RandomMapDestination
+  Destination <|.. RandomAdjacentDestination
+  Destination <|.. UnreliableDestination
+  TravelEffect <|.. FallEffect
+  TravelEffect <|.. IgniteSurroundingsEffect
+  TeleportGround ..> TeleportAction : creates
+  AlienDevice ..> TeleportAction : creates
+  Ladder ..> FallEffect : creates
+  TeleportCircle ..> IgniteSurroundingsEffect : creates
+  IgniteSurroundingsEffect ..> travelFire : creates
+}
+
+frame "Breaking and mineral drops" as miningView {
+  package "edu.monash.fit2099.engine" as miningEngine #FFFFFF;line:Orange {
+    abstract class "positions.Ground" as miningGround #EEEEEE
+    abstract class "items.Item" as miningItem #EEEEEE
+    abstract class "actions.Action" as miningAction #EEEEEE
   }
-  package "statuses" as gs #FFFFFF;line:Teal {
-    abstract class TimedStatus <<abstract>> #E8F3FF
+  package "game.actions" as miningActions #FFFFFF;line:Gray {
+    class BreakAction #E8F3FF {
+      - target: Breakable
+      - epicentre: Location
+    }
+  }
+  package "game.capabilities" as miningCapabilities #FFFFFF;line:Red {
+    interface Breakable #E8F3FF
+    interface "Chargeable" as miningChargeable <<reference>> #EEEEEE
+    interface Sellable #F0E8FF
+    enum ToolAbility #FFF0CC
+  }
+  package "game.grounds" as miningGrounds #FFFFFF;line:Blue {
+    class Rock #E8F3FF {
+      - shockwave: Destination
+    }
+    class CopperNode #E8F3FF
+  }
+  package "game.items" as miningItems #FFFFFF;line:LightCoral {
+    class Pickaxe #E8F3FF
+    class Geode #E8F3FF
+    class "Fire" as miningFire <<reference>> #EEEEEE
+  }
+  package "game.items.minerals" as miningMinerals #FFFFFF;line:LightCoral {
+    abstract class Mineral #E8F3FF
+    class Stone #FFF0CC
+    class CopperOre #E8F3FF
+    class Diamond #FFF0CC
+  }
+
+  miningGround <|-- Rock
+  miningGround <|-- CopperNode
+  miningItem <|-- Pickaxe
+  miningItem <|-- Geode
+  miningItem <|-- Mineral
+  miningAction <|-- BreakAction
+  Mineral <|-- Stone
+  Mineral <|-- CopperOre
+  Mineral <|-- Diamond
+  Breakable <|.. Rock
+  Breakable <|.. CopperNode
+  Breakable <|.. Geode
+  Sellable <|.. Stone
+  Sellable <|.. Diamond
+  Pickaxe ..> ToolAbility : CAN_BREAK
+  BreakAction ..> ToolAbility : requires CAN_BREAK
+  CopperNode ..> miningChargeable : charges
+  Rock ..> Stone : drops
+  CopperNode ..> CopperOre : drops
+  Geode ..> Diamond : may drop
+  Geode ..> miningFire : creates
+}
+
+frame "Fire and electrical charge" as hazardView {
+  package "edu.monash.fit2099.engine" as hazardEngine #FFFFFF;line:Orange {
+    abstract class "positions.Ground" as hazardGround #EEEEEE
+    abstract class "items.Item" as hazardItem #EEEEEE
+    interface "capabilities.Status" as hazardStatus #EEEEEE
+  }
+  package "game.capabilities" as hazardCapabilities #FFFFFF;line:Red {
+    interface Chargeable #E8F3FF
+    interface CoatingSource #F0E8FF
+  }
+  package "game.grounds" as hazardGrounds #FFFFFF;line:Blue {
+    class Puddle #FFF0CC
+  }
+  package "game.items" as hazardItems #FFFFFF;line:LightCoral {
+    class Fire #FFF0CC
+  }
+  package "game.statuses" as hazardStatuses #FFFFFF;line:Teal {
+    abstract class TimedStatus #E8F3FF
     class Burning #E8F3FF
     class Charged #E8F3FF
   }
+
+  hazardGround <|-- Puddle
+  hazardItem <|-- Fire
+  hazardStatus <|.. TimedStatus
+  hazardStatus <|.. Charged
+  TimedStatus <|-- Burning
+  Chargeable <|.. Puddle
+  CoatingSource <|.. Fire
+  Puddle ..> Charged : creates
+  Fire ..> Burning : applies
 }
 
-
-' Show reference fields instead of routing several long arrows into the same interface.
+' Typed fields retain cross-view references without routing arrows across the image.
 show TeleportGround members
 show AlienDevice members
-show Rock members
+show TeleportAction members
+show FixedDestination members
 show UnreliableDestination members
-
-' Generalisation and interface realisation.
-Item <|-- Pickaxe
-Item <|-- AlienDevice
-Item <|-- Geode
-Item <|-- Fire
-Item <|-- Mineral
-Mineral <|-- Stone
-Mineral <|-- CopperOre
-Mineral <|-- Diamond
-Action <|-- TeleportAction
-Action <|-- BreakAction
-Ground <|-- TeleportGround
-Ground <|-- Rock
-Ground <|-- CopperNode
-Ground <|-- Puddle
-TeleportGround <|-- Ladder
-TeleportGround <|-- TeleportCircle
-Status <|.. TimedStatus
-Status <|.. Charged
-TimedStatus <|-- Burning
-Destination <|.. FixedDestination
-Destination <|.. RandomMapDestination
-Destination <|.. RandomAdjacentDestination
-Destination <|.. UnreliableDestination
-TravelEffect <|.. FallEffect
-TravelEffect <|.. IgniteSurroundingsEffect
-Breakable <|.. Rock
-Breakable <|.. CopperNode
-Breakable <|.. Geode
-Chargeable <|.. Puddle
-
-' Plain associations show stored references; no ownership diamonds are implied.
-TeleportAction -[norank]-> Destination : destination
-TeleportAction -[norank]-> TravelEffect : effects
-FixedDestination -[norank]-> Location : target
-BreakAction -[norank]-> Breakable : target
-
-' Selected dependencies only: enough to follow the feature without every API call.
-Ladder .[norank].> FallEffect : creates
-TeleportCircle .[norank].> IgniteSurroundingsEffect : creates
-Pickaxe .[norank].> ToolAbility : CAN_BREAK
-BreakAction .[norank].> ToolAbility : requires
-CopperNode .[norank].> Chargeable : charges
-Puddle .[norank].> Charged : creates
-Fire .[norank].> Burning : applies
-IgniteSurroundingsEffect .[norank].> Fire : creates
-Geode .[norank].> Fire : creates
+show Rock members
+show BreakAction members
 
 legend bottom left
-  Grey: existing engine | Yellow: revised game type | Blue: new REQ2 type
+  Frames group related behaviour; package labels are Java package names.
+  Grey: engine or reference | Yellow: revised game type | Blue: REQ2 type
+  Purple: capability shared with another requirement
   Solid line + hollow triangle: extends | Dashed line + hollow triangle: implements
-  Solid arrow: holds a reference | Dashed arrow: uses / creates
-  Sketch: class names and principal relationships only.
-  Selected reference fields replace crowded association lines.
-  Setup, multiplicities, methods and minor dependencies omitted.
+  Dashed arrow: uses / creates | Typed fields: stored references or values
+  Reference nodes repeat the same Java type in another frame, not additional classes.
+  Fire and Chargeable are expanded in the fire and electrical charge frame.
+  Location is edu.monash.fit2099.engine.positions.Location.
+  Sketch: selected fields and relationships; methods and engine internals omitted.
 endlegend
 @enduml
