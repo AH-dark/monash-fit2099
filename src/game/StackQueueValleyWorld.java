@@ -116,6 +116,8 @@ public class StackQueueValleyWorld extends World {
         farmMap.addActor(new Mossback(), farmMap.at(5, 0));
         farmMap.at(4, 0).addItem(new RawParsnip());
         farmMap.at(6, 0).addItem(new RawParsnip());
+        // Leave a distant target after the adjacent produce is gathered and eaten.
+        farmMap.at(8, 1).addItem(new RawParsnip());
 
         Farmer farmer = new Farmer("Bob");
         this.addPlayer(farmer, farmMap.at(0, 1));
