@@ -9,20 +9,29 @@ import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawTomato;
 
-
+/**
+ * A tomato crop that can be harvested once and bought from the merchant.
+ *
+ * <p>When bought, the merchant plants it on a free adjacent tile; there is a 50%
+ * chance the merchant plants it for free.
+ */
 public class TomatoCrop extends Crop implements Buyable {
     private static final int COST = 500;
     private static final int HARVEST_STAMINA_COST = 2;
     private static final int MAX_STAMINA_BONUS = 1;
 
     /**
-     * Constructor of a Tomato Crop
-     *
+     * Creates a tomato crop.
      */
     public TomatoCrop() {
         super('T', "Tomato crop");
     }
 
+    /**
+     * Returns the stamina cost of harvesting this crop.
+     *
+     * @return the harvest stamina cost (2)
+     */
     @Override
     public int harvestStaminaCost() {
         return HARVEST_STAMINA_COST;

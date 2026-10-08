@@ -45,16 +45,33 @@ public class Dirt extends Ground implements Tillable, Waterable {
         return new Puddle();
     }
 
+    /**
+     * Returns the stamina cost of watering dirt.
+     *
+     * @return the watering stamina cost (2)
+     */
     @Override
     public int waterStaminaCost() {
         return 2;
     }
 
+    /**
+     * Returns the amount the actor is healed by watering dirt.
+     *
+     * @return 0, as watering dirt does not heal
+     */
     @Override
     public int waterHealAmount() {
         return 0;
     }
 
+    /**
+     * Dirt has no extra watering side effect.
+     *
+     * @param actor the actor watering the dirt
+     * @param location the location of this dirt
+     * @return an empty string
+     */
     @Override
     public String wateredBy(Actor actor, Location location) {
         return "";

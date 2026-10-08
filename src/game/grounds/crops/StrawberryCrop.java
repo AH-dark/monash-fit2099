@@ -1,6 +1,5 @@
 package game.grounds.crops;
 
-import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
@@ -8,87 +7,103 @@ import game.grounds.Dirt;
 import game.items.produce.RawStrawberry;
 
 import java.util.List;
+import java.util.Random;
 
 /**
- * crops.StrawberryCrop
- * A class represents Strawberry crops in ground that is harvestable and waterable
+ * A strawberry crop that can be watered and harvested at any time.
+ *
+ * <p>Every watering drops two strawberries on independently chosen adjacent tiles,
+ * and every harvest adds two strawberries to the harvester's inventory. Each of these
+ * strawberries has a 50% chance of being rotten.
  *
  * @author Teresa Hung
- * @version 1.0
+ * @version 1.1
  * @since 2026-10-03
  */
 public class StrawberryCrop extends WaterableCrop {
-    //private attribute
+    private static final int STAMINA_COST = 1;
+    private static final int STRAWBERRIES_PER_YIELD = 2;
+    private static final int ROTTEN_CHANCE = 50;
+    private static final int BASE_REMOVAL_CHANCE = 50;
+
     /**
-     * Location of the crop
-     */
-    private Location location;
-    /**
-     * Amount the crop is watered
+     * Number of times the crop has been watered.
      */
     private int wateredAmount;
 
     /**
-     * Constructor.StrawberryCrop
+     * Creates a strawberry crop.
      */
     public StrawberryCrop() {
-        super('S', "StrawberryCrop");
+        this(new Random());
     }
 
     /**
-     * Stamina cost for harvest actions
-     * @return cost 1
+     * Creates a strawberry crop with an injectable source for its chance-based outcomes.
+     *
+     * @param random the source deciding rot, placement and removal
+     */
+    public StrawberryCrop(Random random) {
+        super('S', "Strawberry crop", random);
+    }
+
+    /**
+     * Returns the stamina cost of harvesting this crop.
+     *
+     * @return the harvest stamina cost (1)
      */
     @Override
     public int harvestStaminaCost() {
-        return 1;
+        return STAMINA_COST;
     }
 
     /**
-     * Adds two strawberry with 50% chances of being rotten to inventory
-     * Base 50% chance of the crop being removed, chances decrease if watered more
+     * Adds two strawberries to the harvester's inventory, each with a 50% chance of
+     * being rotten. The crop is then removed with a chance of 50% minus the number
+     * of times it has been watered, never below zero.
      *
      * @param actor the actor harvesting the crop
      * @param location the location of this crop
-     * @return a string message of the harvest result
+     * @return a message describing the harvest result
      */
     @Override
     public String harvest(Actor actor, Location location) {
-        actor.getInventory().add(new RawStrawberry(random.nextInt(100) < 50));
-        actor.getInventory().add(new RawStrawberry(random.nextInt(100) < 50));
-
-        int cropRemoveChance = Math.max(0, 50 - wateredAmount);
-        if (random.nextInt(100) < cropRemoveChance) {
-            location.setGround(new Dirt());
+        for (int i = 0; i < STRAWBERRIES_PER_YIELD; i++) {
+            actor.getInventory().add(newStrawberry());
         }
-        return actor + " harvests " + this;
+        int removalChance = Math.max(0, BASE_REMOVAL_CHANCE - wateredAmount);
+        if (random.nextInt(100) < removalChance) {
+            location.setGround(new Dirt());
+            return actor + " harvests two strawberries and the " + this + " is destroyed.";
+        }
+        return actor + " harvests two strawberries from the " + this + ".";
     }
 
     /**
-     *  Increase amount watered by 1 everytime watered
-     *  Drop two strawberry on the ground
-     *  @return this crop
+     * Records one more watering.
+     *
+     * @return this crop, which stays in place
      */
     @Override
     public Ground wateredResult() {
         wateredAmount++;
-        dropStrawberry();
-        dropStrawberry();
         return this;
     }
 
     /**
-     * Stamina cost for water actions
-     * @return cost 1
+     * Returns the stamina cost of watering this crop.
+     *
+     * @return the watering stamina cost (1)
      */
     @Override
     public int waterStaminaCost() {
-        return 1;
+        return STAMINA_COST;
     }
 
     /**
-     * healing amount for water actions
-     * @return cost 0
+     * Returns the amount the actor is healed by watering this crop.
+     *
+     * @return 0, as watering a strawberry crop does not heal
      */
     @Override
     public int waterHealAmount() {
@@ -96,43 +111,31 @@ public class StrawberryCrop extends WaterableCrop {
     }
 
     /**
-    * Called when an actor waters this crop
-    * Strawberry crops have no extra effect on the actor or surroundings.
-    *
-    * @param actor the actor watering the crop
-    * @param location the location of this crop
-    * @return an empty string, as there is no extra message
-    */
+     * Drops two strawberries around the crop. Each lands on an adjacent tile chosen
+     * independently, so both may share a tile.
+     *
+     * @param actor the actor watering the crop
+     * @param location the location of this crop
+     * @return a message describing the dropped strawberries
+     */
     @Override
     public String wateredBy(Actor actor, Location location) {
-        return "";
-    }
-
-    /**
-     *  Drop strawberry at adjacent locations of the crop
-     *  Chance of being rotten
-     */
-    private void dropStrawberry() {
         List<Location> nearby = location.getNearbyLocations(1);
-        if (!nearby.isEmpty()) {
-            RawStrawberry strawberry = new RawStrawberry(random.nextInt(100) < 50);
-            nearby.get(random.nextInt(nearby.size())).addItem(strawberry);
+        if (nearby.isEmpty()) {
+            return "";
         }
+        for (int i = 0; i < STRAWBERRIES_PER_YIELD; i++) {
+            nearby.get(random.nextInt(nearby.size())).addItem(newStrawberry());
+        }
+        return "Two strawberries fall around the " + this + ".";
     }
 
     /**
-     * Returns the actions available for this crop.
-     * Also records the crop's location so that strawberries can be dropped
-     * around it when it is watered.
+     * Creates a strawberry with a 50% chance of being rotten.
      *
-     * @param actor the actor doing the actions
-     * @param location the location of this crop
-     * @param direction the direction of the crop from the actor
-     * @return the list of actions available
+     * @return the new strawberry
      */
-    @Override
-    public ActionList allowableActions(Actor actor, Location location, String direction) {
-        this.location = location;
-        return super.allowableActions(actor, location, direction);
+    private RawStrawberry newStrawberry() {
+        return new RawStrawberry(random.nextInt(100) < ROTTEN_CHANCE);
     }
 }

@@ -12,7 +12,7 @@ import java.util.Random;
 
 /**
  * Represents a stone that can be sold to a merchant.
-  */
+ */
 public class Stone extends Mineral implements Sellable {
     private final Random random = new Random();
     private final int sellingPrice = 10;
@@ -38,6 +38,7 @@ public class Stone extends Mineral implements Sellable {
 
     /**
      * Builds a rock on a random adjacent tile to the merchant when the stone is sold.
+     * Tiles occupied by an actor are skipped.
      *
      * @param actor the actor selling the stone
      * @param location the merchant's location

@@ -17,7 +17,7 @@ import game.capabilities.FarmerFood;
  */
 public class RawParsnip extends Product implements FarmerFood {
     /**
-     * Constructor.RawParsnip
+     * Creates a raw parsnip.
      */
     public RawParsnip() {
         super("Parsnip", 'p');

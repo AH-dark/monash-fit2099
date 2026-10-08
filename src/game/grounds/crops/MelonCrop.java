@@ -9,34 +9,29 @@ import game.grounds.Dirt;
 import game.items.produce.RawMelon;
 
 /**
- * crops.MelonCrop
- * A class represents Melon crops in ground that is harvestable and waterable
+ * A melon crop that can be watered and harvested at any time.
  *
  * @author Teresa Hung
  * @version 1.0
  * @since 2026-10-06
  */
-public class MelonCrop extends WaterableCrop{
-    //private attribute
+public class MelonCrop extends WaterableCrop {
     /**
-     * Location of the crop
-     */
-    private Location location;
-    /**
-     * Amount the crop is watered
+     * Number of times the crop has been watered.
      */
     private int wateredAmount;
 
     /**
-     * Constructor.StrawberryCrop
+     * Creates a melon crop.
      */
     public MelonCrop() {
         super('M', "Melon");
     }
 
     /**
-     * Stamina cost for harvest actions
-     * @return cost 5
+     * Returns the stamina cost of harvesting this crop.
+     *
+     * @return the harvest stamina cost (5)
      */
     @Override
     public int harvestStaminaCost() {
@@ -44,10 +39,9 @@ public class MelonCrop extends WaterableCrop{
     }
 
     /**
-     * 50% chance of the crop exploding when harvest
-     * Base damage to nearby actors 20, decrease when watered more
-     *
-     * If didnt explode, add one melon
+     * Removes the crop; there is a 50% chance it explodes, dealing 20 minus the
+     * watering count (never negative) to every actor on and around the crop.
+     * Otherwise one melon is added to the harvester's inventory.
      *
      * @param actor the actor harvesting the crop
      * @param location the location of this crop
@@ -68,9 +62,9 @@ public class MelonCrop extends WaterableCrop{
     }
 
     /**
-     * Explode if actor is on and acound the crop
+     * Damages every actor on and around the crop location.
      *
-     * @param crop the crop exploding
+     * @param crop the location of the exploding crop
      * @param damage the damage amount it deals
      */
     private void explode(Location crop, int damage) {
@@ -78,15 +72,16 @@ public class MelonCrop extends WaterableCrop{
             crop.getActor().hurt(damage);
         }
         for (Location adjacent : crop.getNearbyLocations(1)) {
-            if  (adjacent.containsAnActor()) {
+            if (adjacent.containsAnActor()) {
                 adjacent.getActor().hurt(damage);
             }
         }
     }
 
     /**
-     *  Increase amount watered by 1 everytime watered
-     *  @return this crop
+     * Records one more watering.
+     *
+     * @return this crop
      */
     @Override
     public Ground wateredResult() {
@@ -95,8 +90,8 @@ public class MelonCrop extends WaterableCrop{
     }
 
     /**
-     * Called when an actor waters this crop
-     * 50% chance increase actor max stamina by 1
+     * Called when an actor waters this crop.
+     * There is a 50% chance the actor's maximum stamina increases by 1.
      *
      * @param actor the actor watering the crop
      * @param location the location of this crop
@@ -111,8 +106,9 @@ public class MelonCrop extends WaterableCrop{
     }
 
     /**
-     * Stamina cost for water actions
-     * @return cost 1
+     * Returns the stamina cost of watering this crop.
+     *
+     * @return the watering stamina cost (1)
      */
     @Override
     public int waterStaminaCost() {
@@ -120,8 +116,9 @@ public class MelonCrop extends WaterableCrop{
     }
 
     /**
-     * healing amount for water actions
-     * @return cost 0
+     * Returns the amount the actor is healed by watering this crop.
+     *
+     * @return 0, as watering a melon does not heal
      */
     @Override
     public int waterHealAmount() {
