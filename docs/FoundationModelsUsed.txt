@@ -1,0 +1,14 @@
+AI use acknowledgement
+FIT2099 Semester 2, 2026
+
+We used AI for the following work:
+
+- Writing unit tests as part of test-driven development (TDD).
+- Reviewing code.
+- Converting the design rationales written by our group members into LaTeX.
+- Combining those rationales into a single PDF under docs/design/assignment2/.
+- Updating the documents, including this acknowledgement.
+
+The original design rationale PDFs have been retained in the REQ1 to REQ5
+folders alongside the LaTeX sources. The combined document is main.pdf;
+the LaTeX compilation entry point is main.tex.
