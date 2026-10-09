@@ -1,0 +1,85 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+
+title REQ2 - Breaking a copper node and charging nearby ground
+
+participant "world : World" as world #EEEEEE
+participant "farmer : Farmer" as farmer #FFF0CC
+participant "action : BreakAction" as action #E8F3FF
+participant "node : CopperNode\n(Breakable)" as node #E8F3FF
+participant "epicentre : Location" as centre #EEEEEE
+participant "nearby : Location" as nearby #EEEEEE
+participant "puddle : Puddle\n(Chargeable)" as puddle #FFF0CC
+
+note over world, node
+The farmer selects the BreakAction offered by
+CopperNode.allowableActions(actor, location, direction).
+The action stores the node and its location as the epicentre.
+end note
+
+world -> action : execute(farmer, map)
+activate action
+action -> farmer : hasAbility(ToolAbility.CAN_BREAK)
+activate farmer
+note right of farmer
+Actor.hasAbility also checks carried items.
+The Pickaxe grants CAN_BREAK.
+end note
+farmer --> action : canBreak
+deactivate farmer
+
+alt CAN_BREAK is absent
+    action --> world : "needs a Pickaxe" result
+else CAN_BREAK is present
+    action -> node : breakApart(farmer, epicentre)
+    activate node
+    node -> centre : setGround(new Dirt())
+    node -> centre : addItem(new CopperOre())
+    node -> centre : getNearbyLocations(1)
+    centre --> node : neighbouring locations
+
+    loop for each neighbouring location
+        node -> nearby : getGroundAs(Chargeable.class)
+        nearby --> node : chargeable or null
+        alt ground implements Chargeable (shown: Puddle)
+            node -> puddle : applyCharge()
+            activate puddle
+            puddle -> puddle : hasStatus(Charged.class)
+            alt no existing Charged status
+                puddle -> puddle : addStatus(new Charged())
+            else already charged
+                note right of puddle : Keep the existing charge; do not stack shocks.
+            end
+            puddle --> node : return
+            deactivate puddle
+            node -> node : charged++
+        else ground does not implement Chargeable
+            note over node, nearby : Skip this ground.
+        end
+    end
+
+    node --> action : mining result (includes electricity message if charged > 0)
+    deactivate node
+    action --> world : mining result
+end
+deactivate action
+
+note over centre, puddle
+The ore stays on the former node's tile.
+The charge stays on neighbouring ground indefinitely.
+On subsequent status ticks, Charged hurts the puddle's occupant
+for 20 HP per turn; it does not damage the miner during breakApart().
+end note
+
+legend bottom left
+  Grey: engine object | Yellow: revised game type | Blue: REQ2 type
+  Calls show the copper-node scenario; other Breakable and Chargeable
+  implementations use the same capability contracts.
+endlegend
+@enduml
