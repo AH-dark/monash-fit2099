@@ -1,0 +1,123 @@
+\RationaleHeading{REQ1: Crops and Watering}
+
+\textbf{Author:} Teresa Hung
+
+\subsection{UML}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.45\textheight,keepaspectratio]{RationaleFigure-000.png}
+\end{figure}
+
+\subsection{Changes Made to Assignment 1's Design}
+
+\begin{itemize}
+  \item \code{ParsnipCrop} now extends \code{WaterableCrop} since it can be watered now, \code{TomatoCrop} stays on \code{Crop}.
+  \item \code{Waterable} now also has \code{waterStaminaCost()}, \code{waterHealAmount()} and \code{wateredBy()}, instead of having a fixed watering cost and result.
+  \begin{itemize}
+    \item This allows each waterable crop to define its own watering requirements and effects rather than using the same values for every crop.
+  \end{itemize}
+\end{itemize}
+
+\subsection{New Classes Implemented in Requirement 1}
+
+\begin{itemize}
+  \item \code{WaterableCrop} abstract class, extends from \code{Crop} and implements \code{Waterable} interface, adds watering crops logic to crops that can be watered.
+  \item \code{StrawberryCrop}, \code{CauliflowerCrop}, \code{MelonCrop}, \code{ParsnipCrop}
+  \begin{itemize}
+    \item Crops that extends from \code{WaterableCrop}, implements their own logic in harvest, water and action effects.
+  \end{itemize}
+  \item \code{RawCauliflower}, \code{RawStrawberry}, \code{RawMelon}
+  \begin{itemize}
+    \item Extends from \code{Product}, each implements their own consume effects.
+    \item Strawberry implements its own rotten logic.
+  \end{itemize}
+  \item \code{Healing}, \code{Rotting}
+  \begin{itemize}
+    \item Extends from \code{Status}, apply modifications to actor's statistics over an amount of turns when the item is consumed.
+  \end{itemize}
+\end{itemize}
+
+\Needspace{10\baselineskip}
+\subsection{Design Comparisons}
+
+\Needspace{8\baselineskip}
+\subsubsection{Rottenable Interface vs Rotting/Healing Status}
+
+\paragraph{Rottenable Interface}
+
+\textbf{Pros}
+\begin{itemize}
+  \item Simple to classify items that can be rotten.
+  \item Future items that can be rotten can implement interface.
+  \item An item can implement several interfaces.
+\end{itemize}
+
+\textbf{Cons}
+\begin{itemize}
+  \item Requires another interface and additional logic to manage the rotting effect.
+  \item Requires each rotten item to implement and manage its own rotting behaviour.
+\end{itemize}
+
+\paragraph{Rotting/Healing Status}
+
+\textbf{Pros}
+\begin{itemize}
+  \item \code{Status} is from the engine, providing the methods for effects that take in turns, following DRY.
+  \item \code{Rotting} handles the logic, follows SRP.
+  \item Future rottenable item can add rotting status without rewriting the code, following OCP and DRY.
+\end{itemize}
+
+\textbf{Cons}
+\begin{itemize}
+  \item Two more classes to write.
+  \item Changes in \code{Rotting} and \code{Healing} can affect crops that can rot.
+\end{itemize}
+
+\paragraph{Decision}
+
+Rotting/Healing status was chosen, as the strawberry when consumed is removed from the inventory, it will be complicated for it to deal damage for multiple turns. While the status stays on the actor and goes over turns (e.g.\ dealing 1 damage for 3 turns). \code{RawStrawberry} only needs to decide whether to add rotting or healing status, following SRP, and future rotten items can reuse the statuses if they have similar features, following DRY.
+
+The Rotting/Healing state is passed into \code{RawStrawberry}'s constructor instead of creating the object first and then using \code{enableAbility()}. If \code{enableAbility()} is used separately, whenever the \code{RawStrawberry} is created, it needs to remember to call it afterwards. If they forget, a rotten strawberry could miss their ability and name. Passing it into the constructor means the \code{RawStrawberry} is created with the correct state. so it manages its own state instead of relying on outside code, following encapsulation.
+
+\Needspace{8\baselineskip}
+\subsubsection{WaterableCrop Abstract Class vs Crop Implements Waterable Interface}
+
+\paragraph{WaterableCrop Abstract Class}
+
+\textbf{Pros}
+\begin{itemize}
+  \item \code{allowableActions()} for adding \code{WaterAction} is written once, no duplication in waterable crops which following DRY.
+  \item Tomato does not have watering action or effects from watering so it never uses waterable logics, which follows ISP.
+  \item Each waterable crop can implement their own watering effect, while the \code{WaterAction} is provided in \code{WaterableCrop}, which follows SRP.
+  \item New waterable crops can just extend \code{WaterableCrop} and implement their own water logic without modifying \code{WaterAction} or \code{WaterableCrop}, which follows OCP.
+\end{itemize}
+
+\textbf{Cons}
+\begin{itemize}
+  \item Waterable crops must extend \code{WaterableCrop}, so they can't extend another abstract class.
+  \item Adds another abstract class to manage.
+\end{itemize}
+
+\paragraph{Crop Implements Waterable Interface}
+
+\textbf{Pros}
+\begin{itemize}
+  \item Less classes to manage.
+  \item All crops have access to the \code{Waterable} functionality without needing to extend another class.
+\end{itemize}
+
+\textbf{Cons}
+\begin{itemize}
+  \item All future crops added will have water logics.
+  \item Crops that don't have a water feature will implement \code{Waterable} and have methods they won't use, which violates ISP.
+\end{itemize}
+
+\paragraph{Decision}
+
+\code{WaterableCrop} abstract class is chosen because not all crops can be watered (e.g.\ \code{TomatoCrop}, so it stays with \code{Crop}). \code{Crop} can keep the \code{Harvestable} interface, while \code{WaterableCrop} adds the \code{WaterAction} to crops that use it. So non-waterable crops won't have unused watering functionality, which follows ISP.
+
+This also separates the normal crop behaviour from the optional watering behaviour. Each waterable crop implements their own watering effect because they are different for each crop. This keeps \code{WaterAction} responsible for the allowable action requirements and the individual crop responsible for their own watering result, following SRP.
+
+Future waterable crops can extend \code{WaterableCrop} and implement their own watering effect without modifying \code{Crop}, \code{WaterAction} or existing crops, which follows OCP. Although this adds another abstract class, it provides a better separation between crops that can be watered and crops that can't.
+

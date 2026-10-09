@@ -1,0 +1,133 @@
+\RationaleHeading{REQ3: Trading with the Merchant}
+
+\textbf{Author:} Yenn Hui Yan
+
+\subsection{Overview}
+
+REQ3 introduces an economic interaction between the Farmer and a new Actor Merchant. The Farmer can trade with the Merchant while adjacent to them, selling Stone, Diamond, Milk and Egg, or buying a Parsnip Crop, Tomato Crop or Sword. Each item has different behaviour and some transactions contain probabilistic outcomes.
+
+The design separates the common mechanics of trading from the behaviour specific to each item. Buyable and Sellable represent trading capabilities, while BuyAction and SellAction perform the common transaction logic. Individual items implement their own consequences through buy() or sell().
+
+This design was chosen to reduce duplication, limit coupling between the Merchant and individual item classes, and make the selling mechanism easier to extend.
+
+\subsection{Changes from Assignment 1}
+
+REQ3 required several changes to the Assignment 1 design.
+
+\paragraph{Actors}
+The Farmer was extended with a coin balance using the existing ActorStatistics.MANA statistic. The Farmer starts with 10,000 coins, which is also the maximum coin balance. Reusing the existing actor statistics system avoids introducing a separate currency mechanism and allows the coin limit and modification operations to use functionality already provided by the engine.
+
+A new Actor Merchant was introduced with 100 HP and wandering behaviour. Trading actions including BuyAction and SellAction are provided when the Farmer is adjacent to a Merchant. Implementing Merchant as an Actor allows it to use the existing game-world turn, movement and action mechanisms rather than requiring a separate mechanism for non-player actors.
+
+\paragraph{Actions and Items Capability}
+The trading system was introduced through the new Buyable and Sellable interfaces and their corresponding BuyAction and SellAction classes. Existing crop classes including TomatoCrop and ParsnipCrop and new Item class Sword were also extended to have the ability to be Buyable, while existing items including Milk and Egg along with new Items Stone and Diamond were extended to have the ability to be Sellable.
+
+A new TradeResult record was introduced as the return type of buy() and sell(). It holds the coins actually exchanged and a message describing the outcome, so an item that makes a random decision (such as a free Tomato crop) reports the result once and BuyAction and SellAction apply it, without any randomness inside the actions.
+
+The crop design was also extended with shared planting functionality through Crop.plantNear. This avoids implementing the same adjacent-location selection and planting logic independently in each buyable crop following the DRY Principle.
+
+\subsection{Design Overview and Key Decisions}
+
+\subsubsection{Separate Trading Capabilities}
+
+Buyable and Sellable were deliberately separated rather than creating one general trading interface.
+
+Buyable provides getCost() and buy(), while a Sellable provides getSellingPrice() and sell(). This allows an object to support only the trading operation that applies to it. For example, a Sword is buyable while a Diamond is sellable. This applies the Interface Segregation Principle (ISP) because classes are not required to implement irrelevant operations.
+
+BuyAction and SellAction depend on these interfaces rather than concrete item classes. For example, BuyAction stores a Buyable rather than a ParsnipCrop or Sword. Demonstrating the Dependency Inversion Principle (DIP), where common transaction mechanisms depend on trading abstractions rather than individual concrete products.
+
+The use of these interfaces also supports the Liskov Substitution Principle (LSP). BuyAction can operate on any Buyable, while SellAction can operate on any Sellable. The actions therefore do not need to know the concrete product type, as each implementation satisfies the required trading interface while providing its own product-specific behaviour.
+
+This DIP claim has limits. Both actions take a concrete Merchant (they only need its location and inventory), and SellAction casts Sellable to Item to move it between inventories. This works because there is one trading actor and every sellable is an Item, but a second trader or a non-Item sellable would require changing these.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.5\textheight,keepaspectratio]{RationaleFigure-000.png}
+  \caption{Trading capability architecture. Buyable and Sellable separate buying and selling responsibilities, while BuyAction and SellAction depend on these abstractions rather than concrete products.}
+  \label{req3-trading-capability}
+\end{figure}
+
+\subsubsection{Extensibility}
+
+The selling system is capability-based. Merchant.allowableActions() creates a SellAction for each Sellable in the Farmer's inventory. Adding a new sellable such as Wool therefore only requires Wool to implement Sellable; SellAction and Merchant implementation do not change, following the Open Closed Principle (OCP).
+
+The buying side is less extensible. Merchant.allowableActions() currently explicitly creates:
+
+\begin{itemize}
+  \item new ParsnipCrop()
+  \item new TomatoCrop()
+  \item new Sword()
+\end{itemize}
+
+Therefore, adding another item to the Merchant's current catalogue requires modifying Merchant. A more extensible alternative would be to store a collection of Buyable offerings and iterate over it, or introduce a separate catalogue/registry.
+
+That alternative was not implemented because REQ3 has only three specified buyable products and introducing a catalogue would add another abstraction and more configuration for relatively little benefit. The current design therefore applies OCP more strongly to selling than to the Merchant's fixed buying catalogue.
+
+From a maintainability perspective, the main advantage of this design is that product-specific trading rules are localised to the product or capability that owns them. A future sellable item can therefore be added without modifying the common selling mechanism. The main maintenance cost is the fixed buying catalogue, where adding a new buyable product requires a change to Merchant.
+
+\subsubsection{Separation of Buying and Selling Logic and Item Behaviour}
+
+BuyAction and SellAction perform the common transaction operations, such as checking available coins, modifying the Farmer's coins and moving the sold item from the Farmer's inventory to the Merchant's. The individual item then performs its requirement-specific consequence.
+
+For example, Diamond.sell() handles the 50\% chance of taking another inventory item, Egg.sell() handles the possible Chicken placement, and Sword.buy() handles the 50\% chance of giving nothing. This separation follows the Single Responsibility Principle (SRP) because BuyAction and SellAction handle the common transaction mechanics, while each product class is responsible for its own trading consequences. This prevents the Merchant from becoming responsible for all product-specific prices, probabilities and effects. It also follows DRY because the common payment and transaction mechanics are not duplicated across the seven trading items.
+
+An alternative would have been to place all trading rules directly inside Merchant, using instanceof checks for each concrete item. Although this would initially require fewer classes, the Merchant would become responsible for prices, probabilities, crop placement, item theft and animal placement. Adding another item would then require modifying the same large class. The chosen design distributes behaviour according to the object responsible for that behaviour.
+
+SellAction removes the sold item from the inventory before calling sell(), preventing Diamond.sell() from selecting the item being sold as the item to steal. Payment is applied through the coin statistic, whose maximum of 10,000 clamps the payout while still allowing the product's other effects to execute when the Farmer is already at the maximum. Stone.sell() skips tiles occupied by an actor but otherwise picks any adjacent tile, so a Rock may replace an existing crop. Egg.sell() only considers unoccupied tiles that the Chicken can enter, and places nothing if there are none. Further suitability checks were not added because the specification only requires a random adjacent tile.
+
+\subsubsection{Crop Planting and Reuse}
+
+The crop-buying behaviour uses shared functionality in Crop.plantNear rather than duplicating planting logic in ParsnipCrop and TomatoCrop. This provides a DRY solution because both crops need the same general operation: select a random location adjacent to the Merchant that does not already hold a crop, and plant a crop there. If every adjacent tile already holds a crop, plantNear returns null and buy() returns a TradeResult of 0 coins, so nothing is planted and the Farmer is not charged.
+
+ParsnipCrop also uses a private scatterParsnips helper, shared by harvest() (one parsnip, 50\% of the time) and buy() (three parsnips), so the two behaviours place parsnips in the same way.
+
+The alternative would be for each crop's buy() method to independently implement adjacent-location selection, validation and planting. That would make the two implementations similar but separately maintained, increasing the risk that the rules diverge.
+
+However, plantNear also creates coupling: the base Crop abstraction is now responsible for a world-placement operation in addition to representing common crop behaviour. This is a deliberate trade-off. The shared operation is sufficiently crop-specific to justify keeping it with the crop hierarchy, while avoiding repeated implementation in every buyable crop (DRY). A second cost is that ParsnipCrop and TomatoCrop are both Ground and Buyable, so the instances Merchant offers are throwaway objects: buy() plants a separate new crop through plantNear, not the offered one.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.5\textheight,keepaspectratio]{RationaleFigure-001.png}
+  \caption{Shared crop planting behaviour. Common adjacent-location selection is implemented once in Crop.plantNear() and reused by the buyable crop subclasses, reducing duplicated logic.}
+  \label{req3-crop-planting}
+\end{figure}
+
+\subsubsection{Randomised Transaction Outcomes}
+
+TomatoCrop and Milk have randomised transaction outcomes. To ensure the actual amount exchanged matches the product's behaviour, the random outcome is generated once inside buy() or sell() and returned through a TradeResult.
+
+Getters including getCost() and getSellingPrice() remain side-effect-free and return the products' normal prices. For example, TomatoCrop.getCost() always returns 500, while TomatoCrop.buy() determines whether the Merchant charges 500 coins or plants the crop for free. Similarly, Milk.getSellingPrice() returns 60, while Milk.sell() determines whether the Farmer receives 60 coins or nothing.
+
+TradeResult stores both the actual number of coins exchanged and the corresponding message. BuyAction and SellAction then apply the returned amount without needing to know which products have randomised behaviour. This avoids product-specific randomness in BuyAction and SellAction and prevents repeated random rolls or state-dependent getters.
+
+This design also reduces temporal connascence because the transaction result does not depend on a particular sequence of method calls. The random outcome and the corresponding payment are determined together inside buy() or sell(), rather than requiring separate methods to be called in a specific order or relying on shared state between them.
+
+Two alternatives were rejected. One option was to make the price getter responsible for determining the random outcome, but this would make a normally simple getter stateful and could produce inconsistent results if called multiple times. Another option was to charge the normal price first and then refund it when the transaction was free. However, this could produce incorrect results for Milk when the Farmer is already at the maximum coin limit.
+
+The main trade-off is the additional TradeResult abstraction and the changes required to Buyable, Sellable, BuyAction, SellAction and the affected product classes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.5\textheight,keepaspectratio]{RationaleFigure-002.png}
+  \caption{Transaction result design. Buyable and Sellable determine the actual transaction outcome and return it as TradeResult, allowing BuyAction and SellAction to apply the result without containing product-specific random behaviour.}
+  \label{req3-trade-result}
+\end{figure}
+
+\subsubsection{Use of instanceof}
+
+There are two uses: item instanceof Sellable in Merchant, and tile.getGround() instanceof Crop in Crop.plantNear. Both test an abstraction, not a concrete class, so adding Wool or a new crop never requires editing either check. The alternative of using an ability or capability flag could avoid the type check, although the Sellable capability would still need to be retrieved before calling getSellingPrice(). For crops, an ability enabled in the Crop constructor (as FoodAbility.CANT\_CONVERT already is) would remove the instanceof and is a reasonable refinement. Because these checks operate against abstractions such as Sellable and Crop, rather than individual concrete products, they do not create the same maintenance problem as a chain of checks such as if (item instanceof Diamond), if (item instanceof Milk), and so on.
+
+\subsubsection{Coin Representation}
+
+The existing ActorStatistics.MANA statistic was reused to represent the Farmer's coins rather than introducing a separate Coin, Wallet or currency-management class. Existing statistic operations already support increasing, decreasing and enforcing the 10,000-coin maximum. This follows the KISS principle by reusing existing engine functionality instead of introducing additional abstractions for a simple requirement. A separate currency class would provide clearer domain naming, but would introduce additional state and operations that are unnecessary for REQ3. The trade-off is that MANA is not semantically named as coins, but this was considered acceptable because REQ3 does not require a separate currency system.
+
+\subsection{Summary}
+
+The design keeps common trade mechanics in BuyAction and SellAction while each product defines its own consequences through buy() and sell(). This applies SRP and DRY by separating common transaction logic from product-specific behaviour and reusing shared crop functionality.
+
+The trading interfaces apply ISP by separating buying and selling capabilities, while the actions depend on these abstractions through DIP and allow different products to be substituted through polymorphism (LSP). The selling system also follows OCP because new sellable products can be added without modifying the existing trading mechanism.
+
+DRY is further applied through Crop.plantNear(), while KISS is applied by reusing the existing MANA statistic for coins. The TradeResult design reduces temporal connascence by removing the dependency between getter calls and subsequent transaction methods.
+
+Overall, the design prioritises low duplication and localised product behaviour while accepting a small amount of coupling where the assignment's fixed requirements make a more general abstraction unnecessary. The accepted compromises are the fixed buying catalogue in Merchant, the actions' dependency on the concrete Merchant, the Item cast in SellAction, and the additional TradeResult abstraction.
+

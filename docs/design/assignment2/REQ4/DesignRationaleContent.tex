@@ -1,0 +1,70 @@
+\RationaleHeading{REQ4: Hostile Creatures, Combat and Sword Coatings}
+
+\textbf{Author:} Ahmad Jamal Shah
+
+\subsection{Hostile creature design}
+
+REQ4 introduces hostile creatures, combat, creature reactions, and Sword coatings. The main design goal was to support these features without making central combat classes depend on individual creatures or coating types. The final design therefore separates hostile behaviour, attack execution, creature reactions, coating effects, and coating sources into different abstractions. This improves maintainability and keeps the implementation aligned with the class and sequence diagrams.
+
+\code{HostileCreature} is an abstract superclass shared by \code{Bat}, \code{Slime}, and \code{CaveGhost}. All three actors are hostile, attack the Farmer when adjacent, and otherwise wander. Keeping this common behaviour in \code{HostileCreature} follows DRY because each creature does not need its own copy of the same turn selection logic.
+
+\code{AttackBehaviour} has a higher priority than \code{WanderBehaviour}. \code{AttackBehaviour} decides whether an attack should occur, while \code{AttackAction} performs the attack. This follows the engine architecture by separating decision making from action execution.
+
+An alternative was to implement \code{playTurn} separately in \code{Bat}, \code{Slime}, and \code{CaveGhost}. This would require less abstraction initially, but would duplicate the same attack and wander logic and make later changes harder to maintain.
+
+\subsection{Generic combat and testability}
+
+The hostile creatures use \code{CreatureIntrinsicWeapon}, which accepts configurable damage and hit rate values. \code{Bat} uses 35 damage with a 90 percent hit rate, \code{Slime} uses 15 damage with a 50 percent hit rate, and \code{CaveGhost} uses 25 damage with a 75 percent hit rate.
+
+This follows DRY and KISS because the attack process remains the same while only its configuration changes. It also supports the Open Closed Principle because another hostile creature can use a new weapon configuration without requiring \code{AttackBehaviour} or \code{AttackAction} to change.
+
+Random generators can also be injected into the combat classes and creatures. This allows deterministic testing of exact hit rate boundaries rather than relying on unpredictable random outcomes. The disadvantage is that additional constructors are required for testing, but the benefit is reliable verification of probabilistic behaviour while normal gameplay still uses ordinary randomness.
+
+Creating separate attack classes for \code{Bat}, \code{Slime}, and \code{CaveGhost} was considered, but these classes would repeat almost identical algorithms with different values.
+
+\subsection{Attack reactions}
+
+The three creatures react differently when attacked. \code{Bat} always drops a fresh \code{RawStrawberry}. \code{Slime} has a 50 percent chance to spawn another \code{Slime} on an available adjacent tile. \code{CaveGhost} deals 50 damage to every adjacent actor if the attack kills it.
+
+These behaviours use the \code{AttackReactive} interface. \code{AttackAction} performs the weapon attack and then invokes \code{reactToAttack} when the target supports this capability. This avoids concrete checks for \code{Bat}, \code{Slime}, and \code{CaveGhost} inside the generic attack system and supports the Open Closed Principle.
+
+The specification describes these effects as occurring when a creature is attacked rather than when it is successfully hit. Therefore an attack attempt still triggers the creature reaction even when the Sword misses. This interpretation is applied consistently to all three creatures.
+
+There is connascence of execution because the attack, reaction, and unconscious handling must occur in that order. This ordering is centralised inside \code{AttackAction}, reducing the number of classes that need to know the sequence. It is particularly important for \code{CaveGhost} because a lethal attack must trigger its explosion before it is removed from the map.
+
+Explosion damage is applied directly to adjacent actors rather than creating another \code{AttackAction}. Therefore another \code{CaveGhost} damaged by the explosion does not trigger another attack reaction. This distinguishes environmental explosion damage from being directly attacked and avoids unintended reaction chains.
+
+\subsection{Actor capabilities}
+
+\code{ActorAbility.FARMER} and \code{ActorAbility.HOSTILE} are used for targeting rather than concrete actor checks. \code{AttackBehaviour} searches for the \code{FARMER} capability, while \code{Sword} only permits targets with \code{HOSTILE}.
+
+There is some connascence of name because the participating classes must agree on these shared capability names. This is an acceptable trade off because the constants are defined in one enum and produce much weaker coupling than checking concrete classes with \code{instanceof}.
+
+\subsection{Coating design}
+
+\code{Coating} acts as a Strategy abstraction. \code{FireCoating}, \code{ChargedCoating}, and \code{MelonCoating} implement the same operation while providing different effects. Fire applies 5 damage per turn for three turns. Charged coating applies an additional 30 damage. Melon coating deals 15 damage to every actor adjacent to the target, including the Farmer when adjacent.
+
+\code{Sword} stores one \code{Coating} reference. A new coating replaces the existing coating, while the current coating persists across attacks until replacement. \code{Sword} invokes the coating after every attack attempt, including misses.
+
+This follows the Single Responsibility Principle because \code{Sword} handles its normal 20 damage attack with an 85 percent hit rate while each coating handles its own special effect.
+
+The main advantage of this Strategy design is that a new coating can be added without modifying \code{Sword} or \code{CoatAction}. The cost is an additional level of indirection when tracing coating behaviour during debugging. This trade off was preferred because extensibility is explicitly required.
+
+A conditional coating type stored inside \code{Sword} was considered, but every future coating would then require \code{Sword} to be modified.
+
+\subsection{Coatable and coating sources}
+
+\code{Coatable} represents anything that can receive a coating. \code{Sword} currently implements it, but a future \code{Axe} could use the same \code{CoatAction}.
+
+\code{CoatingSource} represents anything capable of supplying a coating. \code{Fire}, \code{RawMelon}, and \code{ChargedGroundCoatingSource} all use this abstraction. \code{CoatAction} therefore depends on \code{Coatable} and \code{CoatingSource} rather than concrete classes. This follows the Dependency Inversion Principle because the action depends on abstractions instead of specific source classes.
+
+The \code{onCoatingApplied} method allows source specific cleanup. \code{RawMelon} removes itself after use, while \code{Fire} remains available. This prevents \code{CoatAction} from requiring special cases for individual source types.
+
+\subsection{Charged ground and future maintainability}
+
+\code{Sword} detects adjacent ground through the existing \code{Chargeable} abstraction together with the \code{Charged} status. \code{ChargedGroundCoatingSource} then adapts that state into the generic coating system.
+
+Checking specifically for \code{Puddle} would be simpler but would prevent future chargeable grounds from working automatically. Changing \code{Chargeable} itself into a \code{CoatingSource} was also rejected because electrical charging and coating provision are separate responsibilities.
+
+The design allows future hostile creatures, coatings, coating sources, and coatable weapons to be introduced mainly by implementing existing abstractions. One possible future refactoring concerns coating source discovery, which currently exists inside \code{Sword}. This follows KISS while \code{Sword} is the only coatable weapon. If several coatable weapons are introduced later, that discovery logic could be extracted to preserve DRY.
+
