@@ -1,4 +1,161 @@
 \RationaleHeading{REQ5: Mossback Behaviour}
 
-% Replace this notice with the supplied REQ5 rationale before submission.
-\textbf{Draft notice:} No REQ5 design rationale source was supplied in this directory. The rationale must be added before submission.
+\subsection{New classes implemented in requirement 5}
+
+\begin{itemize}
+\item \code{Mossback} extends \code{Actor}, starts with 60HP and stores it's current states
+\item \code{MossbackState} Interface
+  \begin{itemize}
+  \item States, Implements \code{MossbackState}
+    \begin{itemize}
+    \item \code{CamouflagedState}
+    \item \code{ForagingState}
+    \item \code{GuardingState}
+    \item \code{RetreatingState}
+    \end{itemize}
+  \item Each state implements their own entry effects and behaviour
+  \end{itemize}
+\item \code{MossbackTurnAction}, extends from \code{Action}, controls the order of steps in a turn, observe the map, picks transition and apply entry effects if the state is changed, then choose and run the state's actions for that turn
+\item \code{CreatureSurroundings}, provides common logic for nearby actors, safe exits, edible food, wounded, able to disarm and retreat
+\item Behaviours:
+  \begin{itemize}
+  \item \code{ForagingBehaviour}, creature eats food from inventory otherwise picks up food it's standing on otherwise go towards the nearest food reachable
+  \item \code{RetreatBehaviour}, moves to the safe adjacent tile furthest from the nearest threat
+  \end{itemize}
+\end{itemize}
+
+\code{Mossback} extends \code{Actor} instead of \code{HostileCreature}, as \code{HostileCreature} already has attacking and wandering behaviours, which would conflict with Camouflaged staying still. Overriding around them would break LSP, so \code{Mossback} only takes what it uses (e.g.\ Hostile ability, \code{IntrinsicWeapon}).
+
+\Needspace{20\baselineskip}
+\subsection{Interface MossbackState vs Enums with if/else checks in Mossback}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+& Interface \code{MossbackState} & States as enums with if/else checks in \code{Mossback} \\
+\midrule
+\endfirsthead
+\toprule
+& Interface \code{MossbackState} & States as enums with if/else checks in \code{Mossback} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{Pros} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Each state has its own entry effects and behaviours, which follows SRP
+\item New states can be added without editing existing states, which follows OCP
+\item \code{Mossback} only needs to store current state
+\end{itemize}
+&
+\begin{itemize}[leftmargin=*,nosep]
+\item Fewer classes and simple to manage for small amount of states
+\item Everything about the creature's behaviour will be in one class, higher cohesion
+\item All state data and logic stays private inside \code{Mossback}, follows encapsulation as those doesn't need to be exposed to other classes
+\end{itemize}
+\\
+\midrule
+\textbf{Cons} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Four extra classes and an interface
+\item Transition rules are distributed across states
+\end{itemize}
+&
+\begin{itemize}[leftmargin=*,nosep]
+\item \code{Mossback} becomes a large class, checking which state it's currently in, which violates SRP
+\item Adding a new state means editing the if else chain of checking, which violates OCP
+\item When there's a new state, it's easy to miss updating the if-else or switch that checks states
+\end{itemize}
+\\
+\end{longtable}
+
+\code{MossbackState} interface was chosen as each state has different entry effects. Camouflaged poisons nearby actors when it is entered, Foraging collects food, Guarding creates fire and Retreating makes adjacent actors drop their items. They each have their own behaviour for while they stay in that state, and their own rules for which states they can move to. If all of this was in \code{Mossback} with an enum, \code{Mossback} would need to handle the effects, behaviours and transitions of all four states, so it would have too many responsibilities, which violates SRP.
+
+With the interface, \code{Mossback} only keeps its current state, and each state handles its own effects, behaviours and next states, so a new state can be added later without modifying existing ones, following OCP. With an enum, adding a state means editing the if-else chains, and it is easy to miss one. Although an enum is simpler for four states, the interface was chosen because each state has a very different effect and behaviour, so the extra classes are worth it.
+
+This adds four extra classes and spreads the transition rules across the states, so each class needs to be checked to see the whole flow. However, each state only has two possible next states, so it is still reasonable and a better trade than one large class.
+
+\Needspace{20\baselineskip}
+\subsection{CreatureSurroundings vs Each state/behaviour checks on its own}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+& \code{CreatureSurroundings} & Each state/behaviour checks on its own \\
+\midrule
+\endfirsthead
+\toprule
+& \code{CreatureSurroundings} & Each state/behaviour checks on its own \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{Pros} &
+\begin{itemize}[leftmargin=*,nosep]
+\item ``Safe'', ``Nearby'', ``edible'' are all defined once, which follows DRY
+\item The class only observes, following SRP
+\item Static methods (e.g.\ \code{canEnter}, \code{isEdible}) are reused by Foraging and \code{RetreatBehaviour}, so they don't need an instance
+\end{itemize}
+&
+\begin{itemize}[leftmargin=*,nosep]
+\item Each state checks what it needs
+\end{itemize}
+\\
+\midrule
+\textbf{Cons} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Every state and behaviour depends on it, so a change will affect those who use it
+\item It's a big class with quite a lot of methods
+\end{itemize}
+&
+\begin{itemize}[leftmargin=*,nosep]
+\item The same checks are duplicated across different states, which violates DRY
+\item Different states could disagree on what is safe
+\end{itemize}
+\\
+\end{longtable}
+
+\code{CreatureSurroundings} was chosen so the states and behaviours all use the same definition of safe, nearby and edible. If each state did its own checks, they could disagree on what is safe, the same logic would be copied in multiple places, changing it would need edits in many places, which violates DRY.
+
+\code{CreatureSurroundings} also only observes the map and never changes it, so it has a single responsibility, and the states and behaviours can decide what to do with the information, following SRP. However, every state and behaviour depends on it, so a mistake in it would affect all of them, and if more checks are added it can be hard to manage. But, having one place to fix and test is better than finding the same mistake in many classes.
+
+\Needspace{20\baselineskip}
+\subsection{Separate Behaviour classes vs Logic inside states}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+& Separate Behaviour classes & Logic inside states \\
+\midrule
+\endfirsthead
+\toprule
+& Separate Behaviour classes & Logic inside states \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{Pros} &
+\begin{itemize}[leftmargin=*,nosep]
+\item Foraging and retreat logic only need to write once and reuse, which follows DRY
+\item States only decide when to use the behaviour, then the behaviour decides how, which follows SRP
+\item Follows the existing Behaviours design, existing \code{PickUpAction()} and \code{ConsumeAction} can be reused
+\end{itemize}
+&
+\begin{itemize}[leftmargin=*,nosep]
+\item Less classes, easier to implement
+\item Each state has everything it needs in one place, higher cohesion
+\end{itemize}
+\\
+\midrule
+\textbf{Cons} &
+\begin{itemize}[leftmargin=*,nosep]
+\item States depends on behaviours, if a behaviour changes, the state that uses it might need to change too
+\end{itemize}
+&
+\begin{itemize}[leftmargin=*,nosep]
+\item State is responsible for deciding when to act and how, more than one which violates SRP
+\item Logics could be duplicated if another states needs it, which violates DRY
+\end{itemize}
+\\
+\end{longtable}
+
+Foraging and Retreat Behaviours are made separate as they are already complex (e.g.\ foraging has to choose between eat, pickup, move towards nearest food). If these logics were written inside their corresponding states, each state would be responsible for deciding when and how the creature acts, which violates SRP. Keeping them separate keep the code short and focused on their own entry effects and when to use the behaviour.
+
+Moreover, it follows DRY, as the behaviours reuse the game's existing actions and behaviours instead of writing new ones. Although, more classes to maintain, each has only one responsibility, the overall pros outweighs the cons.
