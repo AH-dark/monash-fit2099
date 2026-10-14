@@ -31,11 +31,11 @@ import java.util.Random;
  * of giving the sword to the Farmer when it is purchased.
  */
 public class Sword extends Item implements Buyable, Weapon, Coatable {
-    private final Random random = new Random();
     private static final int COST = 3000;
     private static final int DAMAGE = 20;
     private static final int HIT_RATE = 85;
 
+    private final Random random;
     private final Random combatRandom;
     private Coating coating;
 
@@ -43,9 +43,7 @@ public class Sword extends Item implements Buyable, Weapon, Coatable {
      * Creates a portable sword with normal combat randomness.
      */
     public Sword() {
-        super("Sword", '/');
-        this.makePortable();
-        this.combatRandom = new Random();
+        this(new Random(), new Random());
     }
 
     /**
@@ -54,8 +52,19 @@ public class Sword extends Item implements Buyable, Weapon, Coatable {
      * @param combatRandom random generator used for combat hit rolls
      */
     Sword(Random combatRandom) {
+        this(combatRandom, new Random());
+    }
+
+    /**
+     * Constructor used for deterministic combat and trading testing.
+     *
+     * @param combatRandom random generator used for combat hit rolls
+     * @param tradeRandom random generator deciding whether the Merchant hands the sword over
+     */
+    Sword(Random combatRandom, Random tradeRandom) {
         super("Sword", '/');
         this.combatRandom = Objects.requireNonNull(combatRandom);
+        this.random = Objects.requireNonNull(tradeRandom);
         this.makePortable();
     }
 

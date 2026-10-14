@@ -24,16 +24,6 @@ public abstract class Crop extends Ground implements Harvestable {
     protected final Random random;
 
     /**
-     * Constructor using a new random source.
-     *
-     * @param displayChar the crop display character
-     * @param name the crop name
-     */
-    protected Crop(char displayChar, String name) {
-        this(displayChar, name, new Random());
-    }
-
-    /**
      * Constructor using an injectable random source.
      *
      * @param displayChar the crop display character

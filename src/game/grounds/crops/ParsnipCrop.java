@@ -8,6 +8,7 @@ import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawParsnip;
 import java.util.List;
+import java.util.Random;
 
 /**
  * A parsnip crop that yields a parsnip and may scatter another nearby.
@@ -22,7 +23,16 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
      *
      */
     public ParsnipCrop() {
-        super('P', "Parsnip crop");
+        this(new Random());
+    }
+
+    /**
+     * Creates a parsnip crop with an injectable source for watering, harvesting and buying.
+     *
+     * @param random the source deciding its chance-based outcomes
+     */
+    ParsnipCrop(Random random) {
+        super('P', "Parsnip crop", random);
     }
     private int wateredAmount;
     /**

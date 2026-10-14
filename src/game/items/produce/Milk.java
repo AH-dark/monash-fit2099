@@ -16,15 +16,25 @@ import java.util.Random;
  * Modified by:
  */
 public class Milk extends Item implements Sellable {
-    private final Random random = new Random();
+    private final Random random;
     private final int sellingPrice = 60;
 
     /**
      * Constructor for Milk.
      */
     public Milk() {
+        this(new Random());
+    }
+
+    /**
+     * Creates a bottle of milk with an injectable source for its sale outcome.
+     *
+     * @param random the source deciding whether the merchant pays for the milk
+     */
+    Milk(Random random) {
         super("Bottle of Milk", 'M');
         makePortable();
+        this.random = random;
     }
 
     /**

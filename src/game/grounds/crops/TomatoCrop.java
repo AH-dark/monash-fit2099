@@ -9,6 +9,8 @@ import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawTomato;
 
+import java.util.Random;
+
 /**
  * A tomato crop that can be harvested once and bought from the merchant.
  *
@@ -24,7 +26,16 @@ public class TomatoCrop extends Crop implements Buyable {
      * Creates a tomato crop.
      */
     public TomatoCrop() {
-        super('T', "Tomato crop");
+        this(new Random());
+    }
+
+    /**
+     * Creates a tomato crop with an injectable source for buying.
+     *
+     * @param random the source deciding its chance-based outcomes
+     */
+    TomatoCrop(Random random) {
+        super('T', "Tomato crop", random);
     }
 
     /**

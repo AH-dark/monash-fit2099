@@ -13,15 +13,6 @@ import java.util.Random;
 public abstract class WaterableCrop extends Crop implements Waterable {
 
     /**
-     * Constructs a waterable crop with the given display character and name.
-     * @param displayChar character used to display the crop on the map
-     * @param name name of the waterable crop
-     */
-    protected WaterableCrop(char displayChar, String name) {
-        super(displayChar, name);
-    }
-
-    /**
      * Constructs a waterable crop with the given display character, name, and random generator.
      * @param displayChar character used to display the crop on the map
      * @param name name of the crop

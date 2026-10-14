@@ -12,11 +12,24 @@ import java.util.Random;
  * @since 2026-10-03
  */
 public class RawCauliflower extends Product {
+    /** Source deciding whether eating it yields another cauliflower. */
+    private final Random random;
+
     /**
      * Creates a raw cauliflower.
      */
     public RawCauliflower() {
+        this(new Random());
+    }
+
+    /**
+     * Creates a raw cauliflower with an injectable source for its regrowth chance.
+     *
+     * @param random the source deciding whether eating it yields another cauliflower
+     */
+    RawCauliflower(Random random) {
         super("RawCauliflower", 'c');
+        this.random = random;
     }
 
     /**
@@ -30,7 +43,7 @@ public class RawCauliflower extends Product {
     public String consume(Actor actor) {
         actor.heal(25);
         actor.getInventory().remove(this);
-        if (new Random().nextInt(2) == 0) {
+        if (random.nextInt(2) == 0) {
             actor.getInventory().add(new RawCauliflower());
         }
         return actor + " consumes " + this;
