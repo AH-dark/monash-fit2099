@@ -14,7 +14,7 @@ import game.behaviours.WanderBehaviour;
 import game.capabilities.Sellable;
 import game.grounds.crops.ParsnipCrop;
 import game.grounds.crops.TomatoCrop;
-import game.items.Sword;
+import game.weapons.Sword;
 
 import java.util.Map;
 import java.util.TreeMap;

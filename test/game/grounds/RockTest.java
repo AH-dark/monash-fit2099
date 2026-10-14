@@ -3,7 +3,7 @@ package game.grounds;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.BreakAction;
-import game.items.Pickaxe;
+import game.items.tools.Pickaxe;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;

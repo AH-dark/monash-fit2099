@@ -10,7 +10,7 @@ import game.capabilities.Sellable;
 import game.capabilities.ToolAbility;
 import game.grounds.Rock;
 import game.grounds.crops.ParsnipCrop;
-import game.items.Geode;
+import game.items.minerals.Geode;
 import game.items.minerals.Diamond;
 import game.items.minerals.Stone;
 import game.support.FixedRandom;
