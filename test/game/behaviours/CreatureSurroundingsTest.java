@@ -1,15 +1,15 @@
 package game.behaviours;
 
 import edu.monash.fit2099.engine.positions.GameMap;
-import game.actors.Cow;
 import game.actors.Farmer;
+import game.actors.animals.Cow;
 import game.grounds.Puddle;
 import game.items.Fire;
-import game.items.Hoe;
 import game.items.processing.DriedProduct;
 import game.items.processing.PreservedProduct;
 import game.items.produce.RawParsnip;
 import game.items.produce.RawStrawberry;
+import game.items.tools.Hoe;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 

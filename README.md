@@ -96,16 +96,53 @@ The combined PDF includes figures from the original rationales. The separate UML
 
 ## Development
 
-| Command             | Purpose                                                |
-| ------------------- | ------------------------------------------------------ |
-| `./gradlew classes` | Compile the game.                                      |
-| `./gradlew test`    | Run the JUnit 5 tests.                                 |
-| `./gradlew build`   | Compile, test and build the application distributions. |
+| Command                                    | Purpose                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| `./gradlew classes`                        | Compile the game.                                                        |
+| `./gradlew test`                           | Run the JUnit 5 tests and write the JaCoCo coverage report.              |
+| `./gradlew test --tests 'game.weapons.*'`  | Run the tests in one package (or pass a single class name).             |
+| `./gradlew check`                          | Run the tests and fail if line or instruction coverage drops below 80%. |
+| `./gradlew build`                          | Compile, test, check coverage and build the application distributions.  |
 
-Game code lives in `src/game/`, the supplied engine and demos in `src/edu/monash/fit2099/`, and tests in `test/game/`. Gradle uses `src/` and `test/` directly. Shared test fixtures are in `test/game/support/`.
+The coverage report is written to `build/reports/jacoco/test/html/index.html`. It covers `game.*` only; the supplied engine and demos are excluded.
+
+Game code lives in `src/game/`, the supplied engine and demos in `src/edu/monash/fit2099/`, and tests in `test/game/`. Gradle uses `src/` and `test/` directly. Test packages mirror the code they test, and shared test fixtures are in `test/game/support/`. Tests never depend on real randomness: chance-based classes accept a `java.util.Random`, and tests pass a `FixedRandom` with scripted values.
+
+Code style is defined in `.editorconfig`, which IntelliJ IDEA applies as the project code style (wildcard imports from five classes or three static members, unaligned Javadoc `@param` descriptions, continuation-indented wrapping). Reformat only the lines you change: in IDEA's Reformat File dialog choose "Only VCS changed text" and leave "Rearrange code" off. Whole-file reformatting rewrites teammates' `git blame`, which the individual contribution assessment relies on.
+
+### Package layout
+
+| Package                               | Contents                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `game`                                | `Application`, the entry point.                                                            |
+| `game.world`                          | World and map setup, and the title banner.                                                 |
+| `game.actions`                        | Actions offered to actors, such as tilling, harvesting, trading, attacking and teleporting. |
+| `game.actors`                         | The farmer and the merchant.                                                               |
+| `game.actors.animals`                 | Farm animals that are fed and give produce.                                                |
+| `game.actors.creatures`               | Hostile mine creatures and their shared base class.                                        |
+| `game.actors.creatures.mossback`      | Mossback and its states.                                                                   |
+| `game.behaviours`                     | Behaviours used by non-player actors, and the shared surroundings queries.                 |
+| `game.capabilities`                   | Capability interfaces and ability enums used to discover what an entity can do.            |
+| `game.coatings`                       | Sword coatings and coating sources.                                                        |
+| `game.grounds`                        | Basic terrain and mine terrain.                                                            |
+| `game.grounds.crops`                  | Crops and their growth and watering rules.                                                 |
+| `game.grounds.facilities`             | Processing facilities.                                                                     |
+| `game.grounds.travel`                 | Ladders and teleportation circles.                                                         |
+| `game.items`                          | Items that do not belong to a narrower group, such as fire and the alien device.           |
+| `game.items.minerals`                 | Mined items, including geodes.                                                             |
+| `game.items.processing`               | Dried and preserved products.                                                              |
+| `game.items.produce`                  | Farm produce from crops and animals.                                                       |
+| `game.items.tools`                    | The hoe, watering can and pickaxe.                                                         |
+| `game.statuses`                       | Status effects with their own turn-by-turn behaviour.                                      |
+| `game.travel`                         | Travel destinations and arrival effects.                                                   |
+| `game.weapons`                        | The sword and creature intrinsic weapons.                                                  |
+
+### API keys
+
+Put any API key in a `.env` file in the repository root or in an environment variable. `.env` is ignored by Git, so the key is never committed.
 
 ## AI use acknowledgement
 
 We used AI to write unit tests as part of test-driven development (TDD) and to review code. We also used AI to convert the design rationales written by our group members into LaTeX and combine them into the single PDF under `docs/design/assignment2/`. The original rationale PDFs have been retained alongside the LaTeX files.
 
-AI also helped update this README. A separate copy of this acknowledgement is in [FoundationModelsUsed.txt](docs/FoundationModelsUsed.txt).
+To prepare for Assignment 3, we used AI to write further unit tests, reorganise the game classes into feature packages and configure the coverage report. AI also helped update this README. A separate copy of this acknowledgement is in [FoundationModelsUsed.txt](docs/FoundationModelsUsed.txt).

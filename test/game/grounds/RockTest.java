@@ -3,15 +3,13 @@ package game.grounds;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.BreakAction;
-import game.items.Pickaxe;
+import game.items.tools.Pickaxe;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link Rock}, covering the stone it drops, the dirt it leaves behind,
@@ -82,6 +80,24 @@ class RockTest {
 
         assertSame(map.at(1, 1), map.locationOf(farmer),
                 "The shockwave comes from the rock, so the breaker lands beside the rock");
+    }
+
+    @Test
+    void shockwaveWithNowhereToThrowTheBreakerLeavesThemInPlace() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 2);
+        TestFarmer farmer = new TestFarmer(20);
+        farmer.getInventory().add(new Pickaxe());
+        map.addActor(farmer, map.at(0, 1));
+        Location rockTile = map.at(0, 0);
+        // Scripted 0 fires the shockwave; the only neighbour of the rock is the breaker's own tile.
+        Rock rock = new Rock(new FixedRandom(0));
+        rockTile.setGround(rock);
+
+        String result = new BreakAction(rock, rockTile).execute(farmer, map);
+
+        assertSame(map.at(0, 1), map.locationOf(farmer), "The breaker is not moved");
+        assertEquals("Stone", rockTile.getItems().get(0).toString(), "The stone still drops");
+        assertTrue(result.contains("nowhere"), "The blocked shockwave is reported, but was: " + result);
     }
 
     @Test

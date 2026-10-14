@@ -1,0 +1,39 @@
+# Shared editor settings. IntelliJ IDEA reads the ij_* keys as project code style,
+# so "Reformat Code" follows the conventions already used in this repository.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.java]
+max_line_length = 120
+ij_continuation_indent_size = 8
+ij_java_wrap_long_lines = false
+ij_java_keep_line_breaks = true
+# Wrapped parameters use the continuation indent instead of aligning under '('.
+ij_java_align_multiline_parameters = false
+ij_java_keep_simple_classes_in_one_line = true
+ij_java_space_before_array_initializer_left_brace = true
+# Optimize Imports collapses 5+ classes (or 3+ static members) from one package into a wildcard.
+ij_java_class_count_to_use_import_on_demand = 5
+ij_java_names_count_to_use_import_on_demand = 3
+ij_java_packages_to_use_import_on_demand = unset
+ij_java_imports_layout = *, |, javax.**, java.**, |, $*
+# Javadoc: one-line comments stay on one line and @param descriptions are not column-aligned.
+ij_java_doc_enable_formatting = true
+ij_java_doc_do_not_wrap_if_one_line = true
+ij_java_doc_align_param_comments = false
+ij_java_doc_align_exception_comments = false
+ij_java_doc_add_blank_line_after_description = true
+ij_java_doc_keep_empty_lines = true
+
+[*.{md,tex}]
+trim_trailing_whitespace = false
+
+[*.bat]
+end_of_line = crlf

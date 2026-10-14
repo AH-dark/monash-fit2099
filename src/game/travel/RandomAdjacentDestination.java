@@ -15,7 +15,9 @@ import java.util.Random;
  * Modified by:
  */
 public class RandomAdjacentDestination implements Destination {
-    /** Random source used to choose among the free neighbouring tiles. */
+    /**
+     * Random source used to choose among the free neighbouring tiles.
+     */
     private final Random random;
 
     /**

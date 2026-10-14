@@ -8,6 +8,8 @@ import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.grounds.Dirt;
 import game.items.produce.RawMelon;
 
+import java.util.Random;
+
 /**
  * A melon crop that can be watered and harvested at any time.
  *
@@ -25,7 +27,16 @@ public class MelonCrop extends WaterableCrop {
      * Creates a melon crop.
      */
     public MelonCrop() {
-        super('M', "Melon");
+        this(new Random());
+    }
+
+    /**
+     * Creates a melon crop with an injectable source for watering and harvesting.
+     *
+     * @param random the source deciding its chance-based outcomes
+     */
+    MelonCrop(Random random) {
+        super('M', "Melon", random);
     }
 
     /**

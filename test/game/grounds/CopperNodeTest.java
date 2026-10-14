@@ -3,16 +3,14 @@ package game.grounds;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.BreakAction;
-import game.items.Pickaxe;
+import game.items.tools.Pickaxe;
 import game.statuses.Charged;
 import game.support.ChargeableDirt;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link CopperNode}, covering the ore it drops and the charge it spreads

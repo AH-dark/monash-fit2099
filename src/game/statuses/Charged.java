@@ -17,7 +17,9 @@ import edu.monash.fit2099.engine.positions.Location;
  */
 public class Charged implements Status {
 
-    /** Damage inflicted on an actor standing on charged ground each turn. */
+    /**
+     * Damage inflicted on an actor standing on charged ground each turn.
+     */
     public static final int DEFAULT_SHOCK_DAMAGE = 20;
 
     private final int damagePerTurn;

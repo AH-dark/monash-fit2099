@@ -20,18 +20,10 @@ import java.util.Random;
  * Modified by:
  */
 public abstract class Crop extends Ground implements Harvestable {
-    /** Random source used by crop-specific harvest behavior. */
-    protected final Random random;
-
     /**
-     * Constructor using a new random source.
-     *
-     * @param displayChar the crop display character
-     * @param name the crop name
+     * Random source used by crop-specific harvest behavior.
      */
-    protected Crop(char displayChar, String name) {
-        this(displayChar, name, new Random());
-    }
+    protected final Random random;
 
     /**
      * Constructor using an injectable random source.
@@ -64,7 +56,7 @@ public abstract class Crop extends Ground implements Harvestable {
     /**
      * Plants a new crop on a random tile next to origin that does not already hold a crop.
      *
-     * @param origin  the location to plant around (the merchant's location)
+     * @param origin the location to plant around (the merchant's location)
      * @param newCrop the crop to plant
      * @return the location it was planted on, or null if every adjacent tile already holds a crop
      */

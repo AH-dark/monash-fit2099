@@ -7,24 +7,37 @@ import game.capabilities.Buyable;
 import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawParsnip;
+
 import java.util.List;
+import java.util.Random;
 
 /**
  * A parsnip crop that yields a parsnip and may scatter another nearby.
  */
-public class ParsnipCrop extends WaterableCrop implements Buyable{
+public class ParsnipCrop extends WaterableCrop implements Buyable {
     private static final int COST = 250;
     private static final int HARVEST_STAMINA_COST = 1;
     private static final int WATER_STAMINA_COST = 1;
     private static final int WATER_HEAL_AMOUNT = 20;
+    private int wateredAmount;
+
     /**
      * Constructor using an injectable random source.
      *
      */
     public ParsnipCrop() {
-        super('P', "Parsnip crop");
+        this(new Random());
     }
-    private int wateredAmount;
+
+    /**
+     * Creates a parsnip crop with an injectable source for watering, harvesting and buying.
+     *
+     * @param random the source deciding its chance-based outcomes
+     */
+    ParsnipCrop(Random random) {
+        super('P', "Parsnip crop", random);
+    }
+
     /**
      * Returns the stamina required to harvest a parsnip crop.
      *
@@ -113,7 +126,7 @@ public class ParsnipCrop extends WaterableCrop implements Buyable{
     /**
      * Performs the item's behavior when bought.
      *
-     * @param actor    the actor buying the item
+     * @param actor the actor buying the item
      * @param location the merchant's location
      * @return a message describing the buying outcome
      */

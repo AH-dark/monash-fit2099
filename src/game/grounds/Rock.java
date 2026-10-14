@@ -20,10 +20,14 @@ import java.util.Random;
  * Modified by:
  */
 public class Rock extends Ground implements Breakable {
-    /** Random source deciding whether breaking releases a shockwave. */
+    /**
+     * Random source deciding whether breaking releases a shockwave.
+     */
     protected final Random random;
 
-    /** Where the shockwave throws the breaker, when one is released. */
+    /**
+     * Where the shockwave throws the breaker, when one is released.
+     */
     private final Destination shockwave;
 
     /**

@@ -12,3 +12,12 @@ We used AI for the following work:
 The original design rationale PDFs have been retained in the REQ1 to REQ5
 folders alongside the LaTeX sources. The combined document is main.pdf;
 the LaTeX compilation entry point is main.tex.
+
+Assignment 3 preparation:
+
+- Writing unit tests to raise test coverage of the game code above 80%.
+- Reorganising game classes into feature packages (for example
+  game.actors.animals, game.actors.creatures, game.items.tools,
+  game.grounds.travel and game.world).
+- Configuring the JaCoCo coverage report and the coverage check in
+  build.gradle, and documenting the development commands in README.md.

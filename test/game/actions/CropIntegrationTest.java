@@ -2,21 +2,18 @@ package game.actions;
 
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
+import game.actors.Farmer;
 import game.grounds.Dirt;
 import game.grounds.Puddle;
 import game.grounds.crops.CauliflowerCrop;
 import game.grounds.crops.TomatoCrop;
 import game.grounds.facilities.PreservesJar;
-import game.actors.Farmer;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CropIntegrationTest {
     @Test

@@ -9,6 +9,8 @@ import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawTomato;
 
+import java.util.Random;
+
 /**
  * A tomato crop that can be harvested once and bought from the merchant.
  *
@@ -24,7 +26,16 @@ public class TomatoCrop extends Crop implements Buyable {
      * Creates a tomato crop.
      */
     public TomatoCrop() {
-        super('T', "Tomato crop");
+        this(new Random());
+    }
+
+    /**
+     * Creates a tomato crop with an injectable source for buying.
+     *
+     * @param random the source deciding its chance-based outcomes
+     */
+    TomatoCrop(Random random) {
+        super('T', "Tomato crop", random);
     }
 
     /**
@@ -58,10 +69,10 @@ public class TomatoCrop extends Crop implements Buyable {
     }
 
     /**
-     * Returns the cost of the tomato crop for the current purchase.
-     * There is a 50% chance that the crop is free.
+     * Returns the full price of the tomato crop, which the buyer must be able to afford.
+     * The 50% chance that the crop is free is decided in {@link #buy(Actor, Location)}.
      *
-     * @return 500 coins or 0 coins
+     * @return the full price (500 coins)
      */
     @Override
     public int getCost() {

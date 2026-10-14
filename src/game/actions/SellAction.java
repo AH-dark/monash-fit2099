@@ -19,6 +19,7 @@ public class SellAction extends Action {
 
     /**
      * Constructor for a SellAction Class.
+     *
      * @param sellable the item to be sold.
      * @param merchant the merchant to sell to
      */
@@ -32,7 +33,7 @@ public class SellAction extends Action {
      * up to the farmer's maximum coin limit.
      *
      * @param actor The actor performing the action.
-     * @param map   The map the actor is on.
+     * @param map The map the actor is on.
      * @return a description of the selling outcome
      */
     @Override

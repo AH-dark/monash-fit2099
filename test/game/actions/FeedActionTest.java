@@ -4,10 +4,10 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
-import game.actors.Chicken;
-import game.actors.Cow;
-import game.items.Egg;
-import game.items.Milk;
+import game.actors.animals.Chicken;
+import game.actors.animals.Cow;
+import game.items.produce.Egg;
+import game.items.produce.Milk;
 import game.items.produce.RawParsnip;
 import game.items.produce.RawTomato;
 import game.support.TestFarmer;
@@ -17,9 +17,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link FeedAction}, covering the feeding rule and the fix that
@@ -92,6 +90,36 @@ class FeedActionTest {
         assertFalse(farmer.getInventory().getItems().contains(food),
                 "The food item is consumed from inventory");
         assertTrue(result.contains("feeds"), "Result describes the feeding");
+    }
+
+    @Test
+    void feedingSucceedsAtExactlyTwoStaminaAndLeavesTheFarmerAtZero() throws Exception {
+        GameMap map = TestMaps.dirtMap(5, 3);
+        TestFarmer farmer = new TestFarmer(2);
+        Cow cow = new Cow(new Random(4));
+        RawTomato food = new RawTomato();
+        farmer.getInventory().add(food);
+        map.addActor(farmer, map.at(0, 1));
+        map.addActor(cow, map.at(2, 1));
+
+        new FeedAction(cow, cow, food, food).execute(farmer, map);
+
+        assertEquals(0, farmer.getStatistic(ActorStatistics.STAMINA));
+        assertFalse(farmer.getInventory().getItems().contains(food));
+        assertEquals(1, countItemsAround(map.at(2, 1), Milk.class));
+    }
+
+    @Test
+    void menuDescriptionNamesTheFoodAndTheAnimal() {
+        TestFarmer farmer = new TestFarmer(20);
+        Chicken chicken = new Chicken(new Random(5));
+        RawParsnip food = new RawParsnip();
+
+        String description = new FeedAction(chicken, chicken, food, food).menuDescription(farmer);
+
+        assertTrue(description.contains(food.toString()));
+        assertTrue(description.contains("Chicken"));
+        assertTrue(description.contains(farmer.toString()));
     }
 
     @Test

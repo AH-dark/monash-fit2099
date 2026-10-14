@@ -3,7 +3,7 @@ package game.capabilities;
 import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.positions.GameMap;
 import game.actions.FeedAction;
-import game.actors.Chicken;
+import game.actors.animals.Chicken;
 import game.items.produce.RawParsnip;
 import game.items.produce.RawTomato;
 import game.support.TestFarmer;

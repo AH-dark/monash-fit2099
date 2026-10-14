@@ -4,7 +4,6 @@ import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
-import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actors.Merchant;
 import game.capabilities.Buyable;
@@ -20,7 +19,7 @@ public class BuyAction extends Action {
     /**
      * Constructor for a BuyAction Class.
      *
-     * @param buyable  the item to be bought.
+     * @param buyable the item to be bought.
      * @param merchant the merchant to buy from
      */
     public BuyAction(Buyable buyable, Merchant merchant) {
@@ -29,12 +28,12 @@ public class BuyAction extends Action {
     }
 
     /**
-     * Sells the item to the merchant and increases the farmer's coins by its selling price,
-     * up to the farmer's maximum coin limit.
+     * Buys the item from the merchant if the actor can afford its full price, then
+     * deducts the coins actually charged by the purchase.
      *
      * @param actor The actor performing the action.
-     * @param map   The map the actor is on.
-     * @return a description of the selling outcome
+     * @param map The map the actor is on.
+     * @return a description of the buying outcome
      */
     @Override
     public String execute(Actor actor, GameMap map) {
@@ -47,14 +46,13 @@ public class BuyAction extends Action {
     }
 
     /**
-     * Describes the selling action in the action menu.
+     * Describes the buying action in the action menu.
      *
      * @param actor The actor performing the action.
-     * @return a description describing the selling action.
+     * @return a description describing the buying action.
      */
     @Override
-    public String menuDescription(Actor actor)
-    {
+    public String menuDescription(Actor actor) {
         return "The farmer buys " + buyable + " from the Merchant.";
     }
 }

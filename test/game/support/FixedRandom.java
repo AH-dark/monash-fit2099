@@ -1,5 +1,6 @@
 package game.support;
 
+import java.io.Serial;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Random;
@@ -13,6 +14,7 @@ import java.util.Random;
  * than silently falling back to real randomness.
  */
 public class FixedRandom extends Random {
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private final Deque<Integer> scriptedValues = new ArrayDeque<>();
@@ -34,7 +36,7 @@ public class FixedRandom extends Random {
      * @param bound the exclusive upper bound requested by the caller
      * @return the next scripted value
      * @throws IllegalStateException if the script is exhausted or the next value
-     *     does not fit the requested bound
+     * does not fit the requested bound
      */
     @Override
     public int nextInt(int bound) {

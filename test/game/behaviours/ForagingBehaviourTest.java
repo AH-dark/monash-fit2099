@@ -5,7 +5,7 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.items.PickUpAction;
 import edu.monash.fit2099.engine.positions.GameMap;
 import game.actions.ConsumeAction;
-import game.actors.Cow;
+import game.actors.animals.Cow;
 import game.grounds.Puddle;
 import game.grounds.Rock;
 import game.items.Fire;

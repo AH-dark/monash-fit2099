@@ -2,19 +2,19 @@ package game.items.produce;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
-import static edu.monash.fit2099.engine.statistics.StatisticOperations.INCREASE;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.CoatingSource;
 import game.coatings.Coating;
 import game.coatings.MelonCoating;
 
+import static edu.monash.fit2099.engine.statistics.StatisticOperations.INCREASE;
+
 /**
  * A harvested raw melon that can be consumed or used as a coating source.
  *
  * <p>When used as a coating source, the melon provides a {@link MelonCoating}
  * and is removed from the actor's inventory after the coating is applied.
- *
  *
  * @author Teresa Hung
  * @version 1.0

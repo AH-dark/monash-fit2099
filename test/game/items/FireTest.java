@@ -7,10 +7,7 @@ import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link Fire}, covering the burn it applies, its refusal to be picked up,
@@ -79,5 +76,20 @@ class FireTest {
 
         assertEquals(1, tile.getItems().size(),
                 "An empty burning tile simply keeps burning");
+    }
+
+    @Test
+    void remainingLifespanCountsDownOncePerTurnToZero() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Location tile = map.at(1, 1);
+        Fire fire = new Fire(2, 5, 3);
+        tile.addItem(fire);
+
+        tile.tick();
+        assertEquals(1, fire.remainingLifespan(), "One turn of a two turn fire remains");
+
+        tile.tick();
+        assertEquals(0, fire.remainingLifespan(), "A spent fire reports no turns left");
+        assertFalse(tile.getItems().contains(fire));
     }
 }

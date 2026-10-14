@@ -2,7 +2,7 @@ package game.behaviours;
 
 import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.positions.GameMap;
-import game.actors.Cow;
+import game.actors.animals.Cow;
 import game.grounds.Rock;
 import game.items.Fire;
 import game.support.TestMaps;

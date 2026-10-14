@@ -12,10 +12,10 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.statistics.BaseStatistic;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actions.QuitAction;
-import game.items.Hoe;
-import game.items.Pickaxe;
-import game.items.WateringCan;
 import game.capabilities.ActorAbility;
+import game.items.tools.Hoe;
+import game.items.tools.Pickaxe;
+import game.items.tools.WateringCan;
 
 /**
  * The player-controlled farmer in Stack Queue Valley.

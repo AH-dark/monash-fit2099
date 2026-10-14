@@ -47,9 +47,11 @@ public class Diamond extends Mineral implements Sellable {
     /**
      * Sells the diamond to a merchant and
      * Gives the merchant a 50% chance to take another random item from the farmer's inventory.
+     *
      * @param actor the actor selling the diamond
      * @param location the merchant's location
-     * @return a message describing the selling outcome */
+     * @return a message describing the selling outcome
+     */
     @Override
     public TradeResult sell(Actor actor, Location location) {
         if (random.nextBoolean()) {

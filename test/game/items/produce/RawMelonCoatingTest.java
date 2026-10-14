@@ -4,11 +4,11 @@ import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
 import game.actions.CoatAction;
-import game.actors.Bat;
+import game.actors.creatures.Bat;
 import game.coatings.MelonCoating;
-import game.items.Sword;
 import game.support.TestFarmer;
 import game.support.TestMaps;
+import game.weapons.Sword;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
