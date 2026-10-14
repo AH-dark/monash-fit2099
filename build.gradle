@@ -38,7 +38,11 @@ tasks.named('test', Test) {
     useJUnitPlatform()
     testLogging {
         events 'skipped', 'failed'
-        exceptionFormat 'full'
+        exceptionFormat = 'full'
+    }
+    // Only instrument our game classes; this also keeps the agent away from JDK internals.
+    jacoco {
+        includes = ['game.*']
     }
     finalizedBy 'jacocoTestReport'
 }
