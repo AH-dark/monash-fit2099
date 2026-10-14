@@ -9,6 +9,8 @@ import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -52,6 +54,20 @@ class CoatActionTest {
         ).execute(farmer, map);
 
         assertTrue(source.applicationHandled);
+    }
+
+    @Test
+    void menuEntryNamesTheActorTheCoatedObjectAndTheSourceWithoutApplyingAnything() {
+        TestFarmer farmer = new TestFarmer(20);
+        TestCoatable coatable = new TestCoatable();
+        TestCoatingSource source = new TestCoatingSource(new TestCoating());
+
+        String entry = new CoatAction(coatable, source).menuDescription(farmer);
+
+        assertTrue(entry.contains(farmer.toString()) && entry.contains("test weapon")
+                && entry.contains("test source"), "Menu entry names all three parties, but was: " + entry);
+        assertNull(coatable.appliedCoating, "Listing the action in the menu does not coat anything");
+        assertFalse(source.applicationHandled);
     }
 
     /**

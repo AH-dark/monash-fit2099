@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for {@link ConsumeAction}, covering the food effect and the removal of
@@ -54,5 +55,19 @@ class ConsumeActionTest {
                 "Eating a tomato raises maximum health by two");
         assertFalse(farmer.getInventory().getItems().contains(tomato),
                 "The tomato is removed from inventory after consumption");
+    }
+
+    @Test
+    void menuEntryNamesTheEaterAndTheFoodWithoutEatingIt() throws Exception {
+        TestFarmer farmer = new TestFarmer(20);
+        RawParsnip parsnip = new RawParsnip();
+        farmer.getInventory().add(parsnip);
+
+        String entry = new ConsumeAction(parsnip, parsnip).menuDescription(farmer);
+
+        assertTrue(entry.contains(farmer.toString()) && entry.contains(parsnip.toString()),
+                "Menu entry names who eats what, but was: " + entry);
+        assertTrue(farmer.getInventory().getItems().contains(parsnip),
+                "Listing the action in the menu does not consume the item");
     }
 }

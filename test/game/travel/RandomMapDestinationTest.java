@@ -5,12 +5,14 @@ import edu.monash.fit2099.engine.positions.Location;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
+import game.actions.TeleportAction;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for {@link RandomMapDestination}, covering the way it gathers only tiles the
@@ -70,5 +72,28 @@ class RandomMapDestinationTest {
 
         assertSame(farm, landing.map(),
                 "A malfunction strands the traveller on their current map, not the other one");
+    }
+
+    @Test
+    void defaultRandomSourceLandsOnTheOnlyFreeTile() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 1);
+        TestFarmer farmer = new TestFarmer(20);
+        map.addActor(farmer, map.at(0, 0));
+        map.addActor(new TestFarmer(20), map.at(1, 0));
+
+        assertSame(map.at(2, 0), new RandomMapDestination().resolve(farmer, map.at(0, 0)),
+                "With a single free tile on the map any random draw lands there");
+    }
+
+    @Test
+    void menuEntryTellsTheTravellerTheyStayOnThisMap() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(20);
+        map.addActor(farmer, map.at(1, 1));
+
+        String menu = new TeleportAction(new RandomMapDestination(new FixedRandom()), "teleports")
+                .menuDescription(farmer);
+
+        assertTrue(menu.contains("this map"), "The menu promises a tile on the current map, but was: " + menu);
     }
 }

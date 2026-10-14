@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EggTest {
     @Test
@@ -40,6 +41,26 @@ class EggTest {
         assertInstanceOf(Chicken.class, free.getActor());
         assertEquals(10000, farmer.getStatistic(ActorStatistics.MANA));
         assertFalse(farmer.getInventory().getItems().contains(egg));
+    }
+
+    @Test
+    void failedHatchRollPaysTheListedPriceWithoutPlacingAChicken() throws Exception {
+        GameMap map = TestMaps.dirtMap(5, 5);
+        Farmer farmer = new Farmer("Test");
+        Merchant merchant = new Merchant();
+        map.addActor(farmer, map.at(1, 2));
+        map.addActor(merchant, map.at(2, 2));
+        farmer.modifyStatistic(ActorStatistics.MANA, StatisticOperations.DECREASE, 500);
+        Egg egg = new Egg(new FixedRandom(1));
+        farmer.getInventory().add(egg);
+
+        String result = new SellAction(egg, merchant).execute(farmer, map);
+
+        assertEquals(40, egg.getSellingPrice());
+        assertEquals(9540, farmer.getStatistic(ActorStatistics.MANA));
+        assertTrue(result.contains("40"));
+        assertFalse(map.at(2, 2).getNearbyLocations(1).stream()
+                .anyMatch(tile -> tile.getActor() instanceof Chicken));
     }
 
     @Test

@@ -95,6 +95,36 @@ class FeedActionTest {
     }
 
     @Test
+    void feedingSucceedsAtExactlyTwoStaminaAndLeavesTheFarmerAtZero() throws Exception {
+        GameMap map = TestMaps.dirtMap(5, 3);
+        TestFarmer farmer = new TestFarmer(2);
+        Cow cow = new Cow(new Random(4));
+        RawTomato food = new RawTomato();
+        farmer.getInventory().add(food);
+        map.addActor(farmer, map.at(0, 1));
+        map.addActor(cow, map.at(2, 1));
+
+        new FeedAction(cow, cow, food, food).execute(farmer, map);
+
+        assertEquals(0, farmer.getStatistic(ActorStatistics.STAMINA));
+        assertFalse(farmer.getInventory().getItems().contains(food));
+        assertEquals(1, countItemsAround(map.at(2, 1), Milk.class));
+    }
+
+    @Test
+    void menuDescriptionNamesTheFoodAndTheAnimal() {
+        TestFarmer farmer = new TestFarmer(20);
+        Chicken chicken = new Chicken(new Random(5));
+        RawParsnip food = new RawParsnip();
+
+        String description = new FeedAction(chicken, chicken, food, food).menuDescription(farmer);
+
+        assertTrue(description.contains(food.toString()));
+        assertTrue(description.contains("Chicken"));
+        assertTrue(description.contains(farmer.toString()));
+    }
+
+    @Test
     void feedingFailsWhenTooTired() throws Exception {
         GameMap map = TestMaps.dirtMap(5, 3);
         TestFarmer farmer = new TestFarmer(1);

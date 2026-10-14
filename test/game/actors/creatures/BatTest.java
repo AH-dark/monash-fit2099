@@ -93,6 +93,19 @@ class BatTest {
         );
     }
 
+    @Test
+    void batWithNowhereToDropKeepsTheStrawberry() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        Bat bat = new Bat(new FixedRandom(0));
+        Farmer attacker = new Farmer("Bob");
+        map.addActor(bat, map.at(0, 0));
+
+        String reaction = bat.reactToAttack(attacker, map, map.at(0, 0));
+
+        assertEquals("", reaction);
+        assertTrue(map.at(0, 0).getItems().isEmpty());
+    }
+
     /**
      * Random generator that always returns a fixed value.
      */

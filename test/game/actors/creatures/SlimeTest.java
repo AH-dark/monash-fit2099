@@ -3,7 +3,9 @@ package game.actors.creatures;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Exit;
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.ActorAbility;
+import game.grounds.Rock;
 import game.support.TestMaps;
 import game.actors.Farmer;
 import org.junit.jupiter.api.Test;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -127,6 +130,47 @@ class SlimeTest {
         }
 
         assertEquals(0, adjacentSlimes);
+    }
+
+    @Test
+    void successfulSplitRollSpawnsNothingWhenEveryNeighbourIsBlocked() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+
+        Slime slime = new Slime(new FixedRandom(0), new FixedRandom(0));
+        Farmer attacker = new Farmer("Bob");
+
+        map.addActor(slime, map.at(1, 1));
+        for (Location tile : map.at(1, 1).getNearbyLocations(1)) {
+            tile.setGround(new Rock());
+        }
+
+        String reaction = slime.reactToAttack(attacker, map, map.at(1, 1));
+
+        assertEquals("", reaction);
+        for (Location tile : map.at(1, 1).getNearbyLocations(1)) {
+            assertFalse(tile.containsAnActor());
+        }
+    }
+
+    @Test
+    void successfulSplitIsReportedAndTheNewSlimeIsAtFullHealth() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+
+        Slime slime = new Slime(new FixedRandom(0), new FixedRandom(0));
+        map.addActor(slime, map.at(1, 1));
+        slime.hurt(100);
+
+        String reaction = slime.reactToAttack(new Farmer("Bob"), map, map.at(1, 1));
+
+        assertTrue(reaction.contains("splits"));
+        Slime spawned = null;
+        for (Exit exit : map.at(1, 1).getExits()) {
+            if (exit.getDestination().getActor() instanceof Slime other) {
+                spawned = other;
+            }
+        }
+        assertTrue(spawned != null && spawned != slime);
+        assertEquals(150, spawned.getStatistic(ActorStatistics.HEALTH));
     }
 
     /**

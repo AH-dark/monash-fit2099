@@ -159,6 +159,31 @@ class CaveGhostTest {
         );
     }
 
+    @Test
+    void explosionRemovesAnAdjacentActorItKillsAndReportsIt() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+
+        CaveGhost ghost = new CaveGhost(new FixedRandom(0));
+        TestFarmer attacker = new TestFarmer(20);
+        TestFarmer weakBystander = new TestFarmer(20);
+
+        map.addActor(ghost, map.at(1, 1));
+        map.addActor(attacker, map.at(1, 2));
+        map.addActor(weakBystander, map.at(0, 0));
+        weakBystander.hurt(50);
+
+        CreatureIntrinsicWeapon lethalWeapon =
+                new CreatureIntrinsicWeapon(250, "hits", 100, "test weapon", new FixedRandom(0));
+
+        String result = new AttackAction(ghost, lethalWeapon, "North").execute(attacker, map);
+
+        assertFalse(map.contains(weakBystander));
+        assertTrue(map.contains(attacker));
+        assertEquals(50, attacker.getStatistic(ActorStatistics.HEALTH));
+        assertTrue(result.contains("explodes"));
+        assertTrue(result.contains(weakBystander.toString()));
+    }
+
     /**
      * Random generator that always returns a predictable value.
      */

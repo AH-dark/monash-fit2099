@@ -10,6 +10,7 @@ import edu.monash.fit2099.engine.positions.Location;
 import game.actors.animals.Cow;
 import game.actors.Farmer;
 import game.behaviours.CreatureSurroundings;
+import game.grounds.Rock;
 import game.items.Fire;
 import game.items.tools.Hoe;
 import game.weapons.Sword;
@@ -238,6 +239,44 @@ class MossbackTest {
         other.playTurn(new ActionList(), new DoNothingAction(), map, new Display()).execute(other, map);
         assertEquals("Foraging", creature.stateName());
         assertEquals("Camouflaged", other.stateName());
+    }
+
+    @Test
+    void guardingWithNobodyToAttackKeepsGuardWithoutMovingOrReentering() {
+        creature.changeState(new GuardingState());
+
+        String result = turn();
+
+        assertEquals("Guarding", creature.stateName());
+        assertTrue(result.contains("[Guarding]"));
+        assertFalse(result.contains("->"));
+        assertFalse(result.contains("ignites"));
+        assertSame(origin, map.locationOf(creature));
+    }
+
+    @Test
+    void turnActionIsDescribedAsTheCreatureObserving() {
+        assertTrue(planTurn().menuDescription(creature).contains("Mossback"));
+    }
+
+    @Test
+    void foragingEntryOnlyRakesProduceFromTilesItCouldEnter() throws Exception {
+        RawParsnip underCow = new RawParsnip();
+        RawParsnip onRock = new RawParsnip();
+        RawParsnip reachable = new RawParsnip();
+        map.addActor(new Cow(), map.at(4, 3));
+        map.at(4, 3).addItem(underCow);
+        map.at(2, 3).setGround(new Rock());
+        map.at(2, 3).addItem(onRock);
+        map.at(3, 4).addItem(reachable);
+
+        String result = new ForagingState().enter(creature, origin);
+
+        assertTrue(result.contains("rakes 1"));
+        assertEquals(1, creature.getInventory().getItems().size());
+        assertSame(reachable, creature.getInventory().getItems().get(0));
+        assertTrue(map.at(4, 3).getItems().contains(underCow));
+        assertTrue(map.at(2, 3).getItems().contains(onRock));
     }
 
     private void addFoodPatches() {

@@ -80,4 +80,19 @@ class FireTest {
         assertEquals(1, tile.getItems().size(),
                 "An empty burning tile simply keeps burning");
     }
+
+    @Test
+    void remainingLifespanCountsDownOncePerTurnToZero() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Location tile = map.at(1, 1);
+        Fire fire = new Fire(2, 5, 3);
+        tile.addItem(fire);
+
+        tile.tick();
+        assertEquals(1, fire.remainingLifespan(), "One turn of a two turn fire remains");
+
+        tile.tick();
+        assertEquals(0, fire.remainingLifespan(), "A spent fire reports no turns left");
+        assertFalse(tile.getItems().contains(fire));
+    }
 }

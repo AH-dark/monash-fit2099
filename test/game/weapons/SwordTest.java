@@ -4,7 +4,11 @@ import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actions.AttackAction;
+import game.actions.BuyAction;
+import game.actors.Farmer;
+import game.actors.Merchant;
 import game.actors.creatures.Bat;
 import game.coatings.Coating;
 import game.support.TestFarmer;
@@ -195,6 +199,125 @@ class SwordTest {
         ActionList actions = sword.allowableActions(farmer, map);
 
         assertEquals(0, actions.size());
+    }
+
+    @Test
+    void buyingSwordWhenMerchantHandsItOverChargesCostAndGivesSword() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Farmer farmer = new Farmer("Test");
+        Merchant merchant = new Merchant();
+        map.addActor(farmer, map.at(0, 1));
+        map.addActor(merchant, map.at(1, 1));
+        int coinsBefore = farmer.getStatistic(ActorStatistics.MANA);
+        // Scripted 0 makes the merchant hand the sword over.
+        Sword sword = new Sword(new game.support.FixedRandom(), new game.support.FixedRandom(0));
+
+        new BuyAction(sword, merchant).execute(farmer, map);
+
+        assertEquals(coinsBefore - 3000, farmer.getStatistic(ActorStatistics.MANA),
+                "A sword costs 3000 coins");
+        assertTrue(farmer.getInventory().getItems().contains(sword),
+                "The farmer receives the sword");
+    }
+
+    @Test
+    void merchantCanKeepThePaymentAndGiveNothing() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Farmer farmer = new Farmer("Test");
+        Merchant merchant = new Merchant();
+        map.addActor(farmer, map.at(0, 1));
+        map.addActor(merchant, map.at(1, 1));
+        int coinsBefore = farmer.getStatistic(ActorStatistics.MANA);
+        // Scripted 1 makes the merchant keep the coins.
+        Sword sword = new Sword(new game.support.FixedRandom(), new game.support.FixedRandom(1));
+
+        new BuyAction(sword, merchant).execute(farmer, map);
+
+        assertEquals(coinsBefore - 3000, farmer.getStatistic(ActorStatistics.MANA),
+                "The payment is taken even when nothing is handed over");
+        assertFalse(farmer.getInventory().getItems().contains(sword),
+                "The farmer does not receive the sword");
+    }
+
+    @Test
+    void farmerOneCoinShortCannotBuySword() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Farmer farmer = new Farmer("Test");
+        Merchant merchant = new Merchant();
+        map.addActor(farmer, map.at(0, 1));
+        map.addActor(merchant, map.at(1, 1));
+        int coins = farmer.getStatistic(ActorStatistics.MANA);
+        farmer.modifyStatistic(ActorStatistics.MANA, StatisticOperations.DECREASE, coins - 2999);
+        // An empty script proves no purchase roll is ever made.
+        Sword sword = new Sword(new game.support.FixedRandom(), new game.support.FixedRandom());
+
+        new BuyAction(sword, merchant).execute(farmer, map);
+
+        assertEquals(2999, farmer.getStatistic(ActorStatistics.MANA),
+                "No coins are taken from a farmer who cannot afford the sword");
+        assertFalse(farmer.getInventory().getItems().contains(sword));
+    }
+
+    @Test
+    void attackingNonHostileActorDealsNoDamageAndDoesNotTriggerCoating() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(20);
+        TestFarmer friend = new TestFarmer(20);
+        map.addActor(farmer, map.at(1, 2));
+        map.addActor(friend, map.at(1, 1));
+        Sword sword = new Sword(new game.support.FixedRandom());
+        RecordingCoating coating = new RecordingCoating();
+        sword.applyCoating(coating);
+
+        String result = sword.attack(farmer, friend, map);
+
+        assertEquals(100, friend.getStatistic(ActorStatistics.HEALTH));
+        assertFalse(coating.applied, "A refused attack never activates the coating");
+        assertTrue(result.contains("cannot attack"), "The refusal is reported, but was: " + result);
+    }
+
+    @Test
+    void silentCoatingAddsNoExtraLineToTheAttackReport() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(20);
+        Bat bat = new Bat();
+        map.addActor(farmer, map.at(1, 2));
+        map.addActor(bat, map.at(1, 1));
+        Sword sword = new Sword(new FixedRandom(84));
+        sword.applyCoating((attacker, target, gameMap) -> "   ");
+
+        String result = sword.attack(farmer, bat, map);
+
+        assertFalse(result.contains(System.lineSeparator()),
+                "A coating with nothing to say leaves the report on one line, but was: " + result);
+        assertEquals(30, bat.getStatistic(ActorStatistics.HEALTH));
+    }
+
+    @Test
+    void coatingThatReturnsNullAddsNoExtraLineToTheAttackReport() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(20);
+        Bat bat = new Bat();
+        map.addActor(farmer, map.at(1, 2));
+        map.addActor(bat, map.at(1, 1));
+        Sword sword = new Sword(new FixedRandom(85));
+        sword.applyCoating((attacker, target, gameMap) -> null);
+
+        String result = sword.attack(farmer, bat, map);
+
+        assertFalse(result.contains(System.lineSeparator()));
+        assertFalse(result.contains("null"), "A null coating report is not printed, but was: " + result);
+    }
+
+    @Test
+    void swordCarriedByActorOffTheMapOffersNothing() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(20);
+        map.addActor(new Bat(), map.at(1, 1));
+        Sword sword = new Sword();
+        farmer.getInventory().add(sword);
+
+        assertEquals(0, sword.allowableActions(farmer, map).size());
     }
 
     private static class FixedRandom extends Random {

@@ -7,6 +7,8 @@ import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for {@link MelonCoating}.
@@ -52,5 +54,39 @@ class MelonCoatingTest {
                 100,
                 distantActor.getStatistic(ActorStatistics.HEALTH)
         );
+    }
+
+    @Test
+    void explosionKnocksOutAndRemovesAnAdjacentActorAtFifteenHealth() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer attacker = new TestFarmer(20);
+        TestFarmer target = new TestFarmer(20);
+        TestFarmer weakBystander = new TestFarmer(20);
+        TestFarmer sturdyBystander = new TestFarmer(20);
+        map.addActor(attacker, map.at(0, 0));
+        map.addActor(target, map.at(1, 1));
+        map.addActor(weakBystander, map.at(2, 1));
+        map.addActor(sturdyBystander, map.at(1, 2));
+        weakBystander.hurt(85);
+        sturdyBystander.hurt(84);
+
+        new MelonCoating().applyOnAttack(attacker, target, map);
+
+        assertFalse(map.contains(weakBystander), "An actor reduced to zero health is removed from the map");
+        assertTrue(map.contains(sturdyBystander), "An actor left on one health stays on the map");
+        assertEquals(1, sturdyBystander.getStatistic(ActorStatistics.HEALTH));
+    }
+
+    @Test
+    void targetNotOnTheMapCausesNoExplosion() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer attacker = new TestFarmer(20);
+        TestFarmer absentTarget = new TestFarmer(20);
+        map.addActor(attacker, map.at(1, 1));
+
+        String result = new MelonCoating().applyOnAttack(attacker, absentTarget, map);
+
+        assertEquals("", result, "Nothing is reported when there is nowhere to explode");
+        assertEquals(100, attacker.getStatistic(ActorStatistics.HEALTH));
     }
 }

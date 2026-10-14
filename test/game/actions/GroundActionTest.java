@@ -96,4 +96,69 @@ class GroundActionTest {
         assertInstanceOf(Dirt.class, target.getGround(), "Ground is unchanged without a watering can");
         assertEquals(20, farmer.getStatistic(ActorStatistics.STAMINA), "Stamina is unchanged on failure");
     }
+
+    @Test
+    void wateringFailsWhenOneStaminaShortOfTheCost() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(1);
+        farmer.getInventory().add(new WateringCan());
+        Location target = map.at(1, 1);
+        map.addActor(farmer, target);
+
+        Dirt dirt = (Dirt) target.getGround();
+        String result = new WaterAction(target, dirt).execute(farmer, map);
+
+        assertInstanceOf(Dirt.class, target.getGround(), "Ground is unchanged when too tired");
+        assertEquals(1, farmer.getStatistic(ActorStatistics.STAMINA), "Stamina is unchanged when too tired");
+        assertEquals(true, result.contains("too tired"), "Result explains the failure");
+    }
+
+    @Test
+    void wateringSucceedsWithExactlyTheStaminaCost() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(2);
+        farmer.getInventory().add(new WateringCan());
+        Location target = map.at(1, 1);
+        map.addActor(farmer, target);
+
+        Dirt dirt = (Dirt) target.getGround();
+        new WaterAction(target, dirt).execute(farmer, map);
+
+        assertInstanceOf(Puddle.class, target.getGround());
+        assertEquals(0, farmer.getStatistic(ActorStatistics.STAMINA));
+    }
+
+    @Test
+    void tillingSucceedsWithExactlyTwoStamina() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(2);
+        farmer.getInventory().add(new Hoe());
+        Location target = map.at(1, 1);
+        map.addActor(farmer, target);
+
+        Dirt dirt = (Dirt) target.getGround();
+        new TillAction(target, dirt).execute(farmer, map);
+
+        assertInstanceOf(Soil.class, target.getGround());
+        assertEquals(0, farmer.getStatistic(ActorStatistics.STAMINA));
+    }
+
+    @Test
+    void menuEntriesNameTheActorAndTheCurrentGround() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        TestFarmer farmer = new TestFarmer(20);
+        Location target = map.at(1, 1);
+        map.addActor(farmer, target);
+        Dirt dirt = (Dirt) target.getGround();
+
+        String till = new TillAction(target, dirt).menuDescription(farmer);
+        String water = new WaterAction(target, dirt).menuDescription(farmer);
+
+        for (String entry : new String[] {till, water}) {
+            assertEquals(true, entry.contains(farmer.toString()) && entry.contains(dirt.toString()),
+                    "Menu entry names who acts and on what, but was: " + entry);
+        }
+        assertEquals(true, till.contains("till"));
+        assertEquals(true, water.contains("water"));
+    }
 }
