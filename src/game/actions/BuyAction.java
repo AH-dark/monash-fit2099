@@ -29,12 +29,12 @@ public class BuyAction extends Action {
     }
 
     /**
-     * Sells the item to the merchant and increases the farmer's coins by its selling price,
-     * up to the farmer's maximum coin limit.
+     * Buys the item from the merchant if the actor can afford its full price, then
+     * deducts the coins actually charged by the purchase.
      *
      * @param actor The actor performing the action.
      * @param map   The map the actor is on.
-     * @return a description of the selling outcome
+     * @return a description of the buying outcome
      */
     @Override
     public String execute(Actor actor, GameMap map) {
@@ -47,10 +47,10 @@ public class BuyAction extends Action {
     }
 
     /**
-     * Describes the selling action in the action menu.
+     * Describes the buying action in the action menu.
      *
      * @param actor The actor performing the action.
-     * @return a description describing the selling action.
+     * @return a description describing the buying action.
      */
     @Override
     public String menuDescription(Actor actor)
