@@ -20,8 +20,8 @@ import java.util.Random;
  */
 public class Egg extends Item implements Sellable {
 
-    private final Random random;
     private static final int sellingPrice = 40;
+    private final Random random;
 
     /**
      * Constructor for Egg.

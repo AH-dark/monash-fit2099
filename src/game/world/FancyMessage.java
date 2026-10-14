@@ -9,12 +9,6 @@ package game.world;
  */
 public class FancyMessage {
     /**
-     * Constructor.
-     */
-    public FancyMessage() {
-    }
-
-    /**
      * The ASCII-art title displayed when the game starts.
      */
     public static String GAME_TITLE = "   ,-,--.  ,--.--------.   ,---.       _,.----.  ,--.-.,-.                \n" +
@@ -44,4 +38,10 @@ public class FancyMessage {
             "  |==| -  ,//==/-  /\\ - \\|==|- `-._|==|- `-._|==|_  ,`-._  \\==\\-, /       \n" +
             "  \\==\\  _ / \\==\\ _.\\=\\.-'/==/ - , ,/==/ - , ,/==/ ,     /  /==/._/        \n" +
             "   `--`--'   `--`        `--`-----'`--`-----'`--`-----``   `--`-`         ";
+
+    /**
+     * Constructor.
+     */
+    public FancyMessage() {
+    }
 }

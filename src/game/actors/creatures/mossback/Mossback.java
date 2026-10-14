@@ -18,19 +18,25 @@ import game.weapons.CreatureIntrinsicWeapon;
 public class Mossback extends Actor {
     private MossbackState state = new CamouflagedState();
 
-    /** Creates a mossback with a ten-damage vine attack and the hostile targeting role. */
+    /**
+     * Creates a mossback with a ten-damage vine attack and the hostile targeting role.
+     */
     public Mossback() {
         super("Mossback", 'B', 60);
         enableAbility(ActorAbility.HOSTILE);
         setIntrinsicWeapon(new CreatureIntrinsicWeapon(10, "whips", 100, "Vines"));
     }
 
-    /** @return the name of the currently active state */
+    /**
+     * @return the name of the currently active state
+     */
     public String stateName() {
         return state.name();
     }
 
-    /** @return the state used by this creature's turn action */
+    /**
+     * @return the state used by this creature's turn action
+     */
     MossbackState state() {
         return state;
     }

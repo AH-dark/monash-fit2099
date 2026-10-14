@@ -23,16 +23,24 @@ import java.util.Set;
  */
 public class Geode extends Item implements Breakable {
 
-    /** Damage dealt to every actor caught in the blast of a failed geode. */
+    /**
+     * Damage dealt to every actor caught in the blast of a failed geode.
+     */
     public static final int EXPLOSION_DAMAGE = 25;
 
-    /** How many turns the fire left by an exploding geode burns for. */
+    /**
+     * How many turns the fire left by an exploding geode burns for.
+     */
     public static final int FIRE_LIFESPAN = 5;
 
-    /** Damage per turn inflicted by the burn that fire leaves behind. */
+    /**
+     * Damage per turn inflicted by the burn that fire leaves behind.
+     */
     public static final int FIRE_BURN_DAMAGE = 10;
 
-    /** How many turns that burn lasts on its victim. */
+    /**
+     * How many turns that burn lasts on its victim.
+     */
     public static final int FIRE_BURN_DURATION = 4;
 
     private final Random random;

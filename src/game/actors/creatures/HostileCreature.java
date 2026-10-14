@@ -8,9 +8,9 @@ import edu.monash.fit2099.engine.behaviours.Behaviour;
 import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.behaviours.AttackBehaviour;
 import game.behaviours.WanderBehaviour;
 import game.capabilities.ActorAbility;
-import game.behaviours.AttackBehaviour;
 import game.capabilities.AttackReactive;
 
 import java.util.Map;

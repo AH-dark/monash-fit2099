@@ -4,7 +4,6 @@ import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
-import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actors.Merchant;
 import game.capabilities.Buyable;
@@ -20,7 +19,7 @@ public class BuyAction extends Action {
     /**
      * Constructor for a BuyAction Class.
      *
-     * @param buyable  the item to be bought.
+     * @param buyable the item to be bought.
      * @param merchant the merchant to buy from
      */
     public BuyAction(Buyable buyable, Merchant merchant) {
@@ -33,7 +32,7 @@ public class BuyAction extends Action {
      * deducts the coins actually charged by the purchase.
      *
      * @param actor The actor performing the action.
-     * @param map   The map the actor is on.
+     * @param map The map the actor is on.
      * @return a description of the buying outcome
      */
     @Override
@@ -53,8 +52,7 @@ public class BuyAction extends Action {
      * @return a description describing the buying action.
      */
     @Override
-    public String menuDescription(Actor actor)
-    {
+    public String menuDescription(Actor actor) {
         return "The farmer buys " + buyable + " from the Merchant.";
     }
 }

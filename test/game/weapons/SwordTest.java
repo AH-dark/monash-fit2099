@@ -10,12 +10,12 @@ import game.actions.BuyAction;
 import game.actors.Farmer;
 import game.actors.Merchant;
 import game.actors.creatures.Bat;
+import game.actors.creatures.Slime;
+import game.coatings.ChargedCoating;
 import game.coatings.Coating;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
-import game.actors.creatures.Slime;
-import game.coatings.ChargedCoating;
 
 import java.util.Random;
 

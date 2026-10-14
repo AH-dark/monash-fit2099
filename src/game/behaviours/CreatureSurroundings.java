@@ -39,57 +39,6 @@ public class CreatureSurroundings {
                 .toList();
     }
 
-    /** @return the locations of the nearby living actors, excluding the observer */
-    public List<Location> neighbours() {
-        return neighbours;
-    }
-
-    /** @return the locations of living actors at most one tile away */
-    public List<Location> adjacentActors() {
-        return neighbours.stream().filter(tile -> distance(origin, tile) == 1).toList();
-    }
-
-    /** @return the number of safe, unoccupied exits beside the observer */
-    public long safeExitCount() {
-        return origin.getExits().stream()
-                .filter(exit -> canEnter(creature, exit.getDestination())).count();
-    }
-
-    /** @return whether at least two different safe adjacent tiles hold edible produce */
-    public boolean hasFoodPatches() {
-        return origin.getNearbyLocations(1).stream()
-                .filter(tile -> canEnter(creature, tile))
-                .filter(tile -> tile.getItems().stream().anyMatch(CreatureSurroundings::isEdible))
-                .count() >= 2;
-    }
-
-    /** @return whether the observer has at most one third of its maximum health */
-    public boolean isWounded() {
-        return creature.getStatistic(ActorStatistics.HEALTH)
-                <= creature.getMaximumStatistic(ActorStatistics.HEALTH) / 3;
-    }
-
-    /**
-     * Tests whether a threatened creature can both disarm a neighbour and escape.
-     *
-     * @return true when crowded or wounded, with an exit and a droppable nearby item
-     */
-    public boolean canDisarmAndRetreat() {
-        return (isWounded() || neighbours.size() >= 3) && safeExitCount() > 0
-                && adjacentActors().stream().anyMatch(tile -> {
-                    Actor holder = tile.getActor();
-                    return holder.getInventory().getItems().stream()
-                            .anyMatch(item -> item.getDropAction(holder) != null);
-                });
-    }
-
-    /** @return adjacent occupied tiles on which a warning fire can be placed */
-    public List<Location> ignitionTargets() {
-        return adjacentActors().stream()
-                .filter(tile -> tile.getGround().canActorEnter(creature))
-                .filter(tile -> !hasFire(tile)).toList();
-    }
-
     /**
      * Checks whether a product is suitable for a creature without farmer statistics.
      *
@@ -144,5 +93,68 @@ public class CreatureSurroundings {
      */
     public static int distance(Location first, Location second) {
         return Math.max(Math.abs(first.x() - second.x()), Math.abs(first.y() - second.y()));
+    }
+
+    /**
+     * @return the locations of the nearby living actors, excluding the observer
+     */
+    public List<Location> neighbours() {
+        return neighbours;
+    }
+
+    /**
+     * @return the locations of living actors at most one tile away
+     */
+    public List<Location> adjacentActors() {
+        return neighbours.stream().filter(tile -> distance(origin, tile) == 1).toList();
+    }
+
+    /**
+     * @return the number of safe, unoccupied exits beside the observer
+     */
+    public long safeExitCount() {
+        return origin.getExits().stream()
+                .filter(exit -> canEnter(creature, exit.getDestination())).count();
+    }
+
+    /**
+     * @return whether at least two different safe adjacent tiles hold edible produce
+     */
+    public boolean hasFoodPatches() {
+        return origin.getNearbyLocations(1).stream()
+                .filter(tile -> canEnter(creature, tile))
+                .filter(tile -> tile.getItems().stream().anyMatch(CreatureSurroundings::isEdible))
+                .count() >= 2;
+    }
+
+    /**
+     * @return whether the observer has at most one third of its maximum health
+     */
+    public boolean isWounded() {
+        return creature.getStatistic(ActorStatistics.HEALTH)
+                <= creature.getMaximumStatistic(ActorStatistics.HEALTH) / 3;
+    }
+
+    /**
+     * Tests whether a threatened creature can both disarm a neighbour and escape.
+     *
+     * @return true when crowded or wounded, with an exit and a droppable nearby item
+     */
+    public boolean canDisarmAndRetreat() {
+        return (isWounded() || neighbours.size() >= 3) && safeExitCount() > 0
+                && adjacentActors().stream().anyMatch(tile -> {
+            Actor holder = tile.getActor();
+            return holder.getInventory().getItems().stream()
+                    .anyMatch(item -> item.getDropAction(holder) != null);
+        });
+    }
+
+    /**
+     * @return adjacent occupied tiles on which a warning fire can be placed
+     */
+    public List<Location> ignitionTargets() {
+        return adjacentActors().stream()
+                .filter(tile -> tile.getGround().canActorEnter(creature))
+                .filter(tile -> !hasFire(tile)).toList();
     }
 }

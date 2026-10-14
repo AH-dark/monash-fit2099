@@ -12,8 +12,7 @@ import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link TillAction} and {@link WaterAction}, covering ground
@@ -49,7 +48,7 @@ class GroundActionTest {
 
         assertInstanceOf(Dirt.class, target.getGround(), "Ground is unchanged without a hoe");
         assertEquals(20, farmer.getStatistic(ActorStatistics.STAMINA), "Stamina is unchanged on failure");
-        assertEquals(true, result.contains("don't have a Hoe"), "Result explains the missing tool");
+        assertTrue(result.contains("don't have a Hoe"), "Result explains the missing tool");
     }
 
     @Test
@@ -110,7 +109,7 @@ class GroundActionTest {
 
         assertInstanceOf(Dirt.class, target.getGround(), "Ground is unchanged when too tired");
         assertEquals(1, farmer.getStatistic(ActorStatistics.STAMINA), "Stamina is unchanged when too tired");
-        assertEquals(true, result.contains("too tired"), "Result explains the failure");
+        assertTrue(result.contains("too tired"), "Result explains the failure");
     }
 
     @Test
@@ -155,10 +154,9 @@ class GroundActionTest {
         String water = new WaterAction(target, dirt).menuDescription(farmer);
 
         for (String entry : new String[] {till, water}) {
-            assertEquals(true, entry.contains(farmer.toString()) && entry.contains(dirt.toString()),
-                    "Menu entry names who acts and on what, but was: " + entry);
+            assertTrue(entry.contains(farmer.toString()) && entry.contains(dirt.toString()), "Menu entry names who acts and on what, but was: " + entry);
         }
-        assertEquals(true, till.contains("till"));
-        assertEquals(true, water.contains("water"));
+        assertTrue(till.contains("till"));
+        assertTrue(water.contains("water"));
     }
 }

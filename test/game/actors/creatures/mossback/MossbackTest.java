@@ -7,16 +7,16 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
-import game.actors.animals.Cow;
 import game.actors.Farmer;
+import game.actors.animals.Cow;
 import game.behaviours.CreatureSurroundings;
 import game.grounds.Rock;
 import game.items.Fire;
-import game.items.tools.Hoe;
-import game.weapons.Sword;
 import game.items.produce.RawParsnip;
+import game.items.tools.Hoe;
 import game.statuses.Rotting;
 import game.support.TestMaps;
+import game.weapons.Sword;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,14 +30,6 @@ class MossbackTest {
     private GameMap map;
     private Mossback creature;
     private Location origin;
-
-    @BeforeEach
-    void setUp() throws Exception {
-        map = TestMaps.dirtMap(9, 9);
-        origin = map.at(3, 3);
-        creature = new Mossback();
-        map.addActor(creature, origin);
-    }
 
     static Stream<MossbackState> allStates() {
         return Stream.of(new CamouflagedState(), new ForagingState(),
@@ -54,6 +46,14 @@ class MossbackTest {
 
     static Stream<MossbackState> statesThatHide() {
         return Stream.of(new GuardingState(), new RetreatingState());
+    }
+
+    @BeforeEach
+    void setUp() throws Exception {
+        map = TestMaps.dirtMap(9, 9);
+        origin = map.at(3, 3);
+        creature = new Mossback();
+        map.addActor(creature, origin);
     }
 
     @ParameterizedTest

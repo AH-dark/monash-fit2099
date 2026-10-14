@@ -13,37 +13,12 @@ import game.capabilities.TradeResult;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link SellAction}: item transfer, payment and the menu text.
  */
 class SellActionTest {
-
-    /** A sellable trinket whose payout differs from its listed price. */
-    private static final class Trinket extends Item implements Sellable {
-        private final int payout;
-        private Location soldAt;
-
-        Trinket(int payout) {
-            super("Shiny Trinket", '*');
-            this.payout = payout;
-        }
-
-        @Override
-        public int getSellingPrice() {
-            return 999;
-        }
-
-        @Override
-        public TradeResult sell(Actor actor, Location location) {
-            soldAt = location;
-            return new TradeResult(payout, "Trinket sold");
-        }
-    }
 
     @Test
     void sellingMovesTheItemToTheMerchantAndPaysTheTradedAmount() throws Exception {
@@ -72,5 +47,29 @@ class SellActionTest {
 
         assertTrue(description.contains("Shiny Trinket"));
         assertTrue(description.contains("sells"));
+    }
+
+    /**
+     * A sellable trinket whose payout differs from its listed price.
+     */
+    private static final class Trinket extends Item implements Sellable {
+        private final int payout;
+        private Location soldAt;
+
+        Trinket(int payout) {
+            super("Shiny Trinket", '*');
+            this.payout = payout;
+        }
+
+        @Override
+        public int getSellingPrice() {
+            return 999;
+        }
+
+        @Override
+        public TradeResult sell(Actor actor, Location location) {
+            soldAt = location;
+            return new TradeResult(payout, "Trinket sold");
+        }
     }
 }

@@ -3,10 +3,10 @@ package game.items;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
-import game.statuses.Burning;
 import game.capabilities.CoatingSource;
 import game.coatings.Coating;
 import game.coatings.FireCoating;
+import game.statuses.Burning;
 
 /**
  * A fire burning on a location, which cannot be picked up.

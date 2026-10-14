@@ -2,17 +2,15 @@ package game.travel;
 
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.actions.TeleportAction;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
-import game.actions.TeleportAction;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link RandomMapDestination}, covering the way it gathers only tiles the

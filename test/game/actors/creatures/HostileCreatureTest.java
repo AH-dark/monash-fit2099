@@ -17,24 +17,12 @@ import game.support.TestMaps;
 import game.weapons.CreatureIntrinsicWeapon;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for the shared {@link HostileCreature} turn logic and default attack reaction.
  */
 class HostileCreatureTest {
-
-    /** A hostile creature that keeps every default behaviour. */
-    private static final class Lurker extends HostileCreature {
-        Lurker() {
-            super("Lurker", 'L', 40);
-            setIntrinsicWeapon(new CreatureIntrinsicWeapon(7, "claws", 100, "claws", new FixedRandom(0, 0, 0)));
-        }
-    }
 
     private static Action turn(HostileCreature creature, GameMap map) {
         return creature.playTurn(new ActionList(), new DoNothingAction(), map, new ScriptedMenuDisplay());
@@ -124,5 +112,15 @@ class HostileCreatureTest {
         assertFalse(result.contains(System.lineSeparator()), "No reaction line is appended");
         assertEquals(39, lurker.getStatistic(ActorStatistics.HEALTH));
         assertTrue(map.contains(lurker));
+    }
+
+    /**
+     * A hostile creature that keeps every default behaviour.
+     */
+    private static final class Lurker extends HostileCreature {
+        Lurker() {
+            super("Lurker", 'L', 40);
+            setIntrinsicWeapon(new CreatureIntrinsicWeapon(7, "claws", 100, "claws", new FixedRandom(0, 0, 0)));
+        }
     }
 }

@@ -36,7 +36,7 @@ public class CreatureIntrinsicWeapon extends IntrinsicWeapon {
      * @param random the random number generator used for hit checks
      */
     public CreatureIntrinsicWeapon(int damage, String verb, int hitRate,
-                                   String name, Random random) {
+            String name, Random random) {
         super(damage, verb, hitRate, name);
 
         if (hitRate < 0 || hitRate > 100) {

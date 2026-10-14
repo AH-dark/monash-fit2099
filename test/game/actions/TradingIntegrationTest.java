@@ -10,16 +10,14 @@ import game.capabilities.Sellable;
 import game.capabilities.ToolAbility;
 import game.grounds.Rock;
 import game.grounds.crops.ParsnipCrop;
-import game.items.minerals.Geode;
 import game.items.minerals.Diamond;
+import game.items.minerals.Geode;
 import game.items.minerals.Stone;
 import game.support.FixedRandom;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class TradingIntegrationTest {
     @Test

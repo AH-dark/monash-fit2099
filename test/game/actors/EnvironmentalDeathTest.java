@@ -7,18 +7,15 @@ import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.GameMap;
 import game.actions.BreakAction;
 import game.actions.FeedAction;
+import game.actors.animals.Cow;
 import game.items.minerals.Geode;
 import game.items.produce.RawParsnip;
 import game.statuses.Burning;
 import game.support.FixedRandom;
 import game.support.TestMaps;
-import game.actors.animals.Cow;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EnvironmentalDeathTest {
     @Test

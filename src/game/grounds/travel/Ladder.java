@@ -18,7 +18,9 @@ import java.util.Random;
  */
 public class Ladder extends TeleportGround {
 
-    /** Damage taken by a climber who loses their footing. */
+    /**
+     * Damage taken by a climber who loses their footing.
+     */
     public static final int FALL_DAMAGE = 25;
 
     /**

@@ -7,7 +7,9 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.CreatureSurroundings;
 
-/** Executes a single state transition and the resulting state's ordinary behaviour. */
+/**
+ * Executes a single state transition and the resulting state's ordinary behaviour.
+ */
 final class MossbackTurnAction extends Action {
     private final Mossback creature;
 

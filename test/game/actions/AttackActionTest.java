@@ -11,37 +11,12 @@ import game.support.TestMaps;
 import game.weapons.CreatureIntrinsicWeapon;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link AttackAction}: reactions, removal of the fallen, and the menu text.
  */
 class AttackActionTest {
-
-    /** A target that records its reaction and reports it, even when it falls. */
-    private static final class Thornbush extends TestFarmer implements AttackReactive {
-        private Location reactedAt;
-        private boolean consciousWhenReacting;
-
-        Thornbush() {
-            super(10);
-        }
-
-        @Override
-        public String reactToAttack(Actor attacker, GameMap map, Location targetLocation) {
-            reactedAt = targetLocation;
-            consciousWhenReacting = isConscious();
-            return "Thorns prick " + attacker;
-        }
-
-        @Override
-        public String toString() {
-            return "Thornbush";
-        }
-    }
 
     private static CreatureIntrinsicWeapon sureHit(int damage) {
         return new CreatureIntrinsicWeapon(damage, "hits", 100, "club", new FixedRandom(0));
@@ -110,5 +85,29 @@ class AttackActionTest {
         assertTrue(description.contains(target.toString()));
         assertTrue(description.contains("North-East"));
         assertTrue(description.contains(club.toString()));
+    }
+
+    /**
+     * A target that records its reaction and reports it, even when it falls.
+     */
+    private static final class Thornbush extends TestFarmer implements AttackReactive {
+        private Location reactedAt;
+        private boolean consciousWhenReacting;
+
+        Thornbush() {
+            super(10);
+        }
+
+        @Override
+        public String reactToAttack(Actor attacker, GameMap map, Location targetLocation) {
+            reactedAt = targetLocation;
+            consciousWhenReacting = isConscious();
+            return "Thorns prick " + attacker;
+        }
+
+        @Override
+        public String toString() {
+            return "Thornbush";
+        }
     }
 }

@@ -22,11 +22,7 @@ import game.grounds.CopperNode;
 import game.grounds.Dirt;
 import game.grounds.Puddle;
 import game.grounds.Rock;
-import game.grounds.crops.CauliflowerCrop;
-import game.grounds.crops.MelonCrop;
-import game.grounds.crops.ParsnipCrop;
-import game.grounds.crops.StrawberryCrop;
-import game.grounds.crops.TomatoCrop;
+import game.grounds.crops.*;
 import game.grounds.facilities.DryingRack;
 import game.grounds.facilities.PreservesJar;
 import game.grounds.travel.Ladder;
@@ -41,32 +37,12 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link StackQueueValleyWorld}, checking the starting layout of the farm and the mines.
  */
 class StackQueueValleyWorldTest {
-
-    /**
-     * Exposes the maps and players the engine keeps in protected fields.
-     */
-    private static class InspectableWorld extends StackQueueValleyWorld {
-        InspectableWorld() {
-            super(new Display());
-        }
-
-        List<GameMap> maps() {
-            return gameMaps;
-        }
-
-        List<Actor> playerList() {
-            return players;
-        }
-    }
 
     private InspectableWorld world;
     private GameMap farm;
@@ -162,8 +138,7 @@ class StackQueueValleyWorldTest {
         for (int x : farm.getXRange()) {
             for (int y : farm.getYRange()) {
                 Actor actor = farm.at(x, y).getActor();
-                assertTrue(!(actor instanceof Bat || actor instanceof Slime || actor instanceof CaveGhost),
-                        "No hostile creature starts on the farm");
+                assertFalse(actor instanceof Bat || actor instanceof Slime || actor instanceof CaveGhost, "No hostile creature starts on the farm");
             }
         }
     }
@@ -274,5 +249,22 @@ class StackQueueValleyWorldTest {
         assertEquals(2, journeys.size(), "The device offers two destinations");
         assertTrue(journeys.get(0).menuDescription(holder).contains("the middle of the farm"));
         assertTrue(journeys.get(1).menuDescription(holder).contains("the heart of the mines"));
+    }
+
+    /**
+     * Exposes the maps and players the engine keeps in protected fields.
+     */
+    private static class InspectableWorld extends StackQueueValleyWorld {
+        InspectableWorld() {
+            super(new Display());
+        }
+
+        List<GameMap> maps() {
+            return gameMaps;
+        }
+
+        List<Actor> playerList() {
+            return players;
+        }
     }
 }

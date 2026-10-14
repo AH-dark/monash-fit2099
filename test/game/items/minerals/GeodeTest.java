@@ -4,16 +4,14 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.BreakAction;
+import game.items.Fire;
+import game.items.tools.Pickaxe;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
-import game.items.Fire;
-import game.items.tools.Pickaxe;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link Geode}, covering both ways it can break open and both places it
@@ -140,7 +138,6 @@ class GeodeTest {
     void geodeCanBePickedUp() throws Exception {
         TestFarmer farmer = new TestFarmer(20);
 
-        assertTrue(new Geode(new FixedRandom()).getPickUpAction(farmer) != null,
-                "A geode can be picked up and carried");
+        assertNotNull(new Geode(new FixedRandom()).getPickUpAction(farmer), "A geode can be picked up and carried");
     }
 }

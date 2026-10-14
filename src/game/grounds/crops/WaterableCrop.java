@@ -5,6 +5,7 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.WaterAction;
 import game.capabilities.Waterable;
+
 import java.util.Random;
 
 /**
@@ -14,6 +15,7 @@ public abstract class WaterableCrop extends Crop implements Waterable {
 
     /**
      * Constructs a waterable crop with the given display character, name, and random generator.
+     *
      * @param displayChar character used to display the crop on the map
      * @param name name of the crop
      * @param random random generator used by the crop
@@ -21,8 +23,10 @@ public abstract class WaterableCrop extends Crop implements Waterable {
     protected WaterableCrop(char displayChar, String name, Random random) {
         super(displayChar, name, random);
     }
+
     /**
      * Returns the actions that an actor can perform on this crop.
+     *
      * @param actor the actor interacting with the crop
      * @param location the location of this crop
      * @param direction direction from the actor to the crop

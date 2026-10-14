@@ -17,13 +17,19 @@ import java.util.List;
  */
 public class TeleportCircle extends TeleportGround {
 
-    /** How many turns each fire left by an arrival burns for. */
+    /**
+     * How many turns each fire left by an arrival burns for.
+     */
     public static final int FIRE_LIFESPAN = 2;
 
-    /** Damage per turn suffered by anyone that fire burns. */
+    /**
+     * Damage per turn suffered by anyone that fire burns.
+     */
     public static final int FIRE_BURN_DAMAGE = 5;
 
-    /** How many turns that burn lasts on its victim. */
+    /**
+     * How many turns that burn lasts on its victim.
+     */
     public static final int FIRE_BURN_DURATION = 3;
 
     /**

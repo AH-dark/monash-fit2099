@@ -12,7 +12,9 @@ import java.util.Random;
  * @since 2026-10-03
  */
 public class RawCauliflower extends Product {
-    /** Source deciding whether eating it yields another cauliflower. */
+    /**
+     * Source deciding whether eating it yields another cauliflower.
+     */
     private final Random random;
 
     /**

@@ -57,6 +57,7 @@ public class Merchant extends Actor {
         }
         return new DoNothingAction();
     }
+
     /**
      *
      * Returns the trading actions available to an adjacent actor.

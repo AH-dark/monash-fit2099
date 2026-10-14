@@ -21,23 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class TeleportGroundTest {
 
-    /**
-     * Minimal travel ground that lets the test reach the protected accessors.
-     */
-    private static class TestPortal extends TeleportGround {
-        TestPortal(List<Destination> destinations, List<TravelEffect> effects) {
-            super('^', "Test portal", destinations, effects, "steps");
-        }
-
-        List<Destination> configuredDestinations() {
-            return destinations();
-        }
-
-        List<TravelEffect> configuredEffects() {
-            return effects();
-        }
-    }
-
     @Test
     void nullDirectionIsTreatedAsTheGroundUnderfoot() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
@@ -76,5 +59,22 @@ class TeleportGroundTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> portal.configuredDestinations().add(new FixedDestination(map.at(0, 0))));
         assertThrows(UnsupportedOperationException.class, () -> portal.configuredEffects().clear());
+    }
+
+    /**
+     * Minimal travel ground that lets the test reach the protected accessors.
+     */
+    private static class TestPortal extends TeleportGround {
+        TestPortal(List<Destination> destinations, List<TravelEffect> effects) {
+            super('^', "Test portal", destinations, effects, "steps");
+        }
+
+        List<Destination> configuredDestinations() {
+            return destinations();
+        }
+
+        List<TravelEffect> configuredEffects() {
+            return effects();
+        }
     }
 }

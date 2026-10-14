@@ -108,6 +108,8 @@ The coverage report is written to `build/reports/jacoco/test/html/index.html`. I
 
 Game code lives in `src/game/`, the supplied engine and demos in `src/edu/monash/fit2099/`, and tests in `test/game/`. Gradle uses `src/` and `test/` directly. Test packages mirror the code they test, and shared test fixtures are in `test/game/support/`. Tests never depend on real randomness: chance-based classes accept a `java.util.Random`, and tests pass a `FixedRandom` with scripted values.
 
+Code style is defined in `.editorconfig`, which IntelliJ IDEA applies as the project code style (wildcard imports from five classes or three static members, unaligned Javadoc `@param` descriptions, continuation-indented wrapping). Reformat only the lines you change: in IDEA's Reformat File dialog choose "Only VCS changed text" and leave "Rearrange code" off. Whole-file reformatting rewrites teammates' `git blame`, which the individual contribution assessment relies on.
+
 ### Package layout
 
 | Package                               | Contents                                                                                   |

@@ -5,19 +5,16 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actions.SellAction;
-import game.actors.animals.Chicken;
 import game.actors.Farmer;
 import game.actors.Merchant;
+import game.actors.animals.Chicken;
 import game.grounds.Dirt;
 import game.grounds.Rock;
 import game.support.FixedRandom;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EggTest {
     @Test

@@ -15,45 +15,12 @@ import game.items.produce.RawParsnip;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link BuyAction}: the coin check, the amount charged and the menu text.
  */
 class BuyActionTest {
-
-    /** A buyable whose cost and charged amount are chosen by the test. */
-    private static final class Seeds implements Buyable {
-        private final int cost;
-        private final int charged;
-        private Actor buyer;
-        private Location merchantLocation;
-
-        Seeds(int cost, int charged) {
-            this.cost = cost;
-            this.charged = charged;
-        }
-
-        @Override
-        public int getCost() {
-            return cost;
-        }
-
-        @Override
-        public TradeResult buy(Actor actor, Location location) {
-            buyer = actor;
-            merchantLocation = location;
-            return new TradeResult(charged, "Seeds handed over");
-        }
-
-        @Override
-        public String toString() {
-            return "Magic Seeds";
-        }
-    }
 
     private GameMap map;
     private Farmer farmer;
@@ -149,5 +116,37 @@ class BuyActionTest {
 
         assertTrue(description.contains("Magic Seeds"));
         assertTrue(description.contains("buys"));
+    }
+
+    /**
+     * A buyable whose cost and charged amount are chosen by the test.
+     */
+    private static final class Seeds implements Buyable {
+        private final int cost;
+        private final int charged;
+        private Actor buyer;
+        private Location merchantLocation;
+
+        Seeds(int cost, int charged) {
+            this.cost = cost;
+            this.charged = charged;
+        }
+
+        @Override
+        public int getCost() {
+            return cost;
+        }
+
+        @Override
+        public TradeResult buy(Actor actor, Location location) {
+            buyer = actor;
+            merchantLocation = location;
+            return new TradeResult(charged, "Seeds handed over");
+        }
+
+        @Override
+        public String toString() {
+            return "Magic Seeds";
+        }
     }
 }

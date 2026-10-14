@@ -6,10 +6,10 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.CoatAction;
 import game.actors.creatures.Bat;
+import game.items.Fire;
 import game.statuses.Burning;
 import game.support.TestFarmer;
 import game.support.TestMaps;
-import game.items.Fire;
 import game.weapons.Sword;
 import org.junit.jupiter.api.Test;
 

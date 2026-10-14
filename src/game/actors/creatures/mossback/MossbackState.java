@@ -6,9 +6,13 @@ import edu.monash.fit2099.engine.behaviours.Behaviour;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.CreatureSurroundings;
 
-/** Defines a deterministic transition, a one-off entry effect and an ordinary turn. */
+/**
+ * Defines a deterministic transition, a one-off entry effect and an ordinary turn.
+ */
 interface MossbackState extends Behaviour<Actor, Action> {
-    /** @return the state name used in the turn log */
+    /**
+     * @return the state name used in the turn log
+     */
     String name();
 
     /**

@@ -1,11 +1,11 @@
 package game.actors.creatures;
 
-import game.weapons.CreatureIntrinsicWeapon;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Exit;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.items.produce.RawStrawberry;
+import game.weapons.CreatureIntrinsicWeapon;
 
 import java.util.List;
 import java.util.Random;

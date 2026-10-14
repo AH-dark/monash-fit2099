@@ -1,37 +1,29 @@
 package game.world;
 
+import edu.monash.fit2099.engine.GameEngineException;
 import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.positions.DefaultGroundCreator;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.positions.World;
-import edu.monash.fit2099.engine.GameEngineException;
+import game.actors.Farmer;
+import game.actors.Merchant;
 import game.actors.animals.Chicken;
 import game.actors.animals.Cow;
-import game.actors.Farmer;
-import game.grounds.CopperNode;
-import game.actors.Merchant;
-import game.grounds.Dirt;
-import game.grounds.travel.Ladder;
-import game.grounds.Puddle;
-import game.grounds.Rock;
-import game.grounds.Soil;
-import game.grounds.travel.TeleportCircle;
-import game.grounds.crops.CauliflowerCrop;
-import game.grounds.crops.MelonCrop;
-import game.grounds.crops.ParsnipCrop;
-import game.grounds.crops.StrawberryCrop;
-import game.grounds.crops.TomatoCrop;
-import game.grounds.facilities.DryingRack;
-import game.grounds.facilities.PreservesJar;
-import game.items.AlienDevice;
-import game.items.minerals.Geode;
-import game.travel.FixedDestination;
 import game.actors.creatures.Bat;
 import game.actors.creatures.CaveGhost;
 import game.actors.creatures.Slime;
 import game.actors.creatures.mossback.Mossback;
+import game.grounds.*;
+import game.grounds.crops.*;
+import game.grounds.facilities.DryingRack;
+import game.grounds.facilities.PreservesJar;
+import game.grounds.travel.Ladder;
+import game.grounds.travel.TeleportCircle;
+import game.items.AlienDevice;
+import game.items.minerals.Geode;
 import game.items.produce.RawParsnip;
+import game.travel.FixedDestination;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -45,10 +37,14 @@ import java.util.List;
  * Modified by:
  */
 public class StackQueueValleyWorld extends World {
-    /** Width of the mines map, in tiles. */
+    /**
+     * Width of the mines map, in tiles.
+     */
     private static final int MINES_WIDTH = 10;
 
-    /** Height of the mines map, in tiles. */
+    /**
+     * Height of the mines map, in tiles.
+     */
     private static final int MINES_HEIGHT = 7;
 
     /**
@@ -80,7 +76,6 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('S', StrawberryCrop::new);
         groundCreator.registerGround('M', MelonCrop::new);
         groundCreator.registerGround('C', CauliflowerCrop::new);
-
 
 
         List<String> farm = Arrays.asList(

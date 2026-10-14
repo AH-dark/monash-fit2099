@@ -12,13 +12,16 @@ import game.statuses.Charged;
  * top of the original puddle rather than a change to it: the no-argument constructor
  * is untouched, so everything that simply creates puddles carries on working.
  * Created by:
+ *
  * @author Haoran Qin
  * Modified by:
  *
  */
 public class Puddle extends Ground implements Chargeable {
 
-    /** The character shown once the puddle is holding a charge. */
+    /**
+     * The character shown once the puddle is holding a charge.
+     */
     public static final char CHARGED_DISPLAY_CHAR = '!';
 
     /**

@@ -40,6 +40,7 @@ public class Milk extends Item implements Sellable {
     /**
      * Returns the amount the farmer receives for the milk in this transaction.
      * The merchant has a 50% chance of paying 60 coins and a 50% chance of paying nothing.
+     *
      * @return the selling price
      */
     @Override
@@ -50,7 +51,7 @@ public class Milk extends Item implements Sellable {
     /**
      * Describes the outcome of selling the milk.
      *
-     * @param actor    the actor selling the milk
+     * @param actor the actor selling the milk
      * @param location the merchant's location
      * @return a message describing the selling outcome
      */

@@ -6,9 +6,9 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import game.actions.CoatAction;
 import game.actors.creatures.Bat;
 import game.coatings.MelonCoating;
-import game.weapons.Sword;
 import game.support.TestFarmer;
 import game.support.TestMaps;
+import game.weapons.Sword;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

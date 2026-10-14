@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.actors.Actor;
 
 /**
  * A capability for item that can be rotten.
+ *
  * @author Teresa Hung
  * @version 1.0
  * @since 2026-10-03

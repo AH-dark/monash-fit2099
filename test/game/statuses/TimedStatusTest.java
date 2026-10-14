@@ -9,38 +9,12 @@ import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for the {@link TimedStatus} countdown at its boundaries.
  */
 class TimedStatusTest {
-
-    /**
-     * A timed status that records how often its effect ran and can be cut short.
-     */
-    private static class CountingStatus extends TimedStatus {
-        private int applications;
-
-        CountingStatus(int duration) {
-            super(duration);
-        }
-
-        @Override
-        protected void applyEffect(Actor victim) {
-            applications++;
-        }
-
-        void endNow() {
-            setRemainingTurns(0);
-        }
-
-        int fullLength() {
-            return duration();
-        }
-    }
 
     @Test
     void statusOnAnItemCountsDownWithoutHurtingTheActorBesideIt() throws Exception {
@@ -127,5 +101,29 @@ class TimedStatusTest {
 
         assertEquals(farmer.getMaximumStatistic(ActorStatistics.HEALTH),
                 farmer.getStatistic(ActorStatistics.HEALTH));
+    }
+
+    /**
+     * A timed status that records how often its effect ran and can be cut short.
+     */
+    private static class CountingStatus extends TimedStatus {
+        private int applications;
+
+        CountingStatus(int duration) {
+            super(duration);
+        }
+
+        @Override
+        protected void applyEffect(Actor victim) {
+            applications++;
+        }
+
+        void endNow() {
+            setRemainingTurns(0);
+        }
+
+        int fullLength() {
+            return duration();
+        }
     }
 }

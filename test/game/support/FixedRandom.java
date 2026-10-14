@@ -34,7 +34,7 @@ public class FixedRandom extends Random {
      * @param bound the exclusive upper bound requested by the caller
      * @return the next scripted value
      * @throws IllegalStateException if the script is exhausted or the next value
-     *     does not fit the requested bound
+     * does not fit the requested bound
      */
     @Override
     public int nextInt(int bound) {

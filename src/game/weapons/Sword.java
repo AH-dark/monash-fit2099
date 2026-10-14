@@ -1,23 +1,18 @@
 package game.weapons;
 
+import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
-import edu.monash.fit2099.engine.positions.Location;
-import game.capabilities.Buyable;
-import game.capabilities.TradeResult;
-import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.positions.Exit;
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Ground;
+import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.weapons.Weapon;
 import game.actions.AttackAction;
-import game.capabilities.ActorAbility;
-import game.capabilities.Coatable;
-import game.coatings.Coating;
 import game.actions.CoatAction;
-import game.capabilities.CoatingSource;
-import edu.monash.fit2099.engine.positions.Ground;
-import game.capabilities.Chargeable;
+import game.capabilities.*;
 import game.coatings.ChargedGroundCoatingSource;
+import game.coatings.Coating;
 import game.statuses.Charged;
 
 import java.util.Objects;
