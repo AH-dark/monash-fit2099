@@ -76,21 +76,23 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('S', StrawberryCrop::new);
         groundCreator.registerGround('M', MelonCrop::new);
         groundCreator.registerGround('C', CauliflowerCrop::new);
-
+        groundCreator.registerGround('\'', StrawberrySeedling::new);
+        groundCreator.registerGround('v', StrawberrySprout::new);
+        groundCreator.registerGround('y', CauliflowerSprout::new);
+        groundCreator.registerGround('t', MelonSprout::new);
 
         List<String> farm = Arrays.asList(
-
-                "..P....T..",
-                "..C.S.....",
-                ".M.....P..",
-                "...T......",
-                // Both facilities are adjacent to the operating tile at (1,4).
-                "J.R.......",
-                ".P........",
-                ".......T.."
+                "..P....T,.",
+                "..C.S,',..",
+                ".My,,v.P..",
+                ".,,Tt,,...",
+                // Both facilities remain beside the operating tile at (1,4).
+                "J.R,.,,...",
+                ".P..,,....",
+                ".......T,."
         );
 
-        GameMap farmMap = new GameMap("Stack Queue Valley", groundCreator, farm);
+        GameMap farmMap = new PlantingGameMap("Stack Queue Valley", groundCreator, farm);
         this.addGameMap(farmMap);
 
         // The mines start as bare dirt. Every mining and travelling feature is placed
