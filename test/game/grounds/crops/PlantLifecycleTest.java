@@ -3,6 +3,7 @@ package game.grounds.crops;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.PlantBehaviour;
+import game.behaviours.PlantBehaviourResult;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
@@ -59,12 +60,12 @@ class PlantLifecycleTest {
 
         plant.register(2, (loc, age, random) -> {
             attempts.add("spread");
-            return Optional.of("Spread succeeded");
+            return Optional.of(PlantBehaviourResult.immediate("Spread succeeded"));
         });
 
         plant.register(1, (loc, age, random) -> {
             attempts.add("grow");
-            return Optional.of("Growth succeeded");
+            return Optional.of(PlantBehaviourResult.immediate("Growth succeeded"));
         });
 
         location.tick();
@@ -88,12 +89,12 @@ class PlantLifecycleTest {
 
         plant.register(2, (loc, age, random) -> {
             attempts.add("spread");
-            return Optional.of("Spreading succeeded");
+            return Optional.of(PlantBehaviourResult.immediate("Spreading succeeded"));
         });
 
         plant.register(3, (loc, age, random) -> {
             attempts.add("produce");
-            return Optional.of("Produced an item");
+            return Optional.of(PlantBehaviourResult.immediate("Produced an item"));
         });
 
         location.tick();
@@ -116,7 +117,7 @@ class PlantLifecycleTest {
             }
 
             successfulAges.add(age);
-            return Optional.of("Scheduled behaviour succeeded");
+            return Optional.of(PlantBehaviourResult.immediate("Scheduled behaviour succeeded"));
         });
 
         for (int turn = 0; turn < 11; turn++) {

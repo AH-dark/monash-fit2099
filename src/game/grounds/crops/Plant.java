@@ -3,6 +3,7 @@ package game.grounds.crops;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.PlantBehaviour;
+import game.behaviours.PlantBehaviourResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,11 +74,11 @@ public abstract class Plant extends Ground {
 
         for (List<PlantBehaviour> priorityGroup : behaviours.values()) {
             for (PlantBehaviour behaviour : priorityGroup) {
-                Optional<String> result =
+                Optional<PlantBehaviourResult> result =
                         behaviour.attempt(location, age, random);
 
                 if (result.isPresent()) {
-                    System.out.println(result.get());
+                    result.get().immediateMessage().ifPresent(System.out::println);
                     return;
                 }
             }

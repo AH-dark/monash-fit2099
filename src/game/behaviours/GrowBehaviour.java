@@ -52,7 +52,8 @@ public class GrowBehaviour implements PlantBehaviour {
      * @return a success message, or empty if growth does not occur
      */
     @Override
-    public Optional<String> attempt(Location location, int age, Random random) {
+    public Optional<PlantBehaviourResult> attempt(
+            Location location, int age, Random random) {
         if (age <= 0 || age % interval != 0) {
             return Optional.empty();
         }
@@ -66,8 +67,10 @@ public class GrowBehaviour implements PlantBehaviour {
 
         location.setGround(nextStage);
 
-        return Optional.of(previousStage + " at " + location
-                + " grows into " + nextStage + ".");
+        return Optional.of(PlantBehaviourResult.immediate(
+                previousStage + " at " + location
+                        + " grows into " + nextStage + "."
+        ));
     }
 }
 

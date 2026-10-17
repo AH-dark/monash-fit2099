@@ -61,7 +61,7 @@ class GrowBehaviourTest {
         GrowBehaviour growth = new GrowBehaviour(
                 5, 50, () -> new TestPlant("Sprout"));
 
-        Optional<String> result =
+        Optional<PlantBehaviourResult> result =
                 growth.attempt(location, 5, new FixedRollRandom(49));
 
         assertTrue(result.isPresent());

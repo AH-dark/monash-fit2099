@@ -22,5 +22,6 @@ public interface PlantBehaviour {
      * @return a description if the behaviour succeeded,
      *         or empty if nothing happened
      */
-    Optional<String> attempt(Location location, int age, Random random);
+    Optional<PlantBehaviourResult> attempt(
+            Location location, int age, Random random);
 }
