@@ -7,6 +7,7 @@ import game.capabilities.Buyable;
 import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawParsnip;
+import game.behaviours.ProduceBehaviour;
 
 import java.util.List;
 import java.util.Random;
@@ -36,6 +37,11 @@ public class ParsnipCrop extends WaterableCrop implements Buyable {
      */
     ParsnipCrop(Random random) {
         super('P', "Parsnip crop", random);
+
+        addBehaviour(1, new ProduceBehaviour(
+                15,
+                rng -> new RawParsnip()
+        ));
     }
 
     /**
