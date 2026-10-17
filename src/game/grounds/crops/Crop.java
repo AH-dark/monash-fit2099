@@ -7,6 +7,7 @@ import edu.monash.fit2099.engine.positions.Location;
 import game.actions.HarvestAction;
 import game.capabilities.FoodAbility;
 import game.capabilities.Harvestable;
+import game.capabilities.PlantableGround;
 import game.statuses.Revived;
 
 import java.util.ArrayList;
@@ -55,16 +56,17 @@ public abstract class Crop extends Ground implements Harvestable {
     }
 
     /**
-     * Plants a new crop on a random tile next to origin that does not already hold a crop.
+     * Plants a new crop on a random adjacent plantable ground tile.
      *
-     * @param origin the location to plant around (the merchant's location)
+     * @param origin the location to plant around
      * @param newCrop the crop to plant
-     * @return the location it was planted on, or null if every adjacent tile already holds a crop
+     * @return the planted location, or null if no plantable tile exists
      */
     protected Location plantNear(Location origin, Crop newCrop) {
         List<Location> free = new ArrayList<>(origin.getNearbyLocations(1));
-        // instanceof is the only way to ask "is this ground a crop" here
-        free.removeIf(tile -> tile.getGround() instanceof Crop);
+        // Only plant on terrain that explicitly supports planting.
+        free.removeIf(tile -> !(tile.getGround() instanceof PlantableGround));
+
         if (free.isEmpty()) {
             return null;
         }

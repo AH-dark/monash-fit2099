@@ -13,6 +13,7 @@ import game.items.tools.WateringCan;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
+import game.grounds.Soil;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -102,6 +103,11 @@ class TomatoCropTest {
     @Test
     void paidPurchasePlantsATomatoOnTheChosenNeighbourForFiveHundredCoins() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
+
+        for (Location tile : map.at(1, 1).getNearbyLocations(1)) {
+            tile.setGround(new Soil());
+        }
+
         TestFarmer farmer = new TestFarmer(20);
         TomatoCrop stock = new TomatoCrop(new FixedRandom(7, 1));
 
@@ -116,6 +122,11 @@ class TomatoCropTest {
     @Test
     void generousMerchantPlantsATomatoWithoutCharging() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
+
+        for (Location tile : map.at(1, 1).getNearbyLocations(1)) {
+            tile.setGround(new Soil());
+        }
+
         TestFarmer farmer = new TestFarmer(20);
         TomatoCrop stock = new TomatoCrop(new FixedRandom(0, 0));
 
