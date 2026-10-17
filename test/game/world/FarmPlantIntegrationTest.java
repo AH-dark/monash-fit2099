@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Random;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -206,5 +207,94 @@ class FarmPlantIntegrationTest {
                 .flatMap(location -> location.getItems().stream())
                 .filter(RawStrawberry.class::isInstance)
                 .count();
+    }
+
+    @Test
+    void farmCannotSchedulePlantingInTheMines() throws Exception {
+        InspectableWorld world = new InspectableWorld();
+        world.initialise();
+
+        PlantingGameMap farm = assertInstanceOf(
+                PlantingGameMap.class, world.maps().get(0));
+
+        GameMap mines = world.maps().get(1);
+
+        assertFalse(mines instanceof PlantingGameMap);
+
+        Location mineDestination = mines.at(4, 0);
+        mineDestination.setGround(new Soil());
+
+        // Soil alone is insufficient: it must belong to the farm map.
+        assertFalse(farm.canPlantAt(mineDestination));
+
+        assertFalse(farm.schedulePlant(
+                mineDestination, new StrawberrySeedling()));
+
+        assertInstanceOf(Soil.class, mineDestination.getGround());
+    }
+
+    @Test
+    void everyInitialPlantAgesExactlyOnceOnFirstFarmTurn()
+            throws Exception {
+
+        PlantingGameMap farm = createFarm();
+        List<Plant> initialPlants = new ArrayList<>();
+
+        for (int x : farm.getXRange()) {
+            for (int y : farm.getYRange()) {
+                if (farm.at(x, y).getGround() instanceof Plant plant) {
+                    initialPlants.add(plant);
+                    assertEquals(0, plant.getAge());
+                }
+            }
+        }
+
+        assertTrue(initialPlants.size() >= 9);
+
+        farm.tick();
+
+        // No original plant should skip a turn or age twice.
+        for (Plant plant : initialPlants) {
+            assertEquals(1, plant.getAge());
+        }
+    }
+
+    @Test
+    void everyInitiallySpreadingPlantHasAdjacentSoil()
+            throws Exception {
+
+        PlantingGameMap farm = createFarm();
+        int spreadingPlants = 0;
+
+        for (int x : farm.getXRange()) {
+            for (int y : farm.getYRange()) {
+                Location origin = farm.at(x, y);
+                Object ground = origin.getGround();
+
+                boolean canSpread =
+                        ground instanceof StrawberrySprout
+                                || ground instanceof MelonSprout
+                                || ground instanceof MelonCrop
+                                || ground instanceof TomatoCrop;
+
+                if (!canSpread) {
+                    continue;
+                }
+
+                spreadingPlants++;
+
+                boolean hasAvailableSoil = origin
+                        .getNearbyLocations(1)
+                        .stream()
+                        .anyMatch(farm::canPlantAt);
+
+                assertTrue(hasAvailableSoil,
+                        "No available Soil beside " + origin);
+            }
+        }
+
+        // Three Tomato Crops, one Strawberry Sprout,
+        // one Melon Sprout and one mature Melon Crop.
+        assertEquals(6, spreadingPlants);
     }
 }
