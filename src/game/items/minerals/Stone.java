@@ -1,19 +1,26 @@
 package game.items.minerals;
 
+import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
+import game.actions.PlaceAction;
+import game.capabilities.Placeable;
 import game.capabilities.Sellable;
 import game.capabilities.TradeResult;
 import game.grounds.Rock;
+import game.grounds.wards.StonePath;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 /**
- * Represents a stone that can be sold to a merchant.
+ * Represents a stone that can be sold to a merchant, or laid on bare ground as a
+ * stone path.
  */
-public class Stone extends Mineral implements Sellable {
+public class Stone extends Mineral implements Sellable, Placeable {
     private final Random random = new Random();
     private final int sellingPrice = 10;
 
@@ -57,6 +64,28 @@ public class Stone extends Mineral implements Sellable {
             return new TradeResult(sellingPrice, "The farmer sold a Stone and the Merchant built a Rock.");
         }
         return new TradeResult(sellingPrice, "The farmer sold a Stone.");
+    }
+
+    /**
+     * Lays the stone as a stone path.
+     *
+     * @return a new stone path
+     */
+    @Override
+    public Ground placedGround() {
+        return new StonePath();
+    }
+
+    /**
+     * Offers to lay the stone on each neighbouring patch of bare ground.
+     *
+     * @param owner the actor carrying the stone
+     * @param map the map the actor is on
+     * @return the available place actions
+     */
+    @Override
+    public ActionList allowableActions(Actor owner, GameMap map) {
+        return PlaceAction.around(this, owner, map);
     }
 
 }
