@@ -6,31 +6,47 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.items.potions.Potion;
 
+/**
+ * Represents an action in which an actor throws a potion at a target tile.
+ * The potion is removed from the actor's inventory and shatters on impact,
+ * applying its effect and triggering nearby splash reactions.
+ */
 public class SplashAction extends Action {
-    public SplashAction(Potion potion, Location location) {
-        super();
+    private final Potion potion;
+    private final Location targetLocation;
+
+    /**
+     * Constructor for SplashAction.
+     *
+     * @param potion the potion to throw
+     * @param targetLocation the tile to throw it at
+     */
+    public SplashAction(Potion potion, Location targetLocation) {
+        this.potion = potion;
+        this.targetLocation = targetLocation;
     }
 
     /**
-     * Perform the Action.
+     * Removes the potion from the thrower's inventory and applies splash effect at target location
      *
-     * @param actor The actor performing the action.
-     * @param map   The map the actor is on.
-     * @return a description of what happened (the result of the action being performed) that can be displayed to the user.
+     * @param actor the actor throwing the potion
+     * @param map   the map the actor is on
+     * @return a description of everything the splash did
      */
     @Override
     public String execute(Actor actor, GameMap map) {
-        return "";
+        actor.getInventory().remove(potion);
+        return actor + " throws a " + potion + ". " + potion.splash(targetLocation, actor);
     }
 
     /**
-     * Describe what action will be performed if this Action is chosen in the menu.
+     * Return a string that describes this throw in the menu.
      *
-     * @param actor The actor performing the action.
-     * @return the action description to be displayed on the menu
+     * @param actor the actor who would throw the potion
+     * @return the menu description for this splash action
      */
     @Override
     public String menuDescription(Actor actor) {
-        return "";
+        return actor + " throws " + potion + " at " + targetLocation;
     }
 }
