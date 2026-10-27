@@ -2,10 +2,14 @@ package game.items;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.CoatingSource;
+import game.capabilities.Splashable;
+import game.capabilities.Waterable;
 import game.coatings.Coating;
 import game.coatings.FireCoating;
+import game.items.potions.Potion;
 import game.statuses.Burning;
 
 /**
@@ -22,7 +26,7 @@ import game.statuses.Burning;
  * @author Haoran Qin
  * Modified by:
  */
-public class Fire extends Item implements CoatingSource {
+public class Fire extends Item implements CoatingSource, Splashable {
 
     private final int burnDamagePerTurn;
     private final int burnDuration;
@@ -84,5 +88,29 @@ public class Fire extends Item implements CoatingSource {
     @Override
     public Coating provideCoating() {
         return new FireCoating();
+    }
+
+    /**
+     * The current fire is put out when a potion splashes nearby. The splash also waters the ground
+     * beneath, exactly as watering would (e.g. Dirt becomes a Puddle).
+     *
+     * @param potion   the potion that shattered
+     * @param location where this Fire is burning
+     * @return a description of the reaction
+     */
+    @Override
+    public String onSplash(Potion potion, Location location) {
+        location.removeItem(this);
+        String result = "The Fire at " + location + " is put out";
+        Waterable waterable = location.getGround().asCapability(Waterable.class).orElse(null);
+        if (waterable != null) {
+            Ground before = location.getGround();
+            Ground after = waterable.wateredResult();
+            location.setGround(after);
+            if (after != before) {
+                return result + " and the " + before + " becomes " + after + ".";
+            }
+        }
+        return result + ".";
     }
 }
