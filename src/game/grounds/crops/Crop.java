@@ -7,6 +7,7 @@ import edu.monash.fit2099.engine.positions.Location;
 import game.actions.HarvestAction;
 import game.capabilities.FoodAbility;
 import game.capabilities.Harvestable;
+import game.statuses.Revived;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,5 +71,16 @@ public abstract class Crop extends Ground implements Harvestable {
         Location spot = free.get(random.nextInt(free.size()));
         spot.setGround(newCrop);
         return spot;
+    }
+
+    /**
+     * Rolls whether a newly produced item is rotten. A crop that is Revived
+     * never produces rotten produce while the status lasts.
+     *
+     * @param rottenChance the percentage chance (0-100) that the produce is rotten
+     * @return true if the produce should be rotten
+     */
+    protected boolean rollRotten(int rottenChance) {
+        return !hasStatus(Revived.class) && random.nextInt(100) < rottenChance;
     }
 }
