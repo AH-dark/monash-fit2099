@@ -11,6 +11,7 @@ import game.items.potions.SmokePotion;
 import game.weapons.Curse;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * A hostile Witch who lives in the mines.
@@ -63,6 +64,9 @@ public class Witch extends HostileCreature {
             getInventory().remove(item);
             here.addItem(item);
         }
-        return ". The Witch drops " + carried + ".";
+        String carriedString = carried.stream()
+                .map(Item::toString)
+                .collect(Collectors.joining(", "));
+        return ". The Witch drops " + carriedString + ".";
     }
 }
