@@ -36,6 +36,7 @@ public abstract class Potion extends Item {
      */
     protected Potion(String name, char displayChar) {
         super(name, displayChar);
+        this.makePortable();
     }
 
     /**
