@@ -13,6 +13,7 @@ import game.actors.animals.Cow;
 import game.actors.creatures.Bat;
 import game.actors.creatures.CaveGhost;
 import game.actors.creatures.Slime;
+import game.actors.creatures.Witch;
 import game.actors.creatures.mossback.Mossback;
 import game.grounds.*;
 import game.grounds.crops.*;
@@ -31,7 +32,6 @@ import java.util.List;
 
 /**
  * Configures the Stack Queue Valley world, map, and starting actors.
- * Created by:
  *
  * @author Haoran Qin
  * Modified by:
@@ -133,6 +133,7 @@ public class StackQueueValleyWorld extends World {
         minesMap.addActor(new Bat(), minesMap.at(8, 0));
         minesMap.addActor(new Slime(), minesMap.at(5, 5));
         minesMap.addActor(new CaveGhost(), minesMap.at(2, 1));
+        minesMap.addActor(new Witch(), minesMap.at(8, 3));
     }
 
     /**
