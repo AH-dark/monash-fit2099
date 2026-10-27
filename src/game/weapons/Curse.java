@@ -36,10 +36,7 @@ public class Curse extends CreatureIntrinsicWeapon {
         String result = super.attack(attacker, target, map);
 
         if (target.getStatistic(ActorStatistics.HEALTH) < healthBefore) {
-            for (Rotting existing : target.statusesOf(Rotting.class)) {
-                target.removeStatus(existing);
-            }
-            target.addStatus(new Rotting(ROTTING_TURNS));
+            Rotting.applyTo(target, ROTTING_TURNS);
             result += ", and " + target + " starts to rot";
         }
         return result;
