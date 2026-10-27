@@ -17,7 +17,7 @@ public class RevivingPotion extends Potion {
     /**
      * Constructor for a RevivingPotion.
      */
-    protected RevivingPotion() {
+    public RevivingPotion() {
         super("Reviving Potion", '+');
     }
 
