@@ -20,7 +20,7 @@ import game.coatings.MelonCoating;
  * @version 1.0
  * @since 2026-10-06
  */
-public class RawMelon extends Product implements CoatingSource {
+public class RawMelon extends CookableProduct implements CoatingSource {
     /**
      * Creates a raw melon.
      */

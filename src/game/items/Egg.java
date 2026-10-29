@@ -7,6 +7,7 @@ import edu.monash.fit2099.engine.positions.Location;
 import game.actors.Chicken;
 import game.capabilities.Sellable;
 import game.capabilities.TradeResult;
+import game.items.produce.CookableProduct;
 
 import java.util.List;
 import java.util.Random;
@@ -18,7 +19,7 @@ import java.util.Random;
  * @author Haoran Qin
  * Modified by:
  */
-public class Egg extends Item implements Sellable {
+public class Egg extends CookableProduct implements Sellable {
 
     private final Random random;
     private static final int sellingPrice = 40;
@@ -76,5 +77,10 @@ public class Egg extends Item implements Sellable {
             }
         }
         return new TradeResult(sellingPrice, "The farmer sold an Egg for " + sellingPrice + " coins.");
+    }
+
+    @Override
+    public String consume(Actor actor) {
+        return "";
     }
 }

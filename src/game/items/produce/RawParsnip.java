@@ -15,7 +15,7 @@ import game.capabilities.FarmerFood;
  * @author Haoran Qin
  * Modified by: Teresa Hung
  */
-public class RawParsnip extends Product implements FarmerFood {
+public class RawParsnip extends CookableProduct implements FarmerFood {
     /**
      * Creates a raw parsnip.
      */

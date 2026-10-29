@@ -1,0 +1,12 @@
+package game.items.produce;
+
+public class HarvestFeast extends Dish{
+    /***
+     * Constructor.
+     * @param name the name of this Item
+     * @param displayChar the character to use to represent this item if it is on the ground
+     */
+    public HarvestFeast(String name, char displayChar) {
+        super(name, displayChar);
+    }
+}
