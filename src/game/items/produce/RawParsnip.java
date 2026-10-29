@@ -7,6 +7,8 @@ import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.capabilities.FarmerFood;
+import game.capabilities.Ingredient;
+import game.capabilities.IngredientCategory;
 
 /**
  * A raw parsnip product.
@@ -15,7 +17,7 @@ import game.capabilities.FarmerFood;
  * @author Haoran Qin
  * Modified by: Teresa Hung
  */
-public class RawParsnip extends CookableProduct implements FarmerFood {
+public class RawParsnip extends CookableProduct implements FarmerFood, Ingredient {
     /**
      * Creates a raw parsnip.
      */
@@ -71,5 +73,15 @@ public class RawParsnip extends CookableProduct implements FarmerFood {
     @Override
     public ActionList allowableActions(Actor otherActor, Location location) {
         return feedActionsFor(otherActor, location);
+    }
+
+    @Override
+    public IngredientCategory getCategory() {
+        return null;
+    }
+
+    @Override
+    public void applyIngredientEffect(Location location) {
+
     }
 }

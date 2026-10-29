@@ -1,5 +1,7 @@
 package game.items.produce;
 
+import edu.monash.fit2099.engine.actors.Actor;
+
 public class Jam extends Dish{
     /***
      * Constructor.
@@ -8,5 +10,10 @@ public class Jam extends Dish{
      */
     public Jam(String name, char displayChar) {
         super(name, displayChar);
+    }
+
+    @Override
+    public String consume(Actor actor) {
+        return "";
     }
 }

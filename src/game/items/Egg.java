@@ -5,6 +5,8 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actors.Chicken;
+import game.capabilities.Ingredient;
+import game.capabilities.IngredientCategory;
 import game.capabilities.Sellable;
 import game.capabilities.TradeResult;
 import game.items.produce.CookableProduct;
@@ -19,7 +21,7 @@ import java.util.Random;
  * @author Haoran Qin
  * Modified by:
  */
-public class Egg extends CookableProduct implements Sellable {
+public class Egg extends CookableProduct implements Sellable, Ingredient {
 
     private final Random random;
     private static final int sellingPrice = 40;
@@ -82,5 +84,15 @@ public class Egg extends CookableProduct implements Sellable {
     @Override
     public String consume(Actor actor) {
         return "";
+    }
+
+    @Override
+    public IngredientCategory getCategory() {
+        return null;
+    }
+
+    @Override
+    public void applyIngredientEffect(Location location) {
+
     }
 }

@@ -6,6 +6,8 @@ import static edu.monash.fit2099.engine.statistics.StatisticOperations.INCREASE;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.CoatingSource;
+import game.capabilities.Ingredient;
+import game.capabilities.IngredientCategory;
 import game.coatings.Coating;
 import game.coatings.MelonCoating;
 
@@ -20,7 +22,7 @@ import game.coatings.MelonCoating;
  * @version 1.0
  * @since 2026-10-06
  */
-public class RawMelon extends CookableProduct implements CoatingSource {
+public class RawMelon extends CookableProduct implements CoatingSource, Ingredient {
     /**
      * Creates a raw melon.
      */
@@ -74,5 +76,15 @@ public class RawMelon extends CookableProduct implements CoatingSource {
                 return;
             }
         }
+    }
+
+    @Override
+    public IngredientCategory getCategory() {
+        return null;
+    }
+
+    @Override
+    public void applyIngredientEffect(Location location) {
+
     }
 }
