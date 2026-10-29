@@ -12,6 +12,7 @@ import game.behaviours.AttackBehaviour;
 import game.behaviours.WanderBehaviour;
 import game.capabilities.ActorAbility;
 import game.capabilities.AttackReactive;
+import game.statuses.Blinded;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -70,6 +71,9 @@ public abstract class HostileCreature extends Actor implements AttackReactive {
             this.unconscious(map);
             return new DoNothingAction();
         }
+
+        // Blinded HostileCreature not allowed to move
+        if (this.hasStatus(Blinded.class)) return new DoNothingAction();
 
         Location location = map.locationOf(this);
 

@@ -6,20 +6,22 @@ import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.BreakAction;
 import game.capabilities.Breakable;
+import game.capabilities.Splashable;
 import game.items.minerals.Stone;
+import game.items.potions.Potion;
 import game.travel.Destination;
 import game.travel.RandomAdjacentDestination;
 
 import java.util.Random;
 
 /**
- * A rock blocking the way through the mines, which can be broken with a pickaxe.
- * Created by:
+ * A rock blocking the way through the mines, which can be broken with a pickaxe
+ * or blown apart by a nearby potion splash.
  *
  * @author Haoran Qin
- * Modified by:
+ * Modified by: Yenn Hui Yan
  */
-public class Rock extends Ground implements Breakable {
+public class Rock extends Ground implements Breakable, Splashable {
     /**
      * Random source deciding whether breaking releases a shockwave.
      */
@@ -104,5 +106,37 @@ public class Rock extends Ground implements Breakable {
             }
         }
         return result;
+    }
+
+    /**
+     * Explodes when a potion splashes nearby: the Rock bursts into Dirt and two Stones,
+     * and the impact sets off any neighboring ground that reacts to splashes, so a
+     * line of rocks can blow open in a chain. The blast does no damage.
+     *
+     * @param potion   the potion that shattered
+     * @param location where this Rock is
+     * @return a description of the reaction
+     */
+    @Override
+    public String onSplash(Potion potion, Location location) {
+
+        if (location.getGround() != this) {
+            return "";   // already blown up earlier in the chain
+        }
+
+        location.setGround(new Dirt());
+        location.addItem(new Stone());
+        location.addItem(new Stone());
+        StringBuilder result = new StringBuilder("The Rock at " + location + " explodes into two Stones!");
+
+        for (Location tile : location.getNearbyLocations(1)) {
+            tile.getGround().asCapability(Splashable.class).ifPresent(neighbour -> {
+                String chained = neighbour.onSplash(potion, tile);
+                if (chained != null && !chained.isBlank()) {
+                    result.append(System.lineSeparator()).append(chained);
+                }
+            });
+        }
+        return result.toString();
     }
 }

@@ -23,6 +23,20 @@ public class Rotting extends TimedStatus {
     }
 
     /**
+     * Applies Rotting to an actor, replacing any Rotting it already has so it lasts
+     * the full duration again instead of stacking.
+     *
+     * @param actor    the actor to infect
+     * @param duration how many turns the Rotting lasts
+     */
+    public static void applyTo(Actor actor, int duration) {
+        for (Rotting existing : actor.statusesOf(Rotting.class)) {
+            actor.removeStatus(existing);
+        }
+        actor.addStatus(new Rotting(duration));
+    }
+
+    /**
      * Damages the holder by 1 HP.
      *
      * @param victim the actor holding this status

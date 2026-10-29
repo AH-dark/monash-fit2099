@@ -3,6 +3,7 @@ package game.grounds.crops;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.FoodAbility;
 import game.grounds.Dirt;
 import game.items.produce.RawStrawberry;
 
@@ -45,6 +46,7 @@ public class StrawberryCrop extends WaterableCrop {
      */
     public StrawberryCrop(Random random) {
         super('S', "Strawberry crop", random);
+        enableAbility(FoodAbility.CAN_ROT);
     }
 
     /**
@@ -136,6 +138,6 @@ public class StrawberryCrop extends WaterableCrop {
      * @return the new strawberry
      */
     private RawStrawberry newStrawberry() {
-        return new RawStrawberry(random.nextInt(100) < ROTTEN_CHANCE);
+        return new RawStrawberry(rollRotten(ROTTEN_CHANCE));
     }
 }
