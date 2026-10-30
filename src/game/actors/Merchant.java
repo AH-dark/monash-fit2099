@@ -14,6 +14,7 @@ import game.behaviours.WanderBehaviour;
 import game.capabilities.Sellable;
 import game.grounds.crops.ParsnipCrop;
 import game.grounds.crops.TomatoCrop;
+import game.items.WardKit;
 import game.weapons.Sword;
 
 import java.util.Map;
@@ -62,7 +63,8 @@ public class Merchant extends Actor {
      *
      * Returns the trading actions available to an adjacent actor.
      * Sellable items in the actor's inventory are offered for sale,
-     * while the Merchant offers parsnip crops, tomato crops, and swords for purchase.
+     * while the Merchant offers parsnip crops, tomato crops, swords, scarecrow kits
+     * and lightning rod kits for purchase.
      *
      * @param actor the actor interacting with the Merchant
      * @param direction the direction of the Merchant from the actor
@@ -84,6 +86,8 @@ public class Merchant extends Actor {
         actions.add(new BuyAction(new ParsnipCrop(), this));
         actions.add(new BuyAction(new TomatoCrop(), this));
         actions.add(new BuyAction(new Sword(), this));
+        actions.add(new BuyAction(WardKit.scarecrow(), this));
+        actions.add(new BuyAction(WardKit.lightningRod(), this));
         return actions;
     }
 }

@@ -61,16 +61,26 @@ public class GrowBehaviour implements PlantBehaviour {
         if (random.nextInt(100) >= successChance) {
             return Optional.empty();
         }
+        return Optional.of(grow(location));
+    }
+
+    /**
+     * Advances exactly one stage without checking age or rolling for success.
+     *
+     * @param location the plant's current location
+     * @return the stage transition and its message
+     */
+    public PlantBehaviourResult grow(Location location) {
 
         Ground previousStage = location.getGround();
         Plant nextStage = Objects.requireNonNull(nextStageFactory.get());
 
         location.setGround(nextStage);
 
-        return Optional.of(PlantBehaviourResult.immediate(
+        return PlantBehaviourResult.immediate(
                 previousStage + " at " + location
                         + " grows into " + nextStage + "."
-        ));
+        );
     }
 }
 

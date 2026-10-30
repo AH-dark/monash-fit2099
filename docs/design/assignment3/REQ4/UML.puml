@@ -1,0 +1,367 @@
+@startuml
+set separator none
+top to bottom direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam packageStyle rectangle
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam ArrowColor #202020
+skinparam classBorderColor #202020
+skinparam classBackgroundColor white
+skinparam packageBackgroundColor white
+hide circle
+hide empty members
+
+title REQ4 - Night Events: farm hazards, wards and the day-night clock
+
+frame "Day-night clock" as clockView {
+  package "edu.monash.fit2099.engine" as clockEngine #FFFFFF;line:Orange {
+    abstract class "positions.World" as clockWorld #EEEEEE {
+      # display: Display
+      # gameLoop(): void
+    }
+  }
+  package "game.world" as clockWorldPkg #FFFFFF;line:Gray {
+    class StackQueueValleyWorld #FFF0CC {
+      - dayNightCycle: DayNightCycle
+      + initialise(): void
+      # gameLoop(): void
+      - scheduleNightEvents(farmMap: GameMap): void
+    }
+  }
+  package "game.time" as timePkg #FFFFFF;line:SeaGreen {
+    enum DayPhase #E8F3FF {
+      DAY
+      DUSK
+      NIGHT
+      DAWN
+      + announcement(): String
+    }
+    interface TimeOfDay #E8F3FF {
+      + day(): int
+      + turnOfDay(): int
+      + phase(): DayPhase
+      + describe(): String
+    }
+    class FarmClock #E8F3FF {
+      - turnsPerDay: int
+      - phaseStarts: NavigableMap<Integer, DayPhase>
+      - day: int
+      - turnOfDay: int
+      + {static} standard(): FarmClock
+      + advance(): Optional<DayPhase>
+    }
+    interface DayPhaseListener #E8F3FF {
+      + onPhaseStart(phase: DayPhase, time: TimeOfDay): List<String>
+    }
+    class DayNightCycle #E8F3FF {
+      - clock: FarmClock
+      - listeners: List<DayPhaseListener>
+      + subscribe(listener: DayPhaseListener): void
+      + time(): TimeOfDay
+      + advance(): List<String>
+    }
+  }
+  clockWorld <|-- StackQueueValleyWorld
+  TimeOfDay <|.. FarmClock
+  StackQueueValleyWorld *-- "1" DayNightCycle
+  DayNightCycle *-- "1" FarmClock
+  DayNightCycle o-- "*" DayPhaseListener
+  DayPhaseListener ..> TimeOfDay
+  FarmClock --> DayPhase
+}
+
+frame "Night events" as eventView {
+  package "game.events" as eventsPkg #FFFFFF;line:Blue {
+    enum EventKind #E8F3FF {
+      CROWS
+      LIGHTNING
+      WEEDS
+      METEORITE
+    }
+    abstract class FarmEvent #E8F3FF {
+      - kind: EventKind
+      - wards: WardSurvey
+      # random: Random
+      + kind(): EventKind
+      + {abstract} forecast(): String
+      + unfold(map: GameMap): List<String>
+      # wards(): WardSurvey
+      # {abstract} chooseTargets(map: GameMap): List<Location>
+      # {abstract} strike(target: Location): String
+      # {abstract} quietOutcome(): String
+      # pickAtRandom(pool: List<Location>, count: int): List<Location>
+    }
+    class CrowRaid #E8F3FF
+    class LightningStrike #E8F3FF {
+      - flare: AreaShape
+    }
+    class WeedInvasion #E8F3FF
+    class MeteoriteImpact #E8F3FF {
+      - blast: AreaShape
+    }
+    class FairyBlessing <<planned: after REQ1 merge>> #FFFFFF;line.dashed {
+      advances nearby plants
+      one growth stage
+    }
+    class FarmEventScheduler #E8F3FF {
+      - farm: GameMap
+      - events: List<FarmEvent>
+      - eventChance: int
+      - tonight: FarmEvent
+      + onPhaseStart(phase: DayPhase, time: TimeOfDay): List<String>
+    }
+    interface HazardWard #E8F3FF {
+      + counters(kind: EventKind): boolean
+      + coverage(): AreaShape
+      + intercept(kind: EventKind, post: Location, target: Location): String
+    }
+    class WardSurvey #E8F3FF {
+      + guardFor(kind: EventKind, target: Location): Optional<GuardPost>
+      + isGuarded(kind: EventKind, target: Location): boolean
+    }
+    class GuardPost <<record>> #E8F3FF {
+      + ward: HazardWard
+      + post: Location
+      + intercept(kind: EventKind, target: Location): String
+    }
+  }
+  package "game.time" as eventTime #FFFFFF;line:SeaGreen {
+    interface "DayPhaseListener" as eventListener <<reference>> #EEEEEE
+  }
+  package "game.areas" as eventAreas #FFFFFF;line:MediumPurple {
+    abstract class "AreaShape" as eventShape <<reference>> #EEEEEE
+    class "MapCells" as eventCells <<reference>> #EEEEEE
+  }
+  FarmEvent <|-- CrowRaid
+  FarmEvent <|-- LightningStrike
+  FarmEvent <|-- WeedInvasion
+  FarmEvent <|-- MeteoriteImpact
+  FarmEvent <|-- FairyBlessing
+  eventListener <|.. FarmEventScheduler
+  FarmEventScheduler o-- "1..*" FarmEvent
+  FarmEvent --> "1" EventKind
+  FarmEvent --> "1" WardSurvey
+  WardSurvey ..> GuardPost : creates
+  WardSurvey ..> HazardWard : finds on map
+  GuardPost --> "1" HazardWard
+  HazardWard ..> EventKind
+  HazardWard ..> eventShape
+  LightningStrike --> eventShape
+  MeteoriteImpact --> eventShape
+  FarmEvent ..> eventCells : searches map
+  WardSurvey ..> eventCells : searches map
+}
+
+frame "Wards, placement and area shapes" as wardView {
+  package "edu.monash.fit2099.engine" as wardEngine #FFFFFF;line:Orange {
+    abstract class "positions.Ground" as wardGround #EEEEEE
+    abstract class "items.Item" as wardItem #EEEEEE
+    abstract class "actions.Action" as wardAction #EEEEEE
+  }
+  package "game.events" as wardEvents #FFFFFF;line:Blue {
+    interface "HazardWard" as wardContract <<reference>> #EEEEEE
+  }
+  package "game.areas" as areasPkg #FFFFFF;line:MediumPurple {
+    abstract class AreaShape #E8F3FF {
+      - radius: int
+      + covers(centre: Location, target: Location): boolean
+      + cells(centre: Location): List<Location>
+      # {abstract} within(dx: int, dy: int): boolean
+    }
+    class SquareArea #E8F3FF
+    class DiamondArea #E8F3FF
+    class CrossArea #E8F3FF
+    class MapCells <<utility>> #E8F3FF {
+      + {static} of(map: GameMap): List<Location>
+      + {static} isBare(location: Location): boolean
+      + {static} bareGround(map: GameMap): List<Location>
+    }
+  }
+  package "game.grounds.wards" as wardsPkg #FFFFFF;line:Blue {
+    class Scarecrow #E8F3FF {
+      - durability: int
+    }
+    class LightningRod #E8F3FF {
+      - discharge: AreaShape
+    }
+    class StonePath #E8F3FF {
+      + tick(location: Location): void
+    }
+  }
+  package "game.capabilities" as wardCaps #FFFFFF;line:Red {
+    interface Placeable #E8F3FF {
+      + placedGround(): Ground
+    }
+    interface "Buyable" as wardBuyable <<reference>> #EEEEEE
+    interface "Tillable" as wardTillable <<reference>> #EEEEEE
+    interface "Chargeable" as wardChargeable <<reference>> #EEEEEE
+    interface "CoatingSource" as wardCoatingSource <<reference>> #EEEEEE
+  }
+  package "game.items" as wardItems #FFFFFF;line:LightCoral {
+    class WardKit #E8F3FF {
+      - cost: int
+      - blueprint: Supplier<Ground>
+      + {static} scarecrow(): WardKit
+      + {static} lightningRod(): WardKit
+    }
+    class BatteryPack #E8F3FF
+  }
+  package "game.items.minerals" as wardMinerals #FFFFFF;line:LightCoral {
+    class Stone #FFF0CC {
+      + placedGround(): Ground
+    }
+  }
+  package "game.actions" as wardActions #FFFFFF;line:Gray {
+    class PlaceAction #E8F3FF {
+      - item: Item
+      - placeable: Placeable
+      - target: Location
+      + {static} around(item: Item & Placeable, owner: Actor, map: GameMap): ActionList
+    }
+    class "BuyAction" as wardBuyAction #EEEEEE
+  }
+  package "game.actors" as wardActors #FFFFFF;line:Gray {
+    class Merchant #FFF0CC
+  }
+  wardGround <|-- Scarecrow
+  wardGround <|-- LightningRod
+  wardGround <|-- StonePath
+  wardContract <|.. Scarecrow
+  wardContract <|.. LightningRod
+  wardContract <|.. StonePath
+  AreaShape <|-- SquareArea
+  AreaShape <|-- DiamondArea
+  AreaShape <|-- CrossArea
+  Scarecrow ..> SquareArea
+  LightningRod ..> DiamondArea
+  StonePath ..> CrossArea
+  LightningRod ..> BatteryPack : spawns
+  LightningRod ..> wardChargeable : charges
+  wardCoatingSource <|.. BatteryPack
+  wardItem <|-- WardKit
+  wardItem <|-- BatteryPack
+  wardAction <|-- PlaceAction
+  Placeable <|.. WardKit
+  Placeable <|.. Stone
+  wardBuyable <|.. WardKit
+  WardKit ..> PlaceAction : offers
+  Stone ..> PlaceAction : offers
+  Stone ..> StonePath : builds
+  PlaceAction --> "1" Placeable
+  PlaceAction ..> MapCells : target must be bare
+  MapCells ..> wardTillable : bare = tillable + empty
+  Merchant ..> wardBuyAction : offers
+  wardBuyAction ..> WardKit : sells
+}
+
+frame "What the events leave behind" as aftermathView {
+  package "edu.monash.fit2099.engine" as afterEngine #FFFFFF;line:Orange {
+    abstract class "actors.Actor" as afterActor #EEEEEE
+    abstract class "positions.Ground" as afterGround #EEEEEE
+    abstract class "actions.Action" as afterAction #EEEEEE
+    interface "behaviours.Behaviour" as afterBehaviour #EEEEEE
+  }
+  package "game.events" as afterEvents #FFFFFF;line:Blue {
+    class "CrowRaid" as afterCrowRaid <<reference>> #EEEEEE
+    class "LightningStrike" as afterLightning <<reference>> #EEEEEE
+    class "WeedInvasion" as afterWeeds <<reference>> #EEEEEE
+    class "MeteoriteImpact" as afterMeteor <<reference>> #EEEEEE
+    class "WardSurvey" as afterSurvey <<reference>> #EEEEEE
+  }
+  package "game.actors" as afterActors #FFFFFF;line:Gray {
+    class Crow #E8F3FF {
+      - turnsLeft: int
+      - behaviours: Map<Integer, Behaviour>
+    }
+  }
+  package "game.behaviours" as afterBehaviours #FFFFFF;line:Gray {
+    class RaidCropBehaviour #E8F3FF {
+      - wards: WardSurvey
+    }
+    class "WanderBehaviour" as afterWander #EEEEEE
+  }
+  package "game.actions" as afterActions #FFFFFF;line:Gray {
+    class PeckCropAction #E8F3FF {
+      - crop: Location
+    }
+    class FlyAwayAction #E8F3FF {
+      - bird: Actor
+    }
+    class "TillAction" as afterTill #EEEEEE
+    class "BreakAction" as afterBreak #EEEEEE
+  }
+  package "game.grounds" as afterGrounds #FFFFFF;line:Blue {
+    class Weed #E8F3FF {
+      - age: int
+      - wards: WardSurvey
+      + tick(location: Location): void
+    }
+    class Meteorite #E8F3FF
+    abstract class "crops.Crop" as afterCrop #EEEEEE
+  }
+  package "game.capabilities" as afterCaps #FFFFFF;line:Red {
+    interface Flammable #E8F3FF {
+      + ignite(location: Location): String
+    }
+    interface "Breakable" as afterBreakable #EEEEEE
+    interface "Chargeable" as afterChargeable #EEEEEE
+  }
+  package "game.items" as afterItems #FFFFFF;line:LightCoral {
+    class "Fire" as afterFire #FFF0CC {
+      + {static} wildfire(): Fire
+    }
+  }
+  package "game.items.minerals" as afterMinerals #FFFFFF;line:LightCoral {
+    class "CopperOre" as afterCopper #EEEEEE
+    class "Diamond" as afterDiamond #EEEEEE
+  }
+  afterActor <|-- Crow
+  afterBehaviour <|.. RaidCropBehaviour
+  afterAction <|-- PeckCropAction
+  afterAction <|-- FlyAwayAction
+  afterGround <|-- Weed
+  afterGround <|-- Meteorite
+  Flammable <|.. Weed
+  afterBreakable <|.. Meteorite
+  afterCrowRaid ..> Crow : spawns
+  afterWeeds ..> Weed : spawns
+  afterMeteor ..> Meteorite : spawns
+  afterMeteor ..> afterCrop : flattens
+  afterLightning ..> afterFire : spawns
+  afterLightning ..> Flammable : ignites connected
+  afterLightning ..> afterChargeable : charges
+  afterLightning ..> afterCrop : scorches
+  Crow *-- RaidCropBehaviour
+  Crow *-- afterWander
+  Crow ..> FlyAwayAction : offers / returns
+  RaidCropBehaviour --> "1" afterSurvey
+  RaidCropBehaviour ..> PeckCropAction : returns
+  PeckCropAction ..> afterCrop : eats
+  Weed --> "1" afterSurvey
+  Weed ..> afterTill : offers
+  Weed ..> afterFire : spawns when ignited
+  Meteorite ..> afterBreak : offers
+  Meteorite ..> afterCopper : drops
+  Meteorite ..> afterDiamond : may drop
+}
+
+' Hidden links stack the frames vertically instead of side by side.
+DayPhase -[hidden]down-> eventListener
+EventKind -[hidden]down-> wardEngine
+WardKit -[hidden]down-> afterEngine
+
+legend bottom left
+  Frames group related behaviour; package labels are Java package names.
+  Grey: engine, existing or reference type | Yellow: existing type revised for REQ4 | Blue: new REQ4 type
+  Dashed outline: planned type, implemented once REQ1 (plant growth) is merged
+  Solid line + hollow triangle: extends | Dashed line + hollow triangle: implements
+  Filled diamond: composition | Hollow diamond: aggregation | Solid arrow: stored reference
+  Dashed arrow: uses / creates | Reference nodes repeat a type shown in another frame.
+  Location, GameMap and Actor are the engine types of the same names.
+endlegend
+@enduml

@@ -21,3 +21,9 @@ Assignment 3 preparation:
   game.grounds.travel and game.world).
 - Configuring the JaCoCo coverage report and the coverage check in
   build.gradle, and documenting the development commands in README.md.
+
+Assignment 3 REQ4 (Night Events):
+
+- Discussing feature ideas based on Stardew Valley's overnight farm events.
+- Drafting the feature-proposal.md.
+- Writing the REQ4 unit tests.

@@ -36,7 +36,7 @@ class MerchantTest {
     }
 
     @Test
-    void offersParsnipTomatoAndSwordForSaleAndNothingToBuyFromAToolOnlyFarmer() throws Exception {
+    void offersCropsSwordAndWardKitsForSaleAndNothingToBuyFromAToolOnlyFarmer() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
         Farmer farmer = new Farmer("Bob");
         Merchant merchant = new Merchant();
@@ -45,14 +45,16 @@ class MerchantTest {
 
         ActionList actions = merchant.allowableActions(farmer, "East", map);
 
-        assertEquals(3, actions.size());
+        assertEquals(5, actions.size());
         assertTrue(descriptions(actions, SellAction.class, farmer).isEmpty(),
                 "Hoe, watering can and pickaxe are not sellable");
         List<String> offers = descriptions(actions, BuyAction.class, farmer);
-        assertEquals(3, offers.size());
+        assertEquals(5, offers.size());
         assertTrue(offers.stream().anyMatch(offer -> offer.contains("Parsnip")));
         assertTrue(offers.stream().anyMatch(offer -> offer.contains("Tomato")));
         assertTrue(offers.stream().anyMatch(offer -> offer.contains("Sword")));
+        assertTrue(offers.stream().anyMatch(offer -> offer.contains("Scarecrow kit")));
+        assertTrue(offers.stream().anyMatch(offer -> offer.contains("Lightning rod kit")));
     }
 
     @Test
@@ -72,7 +74,7 @@ class MerchantTest {
         assertEquals(3, sales.size());
         assertEquals(2, sales.stream().filter(sale -> sale.contains("Egg")).count());
         assertEquals(1, sales.stream().filter(sale -> sale.contains("Milk")).count());
-        assertEquals(3, descriptions(actions, BuyAction.class, farmer).size());
+        assertEquals(5, descriptions(actions, BuyAction.class, farmer).size());
     }
 
     @Test

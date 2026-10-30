@@ -27,6 +27,18 @@ import game.statuses.Burning;
  * Modified by:
  */
 public class Fire extends Item implements CoatingSource, Splashable {
+    /**
+     * How many turns a wildfire burns for.
+     */
+    public static final int WILDFIRE_LIFESPAN = 2;
+    /**
+     * The damage a wildfire's burn deals each turn.
+     */
+    public static final int WILDFIRE_BURN_DAMAGE = 5;
+    /**
+     * How many turns a wildfire's burn lasts on a victim.
+     */
+    public static final int WILDFIRE_BURN_DURATION = 3;
 
     private final int burnDamagePerTurn;
     private final int burnDuration;
@@ -44,6 +56,16 @@ public class Fire extends Item implements CoatingSource, Splashable {
         this.remainingLifespan = lifespan;
         this.burnDamagePerTurn = burnDamagePerTurn;
         this.burnDuration = burnDuration;
+    }
+
+    /**
+     * Creates a wildfire, the open fire that spreads across the farm: it burns for
+     * 2 turns, and anyone who walks through it burns for 3 turns at 5 damage per turn.
+     *
+     * @return a new wildfire
+     */
+    public static Fire wildfire() {
+        return new Fire(WILDFIRE_LIFESPAN, WILDFIRE_BURN_DAMAGE, WILDFIRE_BURN_DURATION);
     }
 
     /**
