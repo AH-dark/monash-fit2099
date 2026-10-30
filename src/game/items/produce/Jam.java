@@ -13,6 +13,9 @@ import edu.monash.fit2099.engine.statistics.StatisticOperations;
  */
 public class Jam extends Dish {
 
+    /**
+     * Amount of fruit used in the Jam
+     */
     private final int amountFruit;
 
     /***

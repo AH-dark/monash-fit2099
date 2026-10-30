@@ -26,7 +26,7 @@ public abstract class Dish extends Item implements Consumable {
     }
 
     /**
-     * Returns the action for consuming this carried dish
+     * Returns allowable actions for consuming dishes carried by the actor
      *
      * @param owner the actor carrying the dish
      * @param map the map containing the actor

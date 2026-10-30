@@ -23,7 +23,7 @@ import java.util.Random;
  * Created by:
  *
  * @author Haoran Qin
- * Modified by:
+ * Modified by: Teresa Hung
  */
 public class Egg extends CookableProduct implements Sellable, Ingredient {
 
@@ -134,6 +134,7 @@ public class Egg extends CookableProduct implements Sellable, Ingredient {
             }
         }
     }
+
     /**
      * Override the product allowableAction to avoid giving egg a consume action
      *
