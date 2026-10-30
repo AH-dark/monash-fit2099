@@ -78,11 +78,23 @@ public class RawParsnip extends CookableProduct implements FarmerFood, Ingredien
         return feedActionsFor(otherActor, location);
     }
 
+    /**
+     * Get the category of the item
+     *
+     * @return ingredient category
+     */
     @Override
     public IngredientCategory getCategory() {
         return IngredientCategory.VEGETABLE;
     }
 
+    /**
+     * When this ingredient is used in cooking,
+     *  checks if surrounding tiles are soil
+     *  If yes, plant new parsnip in one of the soil tile
+     *
+     * @param location the location of the cookingstation
+     */
     @Override
     public void applyIngredientEffect(Location location) {
         List<Location> plantableLocations = new ArrayList<>();

@@ -1,9 +1,12 @@
 package game.items;
 
 import edu.monash.fit2099.engine.GameEngineException;
+import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
+import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.actions.ConsumeAction;
 import game.actors.Chicken;
 import game.capabilities.Ingredient;
 import game.capabilities.IngredientCategory;
@@ -82,16 +85,34 @@ public class Egg extends CookableProduct implements Sellable, Ingredient {
         return new TradeResult(sellingPrice, "The farmer sold an Egg for " + sellingPrice + " coins.");
     }
 
+    /**
+     * Does nothing
+     *
+     * @param actor the actor consuming the parsnip
+     * @return the consumption success text
+     */
     @Override
     public String consume(Actor actor) {
-        return "";
+        return "It is raw";
     }
 
+    /**
+     * Get the category of the item
+     *
+     * @return ingredient category
+     */
     @Override
     public IngredientCategory getCategory() {
         return IngredientCategory.ANIMAL_PRODUCT;
     }
 
+    /**
+     * When this ingredient is used in cooking,
+     *  there's 25% chance of it hatching
+     *  and spawns a chicken in a empty nearby tiles
+     *
+     * @param location the location of the cookingstation
+     */
     @Override
     public void applyIngredientEffect(Location location) {
         if (random.nextInt(100) < 25) {
@@ -112,5 +133,16 @@ public class Egg extends CookableProduct implements Sellable, Ingredient {
                 }
             }
         }
+    }
+    /**
+     * Override the product allowableAction to avoid giving egg a consume action
+     *
+     * @param owner the actor carrying the product
+     * @param map the map containing the actor
+     * @return the available consume action
+     */
+    @Override
+    public ActionList allowableActions(Actor owner, GameMap map) {
+        return new ActionList();
     }
 }

@@ -20,7 +20,7 @@ import game.capabilities.Waterable;
 public class Dirt extends Ground implements Tillable, Waterable {
 
     /**
-     * Constructor.
+     * Constructor.Dirt
      */
     public Dirt() {
         super('.', "Dirt");

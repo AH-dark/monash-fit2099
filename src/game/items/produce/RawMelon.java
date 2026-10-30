@@ -80,11 +80,22 @@ public class RawMelon extends CookableProduct implements CoatingSource, Ingredie
         }
     }
 
+    /**
+     * Get the category of the item
+     *
+     * @return ingredient category
+     */
     @Override
     public IngredientCategory getCategory() {
         return IngredientCategory.FRUIT;
     }
 
+    /**
+     * When this ingredient is used in cooking,
+     *  there's 50% chance of it bursting and damaging all nearby actors 15 hp
+     *
+     * @param location the location of the cookingstation
+     */
     @Override
     public void applyIngredientEffect(Location location) {
         Random random = new Random();
