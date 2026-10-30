@@ -87,10 +87,10 @@ public class StackQueueValleyWorld extends World {
 
                 "..P....T..",
                 "..C.S.....",
-                ".M.....P..",
+                "KM.....P..",
                 "...T......",
                 // Both facilities are adjacent to the operating tile at (1,4).
-                "J.R.....K.",
+                "J.R.......",
                 ".P........",
                 ".......T.."
         );

@@ -6,10 +6,7 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
-import game.capabilities.FarmerFood;
-import game.capabilities.Ingredient;
-import game.capabilities.IngredientCategory;
-import game.capabilities.Plantable;
+import game.capabilities.*;
 import game.grounds.crops.ParsnipCrop;
 
 import java.util.ArrayList;
@@ -90,15 +87,13 @@ public class RawParsnip extends CookableProduct implements FarmerFood, Ingredien
     public void applyIngredientEffect(Location location) {
         List<Location> plantableLocations = new ArrayList<>();
         for (Location nearby : location.getNearbyLocations(1)) {
-            if (nearby.getGroundAs(Plantable.class) != null) {
+            if (nearby.getGround().hasAbility(GroundAbility.PLANTABLE)) {
                 plantableLocations.add(nearby);
             }
         }
         if (!plantableLocations.isEmpty()) {
             Random random = new Random();
-            Location plantLocation =
-                    plantableLocations.get(
-                            random.nextInt(plantableLocations.size()));
+            Location plantLocation = plantableLocations.get(random.nextInt(plantableLocations.size()));
             plantLocation.setGround(new ParsnipCrop());
         }
 

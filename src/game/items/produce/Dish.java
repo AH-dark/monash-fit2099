@@ -1,6 +1,10 @@
 package game.items.produce;
 
+import edu.monash.fit2099.engine.actions.ActionList;
+import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
+import edu.monash.fit2099.engine.positions.GameMap;
+import game.actions.ConsumeAction;
 import game.capabilities.Consumable;
 
 public abstract class Dish extends Item implements Consumable {
@@ -13,4 +17,10 @@ public abstract class Dish extends Item implements Consumable {
         super(name, displayChar);
         makePortable();
     }
+
+    @Override
+    public ActionList allowableActions(Actor owner, GameMap map) {
+        return new ActionList(new ConsumeAction(this, this));
+    }
 }
+

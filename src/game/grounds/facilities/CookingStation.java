@@ -35,7 +35,7 @@ public class CookingStation extends Ground {
         ActionList actions = new ActionList();
         if (!direction.isEmpty()) {
             for (Recipe recipe : recipes) {
-                actions.add(new CookingAction(recipe));
+                actions.add(new CookingAction(recipe, location));
             }
         }
         return actions;
