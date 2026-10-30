@@ -6,7 +6,7 @@ import game.areas.AreaShape;
 import game.areas.MapCells;
 import game.areas.SquareArea;
 import game.behaviours.PlantBehaviourResult;
-import game.grounds.crops.Plant;
+import game.capabilities.Growable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,14 +57,13 @@ public class FairyBlessing extends FarmEvent {
     }
 
     private boolean canGrowAt(Location cell) {
-        Plant plant = cell.getGroundAs(Plant.class);
-        return plant != null && plant.canGrow();
+        return cell.getGroundAs(Growable.class) != null;
     }
 
     @Override
     protected String strike(Location target) {
-        Plant plant = target.getGroundAs(Plant.class);
-        return "Fairy magic: " + plant.advanceGrowth(target)
+        Growable growable = target.getGroundAs(Growable.class);
+        return "Fairy magic: " + growable.advanceGrowth(target)
                 .flatMap(PlantBehaviourResult::immediateMessage).orElseThrow();
     }
 

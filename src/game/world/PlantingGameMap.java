@@ -71,7 +71,7 @@ public class PlantingGameMap extends GameMap
     private boolean hasPlantableGround(Location location) {
         return location != null
                 && location.map() == this
-                && location.getGround() instanceof PlantableGround;
+                && location.getGroundAs(PlantableGround.class) != null;
     }
 
     /**

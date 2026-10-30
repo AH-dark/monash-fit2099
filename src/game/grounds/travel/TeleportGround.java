@@ -4,7 +4,7 @@ import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
-import game.actions.TeleportAction;
+import game.capabilities.Teleportable;
 import game.travel.Destination;
 import game.travel.TravelEffect;
 
@@ -21,7 +21,7 @@ import java.util.List;
  * @author Haoran Qin
  * Modified by:
  */
-public abstract class TeleportGround extends Ground {
+public abstract class TeleportGround extends Ground implements Teleportable {
 
     private final List<Destination> destinations;
     private final List<TravelEffect> effects;
@@ -58,13 +58,10 @@ public abstract class TeleportGround extends Ground {
      */
     @Override
     public ActionList allowableActions(Actor actor, Location location, String direction) {
-        ActionList actions = new ActionList();
         if (direction == null || direction.isEmpty()) {
-            for (Destination destination : destinations) {
-                actions.add(new TeleportAction(destination, effects, verb));
-            }
+            return travelActions();
         }
-        return actions;
+        return new ActionList();
     }
 
     /**
@@ -72,7 +69,8 @@ public abstract class TeleportGround extends Ground {
      *
      * @return an unmodifiable list of destinations
      */
-    protected List<Destination> destinations() {
+    @Override
+    public List<Destination> destinations() {
         return destinations;
     }
 
@@ -81,7 +79,8 @@ public abstract class TeleportGround extends Ground {
      *
      * @return an unmodifiable list of travel effects
      */
-    protected List<TravelEffect> effects() {
+    @Override
+    public List<TravelEffect> effects() {
         return effects;
     }
 
@@ -90,7 +89,8 @@ public abstract class TeleportGround extends Ground {
      *
      * @return the third person verb phrase
      */
-    protected String verb() {
+    @Override
+    public String verb() {
         return verb;
     }
 }

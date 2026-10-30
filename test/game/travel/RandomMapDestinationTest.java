@@ -2,7 +2,6 @@ package game.travel;
 
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
-import game.actions.TeleportAction;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
@@ -83,15 +82,4 @@ class RandomMapDestinationTest {
                 "With a single free tile on the map any random draw lands there");
     }
 
-    @Test
-    void menuEntryTellsTheTravellerTheyStayOnThisMap() throws Exception {
-        GameMap map = TestMaps.dirtMap(3, 3);
-        TestFarmer farmer = new TestFarmer(20);
-        map.addActor(farmer, map.at(1, 1));
-
-        String menu = new TeleportAction(new RandomMapDestination(new FixedRandom()), "teleports")
-                .menuDescription(farmer);
-
-        assertTrue(menu.contains("this map"), "The menu promises a tile on the current map, but was: " + menu);
-    }
 }

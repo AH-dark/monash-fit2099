@@ -4,9 +4,10 @@ import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
-import game.actions.TeleportAction;
+import game.capabilities.Teleportable;
 import game.travel.Destination;
 import game.travel.RandomMapDestination;
+import game.travel.TravelEffect;
 import game.travel.UnreliableDestination;
 
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ import java.util.Random;
  * @author Haoran Qin
  * Modified by:
  */
-public class AlienDevice extends Item {
+public class AlienDevice extends Item implements Teleportable {
 
     private final List<Destination> destinations;
 
@@ -69,10 +70,36 @@ public class AlienDevice extends Item {
      */
     @Override
     public ActionList allowableActions(Actor owner, GameMap map) {
-        ActionList actions = new ActionList();
-        for (Destination destination : destinations) {
-            actions.add(new TeleportAction(destination, "teleports"));
-        }
-        return actions;
+        return travelActions();
+    }
+
+    /**
+     * Returns the destinations this device offers.
+     *
+     * @return an unmodifiable list of destinations
+     */
+    @Override
+    public List<Destination> destinations() {
+        return destinations;
+    }
+
+    /**
+     * Returns what happens to the owner along the way, which is nothing for this device.
+     *
+     * @return an empty list of travel effects
+     */
+    @Override
+    public List<TravelEffect> effects() {
+        return List.of();
+    }
+
+    /**
+     * Returns the verb phrase describing the journey.
+     *
+     * @return the third person verb phrase
+     */
+    @Override
+    public String verb() {
+        return "teleports";
     }
 }

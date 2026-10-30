@@ -3,6 +3,7 @@ package game.travel;
 import edu.monash.fit2099.engine.positions.GameMap;
 import game.actions.TeleportAction;
 import game.support.FixedRandom;
+import game.support.FixedTeleportable;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
@@ -72,7 +73,8 @@ class RandomAdjacentDestinationTest {
         map.addActor(farmer, map.at(0, 0));
         map.addActor(new TestFarmer(20), map.at(0, 1));
 
-        String result = new TeleportAction(new RandomAdjacentDestination(new FixedRandom()), "is thrown")
+        String result = new TeleportAction(
+                new FixedTeleportable("is thrown"), new RandomAdjacentDestination(new FixedRandom()))
                 .execute(farmer, map);
 
         assertSame(map.at(0, 0), map.locationOf(farmer));

@@ -26,10 +26,7 @@ public class MelonSprout extends YoungPlant {
      * @param random source for growth and spreading outcomes
      */
     public MelonSprout(Random random) {
-        super('t', "Melon sprout", random);
-
-        // Priority 1: 25% chance to grow every 15 turns.
-        addBehaviour(1, new GrowBehaviour(
+        super('t', "Melon sprout", random, new GrowBehaviour(
                 15,
                 25,
                 MelonCrop::new

@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.PlantBehaviour;
 import game.behaviours.PlantBehaviourResult;
+import game.capabilities.Growable;
 import game.support.FixedRandom;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
@@ -158,8 +159,8 @@ class PlantLifecycleTest {
         location.tick();
 
         assertTrue(seedling.advanceGrowth(location).isEmpty());
-        assertFalse(mature.canGrow());
-        assertTrue(mature.advanceGrowth(location).isEmpty());
+        assertNull(location.getGroundAs(Growable.class),
+                "A mature crop must not advertise the Growable capability");
         assertSame(mature, location.getGround());
         assertEquals(1, mature.getAge());
         assertTrue(location.getItems().isEmpty());

@@ -5,8 +5,8 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.items.ItemAbility;
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.FireHazard;
 import game.capabilities.FoodAbility;
-import game.items.Fire;
 import game.items.processing.ProcessedProduct;
 import game.items.produce.Product;
 import game.statuses.Charged;
@@ -74,14 +74,15 @@ public class CreatureSurroundings {
     }
 
     /**
-     * Detects live fire items without treating a concrete class as a capability.
+     * Detects active fire hazards through their shared capability.
      *
      * @param tile the tile to inspect
      * @return whether at least one fire remains
      */
     private static boolean hasFire(Location tile) {
         return tile.getItems().stream()
-                .anyMatch(item -> item instanceof Fire fire && fire.remainingLifespan() > 0);
+                .anyMatch(item -> item.asCapability(FireHazard.class)
+                        .map(FireHazard::isActive).orElse(false));
     }
 
     /**

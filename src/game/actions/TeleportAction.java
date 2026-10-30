@@ -4,10 +4,9 @@ import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.Teleportable;
 import game.travel.Destination;
 import game.travel.TravelEffect;
-
-import java.util.List;
 
 /**
  * Carries an actor to a destination, applying whatever the journey does to them.
@@ -23,31 +22,18 @@ import java.util.List;
  */
 public class TeleportAction extends Action {
 
+    private final Teleportable source;
     private final Destination destination;
-    private final List<TravelEffect> effects;
-    private final String verb;
 
     /**
-     * Constructor for a journey with no side effects.
+     * Constructor.
      *
+     * @param source the journey source offering this destination
      * @param destination where the actor is headed
-     * @param verb the third person verb phrase describing the journey
      */
-    public TeleportAction(Destination destination, String verb) {
-        this(destination, List.of(), verb);
-    }
-
-    /**
-     * Constructor for a journey with side effects.
-     *
-     * @param destination where the actor is headed
-     * @param effects what happens to the actor along the way
-     * @param verb the third person verb phrase describing the journey
-     */
-    public TeleportAction(Destination destination, List<TravelEffect> effects, String verb) {
+    public TeleportAction(Teleportable source, Destination destination) {
+        this.source = source;
         this.destination = destination;
-        this.effects = List.copyOf(effects);
-        this.verb = verb;
     }
 
     /**
@@ -72,8 +58,8 @@ public class TeleportAction extends Action {
 
         map.moveActor(actor, arrival);
 
-        StringBuilder result = new StringBuilder(actor + " " + verb + " to " + arrival + ".");
-        for (TravelEffect effect : effects) {
+        StringBuilder result = new StringBuilder(actor + " " + source.verb() + " to " + arrival + ".");
+        for (TravelEffect effect : source.effects()) {
             result.append(effect.apply(actor, origin, arrival));
         }
         return result.toString();
@@ -87,6 +73,6 @@ public class TeleportAction extends Action {
      */
     @Override
     public String menuDescription(Actor actor) {
-        return actor + " " + verb + " to " + destination.describe();
+        return actor + " " + source.verb() + " to " + destination.describe();
     }
 }

@@ -79,9 +79,8 @@ public class Merchant extends Actor {
             return actions;
         }
         for (Item item : actor.getInventory().getItems()) {
-            if (item instanceof Sellable sellable) {
-                actions.add(new SellAction(sellable, this));
-            }
+            item.asCapability(Sellable.class)
+                    .ifPresent(sellable -> actions.add(new SellAction(sellable, this)));
         }
         actions.add(new BuyAction(new ParsnipCrop(), this));
         actions.add(new BuyAction(new TomatoCrop(), this));
