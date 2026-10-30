@@ -6,6 +6,7 @@ import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.FoodAbility;
 import game.grounds.Dirt;
 import game.items.produce.RawStrawberry;
+import game.behaviours.ProduceBehaviour;
 
 import java.util.List;
 import java.util.Random;
@@ -47,6 +48,11 @@ public class StrawberryCrop extends WaterableCrop {
     public StrawberryCrop(Random random) {
         super('S', "Strawberry crop", random);
         enableAbility(FoodAbility.CAN_ROT);
+
+        addBehaviour(1, new ProduceBehaviour(
+                5,
+                rng -> new RawStrawberry(rollRotten(ROTTEN_CHANCE))
+        ));
     }
 
     /**

@@ -15,6 +15,7 @@ import game.items.tools.WateringCan;
 import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
+import game.grounds.Soil;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -162,6 +163,13 @@ class ParsnipCropTest {
         TestFarmer farmer = new TestFarmer(20);
         TomatoCrop existing = new TomatoCrop();
         map.at(0, 0).setGround(existing);
+
+        for (Location tile : map.at(1, 1).getNearbyLocations(1)) {
+            if (tile.getGround() instanceof Dirt) {
+                tile.setGround(new Soil());
+            }
+        }
+
         // free neighbours of (1,1) skip the tomato at (0,0), so index 0 is (0,1);
         // neighbours of (0,1) are (0,0),(0,2),(1,0),(1,1),(1,2)
         ParsnipCrop stock = new ParsnipCrop(new FixedRandom(0, 1, 1, 4));
@@ -200,6 +208,11 @@ class ParsnipCropTest {
         Merchant merchant = new Merchant();
         map.addActor(farmer, map.at(0, 0));
         map.addActor(merchant, map.at(1, 1));
+
+        for (Location tile : map.at(1, 1).getNearbyLocations(1)) {
+            tile.setGround(new Soil());
+        }
+
         int coinsBefore = farmer.getStatistic(ActorStatistics.MANA);
         ParsnipCrop stock = new ParsnipCrop(new FixedRandom(7, 0, 0, 0));
 

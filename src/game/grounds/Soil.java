@@ -1,6 +1,8 @@
 package game.grounds;
 
 import edu.monash.fit2099.engine.positions.Ground;
+import game.capabilities.PlantableGround;
+
 
 /**
  * A class that represents soil.
@@ -10,7 +12,7 @@ import edu.monash.fit2099.engine.positions.Ground;
  * Modified by:
  *
  */
-public class Soil extends Ground {
+public class Soil extends Ground implements PlantableGround {
 
     /**
      * Constructor.

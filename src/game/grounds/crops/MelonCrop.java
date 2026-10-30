@@ -7,6 +7,7 @@ import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.grounds.Dirt;
 import game.items.produce.RawMelon;
+import game.behaviours.SpreadBehaviour;
 
 import java.util.Random;
 
@@ -37,6 +38,13 @@ public class MelonCrop extends WaterableCrop {
      */
     MelonCrop(Random random) {
         super('M', "Melon", random);
+
+        // Mature melon crops spread a new sprout every 20 turns.
+        addBehaviour(1, new SpreadBehaviour(
+                20,
+                100,
+                MelonSprout::new
+        ));
     }
 
     /**
