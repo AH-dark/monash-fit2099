@@ -2,9 +2,8 @@ package game.items.produce;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.capabilities.Status;
-import game.capabilities.Consumable;
 
-public class Omelette extends Dish implements Consumable {
+public class Omelette extends Dish {
     /***
      * Constructor.Omelette
      */
