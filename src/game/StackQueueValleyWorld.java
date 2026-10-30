@@ -22,6 +22,7 @@ import game.grounds.crops.MelonCrop;
 import game.grounds.crops.ParsnipCrop;
 import game.grounds.crops.StrawberryCrop;
 import game.grounds.crops.TomatoCrop;
+import game.grounds.facilities.CookingStation;
 import game.grounds.facilities.DryingRack;
 import game.grounds.facilities.PreservesJar;
 import game.items.AlienDevice;
@@ -75,6 +76,7 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('T', TomatoCrop::new);
         groundCreator.registerGround('J', PreservesJar::new);
         groundCreator.registerGround('R', DryingRack::new);
+        groundCreator.registerGround('K', CookingStation::new);
         groundCreator.registerGround('S', StrawberryCrop::new);
         groundCreator.registerGround('M', MelonCrop::new);
         groundCreator.registerGround('C', CauliflowerCrop::new);
@@ -88,7 +90,7 @@ public class StackQueueValleyWorld extends World {
                 ".M.....P..",
                 "...T......",
                 // Both facilities are adjacent to the operating tile at (1,4).
-                "J.R.......",
+                "J.R.....K.",
                 ".P........",
                 ".......T.."
         );
