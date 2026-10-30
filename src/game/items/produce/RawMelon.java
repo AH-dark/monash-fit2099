@@ -11,6 +11,8 @@ import game.capabilities.IngredientCategory;
 import game.coatings.Coating;
 import game.coatings.MelonCoating;
 
+import java.util.Random;
+
 /**
  * A harvested raw melon that can be consumed or used as a coating source.
  *
@@ -80,11 +82,19 @@ public class RawMelon extends CookableProduct implements CoatingSource, Ingredie
 
     @Override
     public IngredientCategory getCategory() {
-        return null;
+        return IngredientCategory.FRUIT;
     }
 
     @Override
     public void applyIngredientEffect(Location location) {
-
+        Random random = new Random();
+        if (random.nextInt(100) < 50) {
+            for (Location nearby : location.getNearbyLocations(1)) {
+                //around the cooking station, dmg actor by 15 (burst effect)
+                if (nearby.containsAnActor()) {
+                    nearby.getActor().hurt(15);
+                }
+            }
+        }
     }
 }

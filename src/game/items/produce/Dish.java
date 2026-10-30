@@ -11,5 +11,6 @@ public abstract class Dish extends Item implements Consumable {
      */
     public Dish(String name, char displayChar) {
         super(name, displayChar);
+        makePortable();
     }
 }

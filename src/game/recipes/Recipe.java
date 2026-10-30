@@ -1,5 +1,8 @@
 package game.recipes;
 
+import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.positions.GameMap;
+
 public abstract class Recipe {
     private final String name;
 
@@ -10,4 +13,6 @@ public abstract class Recipe {
     public String getName() {
         return name;
     }
+
+    public abstract String cook(Actor actor, GameMap map);
 }

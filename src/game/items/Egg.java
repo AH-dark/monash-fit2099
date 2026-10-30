@@ -88,7 +88,7 @@ public class Egg extends CookableProduct implements Sellable, Ingredient {
 
     @Override
     public IngredientCategory getCategory() {
-        return null;
+        return IngredientCategory.ANIMAL_PRODUCT;
     }
 
     @Override
