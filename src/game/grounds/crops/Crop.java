@@ -2,11 +2,12 @@ package game.grounds.crops;
 
 import edu.monash.fit2099.engine.actions.ActionList;
 import edu.monash.fit2099.engine.actors.Actor;
-import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.HarvestAction;
 import game.capabilities.FoodAbility;
 import game.capabilities.Harvestable;
+import game.capabilities.PlantableGround;
+import game.statuses.Revived;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,11 +20,7 @@ import java.util.Random;
  * @author Haoran Qin
  * Modified by:
  */
-public abstract class Crop extends Ground implements Harvestable {
-    /**
-     * Random source used by crop-specific harvest behavior.
-     */
-    protected final Random random;
+public abstract class Crop extends Plant implements Harvestable {
 
     /**
      * Constructor using an injectable random source.
@@ -33,8 +30,7 @@ public abstract class Crop extends Ground implements Harvestable {
      * @param random the random source
      */
     protected Crop(char displayChar, String name, Random random) {
-        super(displayChar, name);
-        this.random = random;
+        super(displayChar, name, random);
         this.enableAbility(FoodAbility.CANT_CONVERT);
     }
 
@@ -54,21 +50,33 @@ public abstract class Crop extends Ground implements Harvestable {
     }
 
     /**
-     * Plants a new crop on a random tile next to origin that does not already hold a crop.
+     * Plants a new crop on a random adjacent plantable ground tile.
      *
-     * @param origin the location to plant around (the merchant's location)
+     * @param origin the location to plant around
      * @param newCrop the crop to plant
-     * @return the location it was planted on, or null if every adjacent tile already holds a crop
+     * @return the planted location, or null if no plantable tile exists
      */
     protected Location plantNear(Location origin, Crop newCrop) {
         List<Location> free = new ArrayList<>(origin.getNearbyLocations(1));
-        // instanceof is the only way to ask "is this ground a crop" here
-        free.removeIf(tile -> tile.getGround() instanceof Crop);
+        // Only plant on terrain that explicitly supports planting.
+        free.removeIf(tile -> !(tile.getGround() instanceof PlantableGround));
+
         if (free.isEmpty()) {
             return null;
         }
         Location spot = free.get(random.nextInt(free.size()));
         spot.setGround(newCrop);
         return spot;
+    }
+
+    /**
+     * Rolls whether a newly produced item is rotten. A crop that is Revived
+     * never produces rotten produce while the status lasts.
+     *
+     * @param rottenChance the percentage chance (0-100) that the produce is rotten
+     * @return true if the produce should be rotten
+     */
+    protected boolean rollRotten(int rottenChance) {
+        return !hasStatus(Revived.class) && random.nextInt(100) < rottenChance;
     }
 }

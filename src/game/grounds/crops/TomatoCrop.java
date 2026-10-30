@@ -8,6 +8,8 @@ import game.capabilities.Buyable;
 import game.capabilities.TradeResult;
 import game.grounds.Dirt;
 import game.items.produce.RawTomato;
+import game.behaviours.ProduceBehaviour;
+import game.behaviours.SpreadBehaviour;
 
 import java.util.Random;
 
@@ -36,6 +38,19 @@ public class TomatoCrop extends Crop implements Buyable {
      */
     TomatoCrop(Random random) {
         super('T', "Tomato crop", random);
+
+        // Priority 1: Produce one tomato every 7 turns.
+        addBehaviour(1, new ProduceBehaviour(
+                7,
+                rng -> new RawTomato()
+        ));
+
+        // Priority 2: 10% chance to spread every 20 turns.
+        addBehaviour(2, new SpreadBehaviour(
+                20,
+                10,
+                TomatoCrop::new
+        ));
     }
 
     /**

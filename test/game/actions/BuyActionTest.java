@@ -13,6 +13,7 @@ import game.capabilities.TradeResult;
 import game.grounds.crops.ParsnipCrop;
 import game.items.produce.RawParsnip;
 import game.support.TestMaps;
+import game.grounds.Soil;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -75,6 +76,10 @@ class BuyActionTest {
     @Test
     void buyingAParsnipCropPlantsItBesideTheMerchantWithThreeParsnipsAndCosts250() throws Exception {
         setUpTrade(10000);
+
+        for (Location tile : map.at(2, 2).getNearbyLocations(1)) {
+            tile.setGround(new Soil());
+        }
 
         String result = new BuyAction(new ParsnipCrop(), merchant).execute(farmer, map);
 

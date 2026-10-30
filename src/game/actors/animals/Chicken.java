@@ -2,8 +2,11 @@ package game.actors.animals;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.Splashable;
+import game.items.potions.Potion;
 import game.items.produce.Egg;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -12,9 +15,9 @@ import java.util.Random;
  * Created by:
  *
  * @author Haoran Qin
- * Modified by:
+ * Modified by: Yenn Hui Yan
  */
-public class Chicken extends Animal {
+public class Chicken extends Animal implements Splashable {
     /**
      * Random number generator used for feed effects.
      */
@@ -54,5 +57,42 @@ public class Chicken extends Animal {
             nearby.get(this.random.nextInt(nearby.size())).addItem(new Egg());
         }
         return "The Chicken clucks and an Egg drops nearby.";
+    }
+
+    /**
+     * Panics when a potion splashes nearby (1 tile): lays one or two Eggs on random adjacent
+     * tiles it could walk on (or under itself if there are none), then flees to a
+     * random free adjacent tile if there is one.
+     *
+     * @param potion   the potion that splashed
+     * @param location where this Chicken is
+     * @return a description of the reaction
+     */
+    @Override
+    public String onSplash(Potion potion, Location location) {
+        List<Location> walkable = new ArrayList<>();
+        List<Location> free = new ArrayList<>();
+        for (Location tile : location.getNearbyLocations(1)) {
+            if (tile.getGround().canActorEnter(this)) {
+                walkable.add(tile);
+            }
+            if (tile.canActorEnter(this)) {
+                free.add(tile);
+            }
+        }
+
+        int eggs = 1 + this.random.nextInt(2);
+        for (int i = 0; i < eggs; i++) {
+            Location spot = walkable.isEmpty() ? location : walkable.get(this.random.nextInt(walkable.size()));
+            spot.addItem(new Egg());
+        }
+
+        String result = this + " at " + location + " panics and lays " + eggs + " egg(s)";
+        if (free.isEmpty()) {
+            return result + ", but has nowhere to run.";
+        }
+        Location escape = free.get(this.random.nextInt(free.size()));
+        location.map().moveActor(this, escape);
+        return result + " and flees to " + escape + ".";
     }
 }
