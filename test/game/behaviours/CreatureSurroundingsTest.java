@@ -67,6 +67,23 @@ class CreatureSurroundingsTest {
     }
 
     @Test
+    void safetyIgnoresSpentFiresButNotAnotherActiveFireOnTheSameTile() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        var tile = map.at(0, 0);
+        tile.addItem(new Hoe());
+        tile.addItem(new Fire(0, 5, 3));
+        assertTrue(CreatureSurroundings.isSafe(tile));
+
+        Fire active = new Fire(1, 5, 3);
+        tile.addItem(active);
+        assertFalse(CreatureSurroundings.isSafe(tile));
+
+        active.tick(tile);
+
+        assertTrue(CreatureSurroundings.isSafe(tile));
+    }
+
+    @Test
     void retreatRequiresThreatDroppableInventoryAndAnExit() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
         Farmer creature = new Farmer("Observer");

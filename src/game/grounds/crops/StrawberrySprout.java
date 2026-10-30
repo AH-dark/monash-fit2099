@@ -26,10 +26,7 @@ public class StrawberrySprout extends YoungPlant {
      * @param random source for growth and spreading
      */
     public StrawberrySprout(Random random) {
-        super('v', "Strawberry sprout", random);
-
-        // Priority 1: 50% chance to grow every 10 turns.
-        addBehaviour(1, new GrowBehaviour(
+        super('v', "Strawberry sprout", random, new GrowBehaviour(
                 10,
                 50,
                 StrawberryCrop::new

@@ -25,10 +25,7 @@ public class CauliflowerSprout extends YoungPlant {
      * @param random source for growth probability
      */
     public CauliflowerSprout(Random random) {
-        super('y', "Cauliflower sprout", random);
-
-        // 25% chance to grow every 15 turns.
-        addBehaviour(1, new GrowBehaviour(
+        super('y', "Cauliflower sprout", random, new GrowBehaviour(
                 15,
                 25,
                 CauliflowerCrop::new

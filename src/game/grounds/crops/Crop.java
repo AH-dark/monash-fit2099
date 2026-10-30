@@ -59,7 +59,7 @@ public abstract class Crop extends Plant implements Harvestable {
     protected Location plantNear(Location origin, Crop newCrop) {
         List<Location> free = new ArrayList<>(origin.getNearbyLocations(1));
         // Only plant on terrain that explicitly supports planting.
-        free.removeIf(tile -> !(tile.getGround() instanceof PlantableGround));
+        free.removeIf(tile -> tile.getGroundAs(PlantableGround.class) == null);
 
         if (free.isEmpty()) {
             return null;

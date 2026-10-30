@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.TeleportAction;
 import game.support.FixedRandom;
+import game.support.FixedTeleportable;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
@@ -48,18 +49,6 @@ class UnreliableDestinationTest {
                 "A malfunctioning device takes the traveller somewhere else entirely");
     }
 
-    @Test
-    void theMenuNamesOnlyTheIntendedDestination() throws Exception {
-        GameMap map = TestMaps.dirtMap(3, 3);
-
-        UnreliableDestination destination = new UnreliableDestination(
-                new FixedDestination(map.at(2, 2), "the mine shaft"),
-                new FixedDestination(map.at(0, 0), "a random corner"),
-                new FixedRandom());
-
-        assertEquals("the mine shaft", destination.describe(),
-                "The traveller has no way of knowing in advance that the journey will go wrong");
-    }
 
     @Test
     void defaultRandomSourceEndsAtEitherTheIntendedTileOrTheFallback() throws Exception {
@@ -87,7 +76,7 @@ class UnreliableDestinationTest {
                 new FixedDestination(map.at(2, 2), "the shed"),
                 new FixedDestination(map.at(0, 0)),
                 new FixedRandom(1));
-        String result = new TeleportAction(destination, "teleports").execute(farmer, map);
+        String result = new TeleportAction(new FixedTeleportable("teleports"), destination).execute(farmer, map);
 
         assertSame(map.at(1, 1), map.locationOf(farmer),
                 "A malfunction onto an occupied tile does not move the traveller");

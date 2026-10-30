@@ -19,10 +19,11 @@ import java.util.Objects;
  *
  * <p>Structures only go on bare ground (see {@link MapCells#isBare(Location)}), so they
  * are never built over crops, facilities, ladders or other structures.
+ *
+ * @param <T> an item that can be placed
  */
-public class PlaceAction extends Action {
-    private final Item item;
-    private final Placeable placeable;
+public class PlaceAction<T extends Item & Placeable> extends Action {
+    private final T item;
     private final Location target;
     private final String direction;
 
@@ -32,11 +33,9 @@ public class PlaceAction extends Action {
      * @param item the carried item to place
      * @param target the tile to build on
      * @param direction the direction of the tile from the actor
-     * @param <T> an item that can be placed
      */
-    public <T extends Item & Placeable> PlaceAction(T item, Location target, String direction) {
+    public PlaceAction(T item, Location target, String direction) {
         this.item = Objects.requireNonNull(item);
-        this.placeable = item;
         this.target = Objects.requireNonNull(target);
         this.direction = Objects.requireNonNull(direction);
     }
@@ -58,7 +57,7 @@ public class PlaceAction extends Action {
         }
         for (Exit exit : here.getExits()) {
             if (MapCells.isBare(exit.getDestination())) {
-                actions.add(new PlaceAction(item, exit.getDestination(), exit.getName()));
+                actions.add(new PlaceAction<>(item, exit.getDestination(), exit.getName()));
             }
         }
         return actions;
@@ -78,7 +77,7 @@ public class PlaceAction extends Action {
             return actor + " cannot place the " + item + " on the " + target.getGround()
                     + " at " + target + ".";
         }
-        Ground structure = placeable.placedGround();
+        Ground structure = item.placedGround();
         target.setGround(structure);
         actor.getInventory().remove(item);
         return actor + " sets up a " + structure + " at " + target + ".";

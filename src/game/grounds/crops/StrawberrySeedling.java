@@ -24,9 +24,7 @@ public class StrawberrySeedling extends YoungPlant {
      * @param random source for growth probability
      */
     public StrawberrySeedling(Random random) {
-        super('\'', "Strawberry seedling", random);
-
-        addBehaviour(1, new GrowBehaviour(
+        super('\'', "Strawberry seedling", random, new GrowBehaviour(
                 5,
                 50,
                 StrawberrySprout::new

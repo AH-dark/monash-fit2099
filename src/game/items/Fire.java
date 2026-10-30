@@ -5,6 +5,7 @@ import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.CoatingSource;
+import game.capabilities.FireHazard;
 import game.capabilities.Splashable;
 import game.capabilities.Waterable;
 import game.coatings.Coating;
@@ -26,7 +27,7 @@ import game.statuses.Burning;
  * @author Haoran Qin
  * Modified by:
  */
-public class Fire extends Item implements CoatingSource, Splashable {
+public class Fire extends Item implements CoatingSource, Splashable, FireHazard {
     /**
      * How many turns a wildfire burns for.
      */
@@ -75,6 +76,11 @@ public class Fire extends Item implements CoatingSource, Splashable {
      */
     public int remainingLifespan() {
         return remainingLifespan;
+    }
+
+    @Override
+    public boolean isActive() {
+        return remainingLifespan > 0;
     }
 
     /**

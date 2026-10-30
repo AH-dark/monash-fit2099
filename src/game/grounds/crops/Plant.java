@@ -2,7 +2,6 @@ package game.grounds.crops;
 
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
-import game.behaviours.GrowBehaviour;
 import game.behaviours.PlantBehaviour;
 import game.behaviours.PlantBehaviourResult;
 
@@ -60,40 +59,6 @@ public abstract class Plant extends Ground {
      */
     public final int getAge() {
         return age;
-    }
-
-    /**
-     * Checks whether this plant has a further growth stage.
-     *
-     * @return true if a growth behaviour is registered
-     */
-    public final boolean canGrow() {
-        return growthBehaviour() != null;
-    }
-
-    /**
-     * Advances one stage without ageing, producing, or spreading.
-     *
-     * @param location the location that must still contain this plant
-     * @return the transition, or empty for a mature or replaced plant
-     */
-    public final Optional<PlantBehaviourResult> advanceGrowth(Location location) {
-        GrowBehaviour growth = growthBehaviour();
-        if (location.getGround() != this || growth == null) {
-            return Optional.empty();
-        }
-        return Optional.of(growth.grow(location));
-    }
-
-    private GrowBehaviour growthBehaviour() {
-        for (List<PlantBehaviour> priorityGroup : behaviours.values()) {
-            for (PlantBehaviour behaviour : priorityGroup) {
-                if (behaviour instanceof GrowBehaviour growth) {
-                    return growth;
-                }
-            }
-        }
-        return null;
     }
 
     /**

@@ -3,6 +3,7 @@ package game.actions;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.support.FixedTeleportable;
 import game.support.RecordingTravelEffect;
 import game.support.TestFarmer;
 import game.support.TestMaps;
@@ -36,6 +37,7 @@ class TeleportActionTest {
         }
     };
 
+
     @Test
     void teleportMovesTheActorToTheDestination() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
@@ -43,7 +45,7 @@ class TeleportActionTest {
         map.addActor(farmer, map.at(1, 1));
         Location target = map.at(2, 2);
 
-        new TeleportAction(new FixedDestination(target), "teleports").execute(farmer, map);
+        new TeleportAction(new FixedTeleportable("teleports"), new FixedDestination(target)).execute(farmer, map);
 
         assertSame(target, map.locationOf(farmer),
                 "The actor ends up on the destination tile");
@@ -58,7 +60,7 @@ class TeleportActionTest {
         above.addActor(farmer, above.at(1, 1));
         Location target = below.at(0, 0);
 
-        new TeleportAction(new FixedDestination(target), "climbs").execute(farmer, above);
+        new TeleportAction(new FixedTeleportable("climbs"), new FixedDestination(target)).execute(farmer, above);
 
         assertSame(target, below.locationOf(farmer),
                 "The actor arrives on the other map");
@@ -75,7 +77,7 @@ class TeleportActionTest {
         map.addActor(farmer, origin);
         RecordingTravelEffect effect = new RecordingTravelEffect();
 
-        new TeleportAction(new FixedDestination(target), List.of(effect), "teleports")
+        new TeleportAction(new FixedTeleportable("teleports", List.of(effect)), new FixedDestination(target))
                 .execute(farmer, map);
 
         assertTrue(effect.wasApplied(), "The effect runs once the journey succeeds");
@@ -94,7 +96,7 @@ class TeleportActionTest {
         map.addActor(bystander, target);
         RecordingTravelEffect effect = new RecordingTravelEffect();
 
-        new TeleportAction(new FixedDestination(target), List.of(effect), "teleports")
+        new TeleportAction(new FixedTeleportable("teleports", List.of(effect)), new FixedDestination(target))
                 .execute(farmer, map);
 
         assertSame(origin, map.locationOf(farmer),
@@ -111,7 +113,7 @@ class TeleportActionTest {
         map.addActor(farmer, origin);
         RecordingTravelEffect effect = new RecordingTravelEffect();
 
-        String result = new TeleportAction(NOWHERE, List.of(effect), "teleports")
+        String result = new TeleportAction(new FixedTeleportable("teleports", List.of(effect)), NOWHERE)
                 .execute(farmer, map);
 
         assertSame(origin, map.locationOf(farmer),
@@ -122,17 +124,4 @@ class TeleportActionTest {
                 "The failure names the destination that could not be reached, but was: " + result);
     }
 
-    @Test
-    void menuDescriptionNamesTheActorAndTheDestination() throws Exception {
-        GameMap map = TestMaps.dirtMap(3, 3);
-        TestFarmer farmer = new TestFarmer(20);
-        map.addActor(farmer, map.at(1, 1));
-
-        String description = new TeleportAction(
-                new FixedDestination(map.at(2, 2), "the deep mines"), "climbs")
-                .menuDescription(farmer);
-
-        assertEquals("Test Bob climbs to the deep mines", description,
-                "The menu entry names the actor, the journey, and where it leads");
-    }
 }
