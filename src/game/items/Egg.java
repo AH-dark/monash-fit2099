@@ -11,6 +11,7 @@ import game.capabilities.Sellable;
 import game.capabilities.TradeResult;
 import game.items.produce.CookableProduct;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -93,6 +94,23 @@ public class Egg extends CookableProduct implements Sellable, Ingredient {
 
     @Override
     public void applyIngredientEffect(Location location) {
-
+        if (random.nextInt(100) < 25) {
+            Chicken chicken = new Chicken();
+            List<Location> hatchableLocations = new ArrayList<>();
+            for (Location nearby : location.getNearbyLocations(1)) {
+                if (!nearby.containsAnActor() && nearby.canActorEnter(chicken)) {
+                    hatchableLocations.add(nearby);
+                }
+            }
+            if (!hatchableLocations.isEmpty()) {
+                Location hatchLocation =
+                        hatchableLocations.get(random.nextInt(hatchableLocations.size()));
+                try {
+                    hatchLocation.addActor(chicken);
+                } catch (GameEngineException e) {
+                    // nothing
+                }
+            }
+        }
     }
 }
