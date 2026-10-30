@@ -162,7 +162,8 @@ public class StackQueueValleyWorld extends World {
                 new CrowRaid(wards, random),
                 new LightningStrike(wards, random),
                 new WeedInvasion(wards, random),
-                new MeteoriteImpact(wards, random));
+                new MeteoriteImpact(wards, random),
+                new FairyBlessing(wards, random));
         dayNightCycle.subscribe(new FarmEventScheduler(farmMap, events, random));
     }
 

@@ -4,6 +4,7 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.PlantBehaviour;
 import game.behaviours.PlantBehaviourResult;
+import game.support.FixedRandom;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
@@ -126,6 +127,42 @@ class PlantLifecycleTest {
 
         assertEquals(List.of(5, 10), successfulAges);
         assertEquals(11, plant.getAge());
+    }
+
+    @Test
+    void forcedGrowthSucceedsAfterAFailedNaturalGrowthRoll() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        Location location = map.at(0, 0);
+        StrawberrySeedling seedling = new StrawberrySeedling(new FixedRandom(99));
+        location.setGround(seedling);
+        for (int turn = 0; turn < 5; turn++) {
+            location.tick();
+        }
+        assertSame(seedling, location.getGround());
+        assertEquals(5, seedling.getAge());
+
+        seedling.advanceGrowth(location);
+
+        StrawberrySprout sprout = assertInstanceOf(StrawberrySprout.class, location.getGround());
+        assertEquals(0, sprout.getAge());
+        assertEquals(5, seedling.getAge());
+    }
+
+    @Test
+    void forcedGrowthCannotOverwriteAReplacementOrRestartAMatureCrop() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        Location location = map.at(0, 0);
+        StrawberrySeedling seedling = new StrawberrySeedling(new FixedRandom());
+        StrawberryCrop mature = new StrawberryCrop(new FixedRandom());
+        location.setGround(mature);
+        location.tick();
+
+        assertTrue(seedling.advanceGrowth(location).isEmpty());
+        assertFalse(mature.canGrow());
+        assertTrue(mature.advanceGrowth(location).isEmpty());
+        assertSame(mature, location.getGround());
+        assertEquals(1, mature.getAge());
+        assertTrue(location.getItems().isEmpty());
     }
 }
 

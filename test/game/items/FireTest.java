@@ -2,6 +2,8 @@ package game.items;
 
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.grounds.Puddle;
+import game.items.potions.SmokePotion;
 import game.statuses.Burning;
 import game.support.TestFarmer;
 import game.support.TestMaps;
@@ -91,5 +93,18 @@ class FireTest {
         tile.tick();
         assertEquals(0, fire.remainingLifespan(), "A spent fire reports no turns left");
         assertFalse(tile.getItems().contains(fire));
+    }
+
+    @Test
+    void potionExtinguishesWildfireAndWatersItsGround() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        Location tile = map.at(0, 0);
+        Fire fire = Fire.wildfire();
+        tile.addItem(fire);
+
+        fire.onSplash(new SmokePotion(), tile);
+
+        assertFalse(tile.getItems().contains(fire));
+        assertInstanceOf(Puddle.class, tile.getGround());
     }
 }

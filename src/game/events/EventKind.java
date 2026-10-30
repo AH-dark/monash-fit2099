@@ -20,5 +20,9 @@ public enum EventKind {
     /**
      * A meteorite crashing onto the farm.
      */
-    METEORITE
+    METEORITE,
+    /**
+     * Fairies advancing nearby plants to their next growth stage.
+     */
+    FAIRY_BLESSING
 }
