@@ -2,7 +2,7 @@ package game.recipes;
 
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
-import game.items.Egg;
+import game.items.produce.Egg;
 import game.items.produce.HarvestFeast;
 import game.items.produce.RawMelon;
 import game.items.produce.RawParsnip;

@@ -1,7 +1,7 @@
 package game.recipes;
 
 import edu.monash.fit2099.engine.positions.GameMap;
-import game.items.Egg;
+import game.items.produce.Egg;
 import game.items.produce.RawParsnip;
 import game.support.TestFarmer;
 import game.support.TestMaps;
