@@ -6,6 +6,7 @@ import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.TillAction;
 import game.actions.WaterAction;
+import game.capabilities.GroundAbility;
 import game.capabilities.Tillable;
 import game.capabilities.Waterable;
 
@@ -20,10 +21,11 @@ import game.capabilities.Waterable;
 public class Dirt extends Ground implements Tillable, Waterable {
 
     /**
-     * Constructor.
+     * Constructor.Dirt
      */
     public Dirt() {
         super('.', "Dirt");
+        this.enableAbility(GroundAbility.ENRICHABLE);
     }
 
     /**

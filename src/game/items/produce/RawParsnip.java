@@ -6,7 +6,12 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
-import game.capabilities.FarmerFood;
+import game.capabilities.*;
+import game.grounds.crops.ParsnipCrop;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 /**
  * A raw parsnip product.
@@ -15,7 +20,7 @@ import game.capabilities.FarmerFood;
  * @author Haoran Qin
  * Modified by: Teresa Hung
  */
-public class RawParsnip extends Product implements FarmerFood {
+public class RawParsnip extends CookableProduct implements FarmerFood, Ingredient {
     /**
      * Creates a raw parsnip.
      */
@@ -71,5 +76,38 @@ public class RawParsnip extends Product implements FarmerFood {
     @Override
     public ActionList allowableActions(Actor otherActor, Location location) {
         return feedActionsFor(otherActor, location);
+    }
+
+    /**
+     * Get the category of the item
+     *
+     * @return ingredient category
+     */
+    @Override
+    public IngredientCategory getCategory() {
+        return IngredientCategory.VEGETABLE;
+    }
+
+    /**
+     * When this ingredient is used in cooking,
+     *  checks if surrounding tiles are soil
+     *  If yes, plant new parsnip in one of the soil tile
+     *
+     * @param location the location of the cookingstation
+     */
+    @Override
+    public void applyIngredientEffect(Location location) {
+        List<Location> plantableLocations = new ArrayList<>();
+        for (Location nearby : location.getNearbyLocations(1)) {
+            if (nearby.getGround().hasAbility(GroundAbility.PLANTABLE)) {
+                plantableLocations.add(nearby);
+            }
+        }
+        if (!plantableLocations.isEmpty()) {
+            Random random = new Random();
+            Location plantLocation = plantableLocations.get(random.nextInt(plantableLocations.size()));
+            plantLocation.setGround(new ParsnipCrop());
+        }
+
     }
 }

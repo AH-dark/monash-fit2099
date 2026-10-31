@@ -18,6 +18,7 @@ import game.actors.creatures.mossback.Mossback;
 import game.events.*;
 import game.grounds.*;
 import game.grounds.crops.*;
+import game.grounds.facilities.CookingStation;
 import game.grounds.facilities.DryingRack;
 import game.grounds.facilities.PreservesJar;
 import game.grounds.travel.Ladder;
@@ -82,6 +83,7 @@ public class StackQueueValleyWorld extends World {
         groundCreator.registerGround('T', TomatoCrop::new);
         groundCreator.registerGround('J', PreservesJar::new);
         groundCreator.registerGround('R', DryingRack::new);
+        groundCreator.registerGround('K', CookingStation::new);
         groundCreator.registerGround('S', StrawberryCrop::new);
         groundCreator.registerGround('M', MelonCrop::new);
         groundCreator.registerGround('C', CauliflowerCrop::new);
@@ -93,7 +95,7 @@ public class StackQueueValleyWorld extends World {
         List<String> farm = Arrays.asList(
                 "..P....T,.",
                 "..C.S,',..",
-                ".My,,v.P..",
+                "KMy,,v.P..",
                 ".,,Tt,,...",
                 // Both facilities remain beside the operating tile at (1,4).
                 "J.R,.,,...",
