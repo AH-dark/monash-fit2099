@@ -3,6 +3,8 @@ package game.items.produce;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.capabilities.Status;
 
+import java.util.ArrayList;
+
 /**
  * A omelette dish cooked by farmer
  *
@@ -26,7 +28,7 @@ public class Omelette extends Dish {
      */
     @Override
     public String consume(Actor actor) {
-        for (Status status : actor.statuses()){
+        for (Status status : new ArrayList<>(actor.statuses())){
             actor.removeStatus(status);
         }
         return actor + " consumes " + this;
