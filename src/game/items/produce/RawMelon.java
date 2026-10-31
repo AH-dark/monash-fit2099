@@ -26,10 +26,24 @@ import java.util.Random;
  */
 public class RawMelon extends CookableProduct implements CoatingSource, Ingredient {
     /**
+     * Random for chance events
+     */
+    private final Random random;
+
+    /**
      * Creates a raw melon.
      */
     public RawMelon() {
+        this(new Random());
+    }
+
+    /**
+     * Creates a rawMelon with random
+     * @param random random number for chance events
+     */
+    public RawMelon(Random random) {
         super("RawMelon", 'm');
+        this.random = random;
     }
 
     /**
@@ -98,7 +112,6 @@ public class RawMelon extends CookableProduct implements CoatingSource, Ingredie
      */
     @Override
     public void applyIngredientEffect(Location location) {
-        Random random = new Random();
         if (random.nextInt(100) < 50) {
             System.out.println("Melon exploded");
             for (Location nearby : location.getNearbyLocations(1)) {

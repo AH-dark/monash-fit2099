@@ -2,14 +2,12 @@ package game.items.produce;
 
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
-import game.recipes.JamRecipe;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
 
 import static edu.monash.fit2099.engine.actors.ActorStatistics.STAMINA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Unit tests for Jam
