@@ -1,10 +1,9 @@
 package game.weather.effects;
 
 import edu.monash.fit2099.engine.positions.GameMap;
-import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.GroundAbility;
 import game.grounds.Dirt;
-import game.grounds.Puddle;
 import game.grounds.crops.Crop;
 import game.weather.WeatherEffect;
 import game.weather.WeatherReport;
@@ -49,16 +48,15 @@ public class DryWeatherEffect implements WeatherEffect {
             for (int y : farm.getYRange()) {
 
                 Location location = farm.at(x, y);
-                Ground ground = location.getGround();
 
                 // All puddles evaporate into Dirt.
-                if (ground instanceof Puddle) {
+                if (location.getGround().hasAbility(GroundAbility.EVAPORATES)) {
                     location.setGround(new Dirt());
                     evaporatedCount++;
                 }
 
                 // Every crop has an independent 25% chance to wither.
-                else if (ground instanceof Crop
+                else if (location.getGroundAs(Crop.class) != null
                         && context.random().nextInt(100) < WITHER_CHANCE) {
 
                     location.setGround(new Dirt());

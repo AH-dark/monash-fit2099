@@ -1,7 +1,6 @@
 package game.weather.effects;
 
 import edu.monash.fit2099.engine.positions.GameMap;
-import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.Waterable;
 import game.grounds.crops.Crop;
@@ -42,9 +41,10 @@ public class RainWeatherEffect implements WeatherEffect {
         for (int x : farm.getXRange()) {
             for (int y : farm.getYRange()) {
                 Location location = farm.at(x, y);
-                Ground ground = location.getGround();
+                Waterable waterable = location.getGroundAs(Waterable.class);
 
-                if (ground instanceof Crop && ground instanceof Waterable waterable) {
+                // Only crops are watered: Dirt is also Waterable, but rain must not make puddles.
+                if (location.getGroundAs(Crop.class) != null && waterable != null) {
                     location.setGround(waterable.wateredResult());
                     wateredCount++;
                 }

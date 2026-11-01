@@ -9,5 +9,7 @@ package game.capabilities;
  */
 public enum GroundAbility {
     ENRICHABLE,
-    PLANTABLE
+    PLANTABLE,
+    /** Dries up into Dirt in dry weather (REQ5), e.g. a Puddle. */
+    EVAPORATES
 }

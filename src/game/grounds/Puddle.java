@@ -2,6 +2,7 @@ package game.grounds;
 
 import edu.monash.fit2099.engine.positions.Ground;
 import game.capabilities.Chargeable;
+import game.capabilities.GroundAbility;
 import game.statuses.Charged;
 
 /**
@@ -29,6 +30,7 @@ public class Puddle extends Ground implements Chargeable {
      */
     public Puddle() {
         super('~', "Puddle");
+        this.enableAbility(GroundAbility.EVAPORATES);
     }
 
     /**
