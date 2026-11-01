@@ -1,89 +1,77 @@
-# Feature Proposal — REQ5: Real Weather
+# Feature Proposal: REQ5 Real Weather
 
 ## 1. Pitch
 
-A **Weather Station** on the farm checks the **real weather** at the Farmer's location using the Open-Meteo API. The weather then changes the farm: rain waters the crops, storms throw lightning, and heatwaves dry the farm out. Where the Farmer stands, and the weather in the real world, both change what happens in the game.
+A Weather Station on the farm checks the real weather at the Farmer's location using the free Open-Meteo API. The
+weather then changes the farm: rain waters the crops, storms throw lightning, and heatwaves dry the farm out. Where the
+Farmer stands, and what the weather is doing in the real world, both change what happens in the game.
 
 ## 2. Mechanics
 
-### 2.1 The Weather Station
+### The Weather Station
 
-- One Weather Station (`W`) is placed on the farm at **(4, 6)** when the map is set up.
-- It is a `Ground`. Actors cannot enter it, and it offers no actions.
-- It counts its own turns using `tick(Location)`. It updates the weather on its **1st tick** and then **every 10 ticks** (ticks 1, 11, 21, 31…).
-- Each update is one **weather day**: the first update is day 1, the second is day 2, and so on.
+One Weather Station (shown as `W`) is placed on the farm at (4, 6) when the map is set up. It is a ground that no actor
+can walk onto, and it offers no actions.
 
-### 2.2 Turning the Farmer's tile into a real location
+The station counts its own turns. It updates the weather on its first tick and then every 10 ticks after that (ticks 1,
+11, 21, 31 and so on). Each update is called a weather day, so the first update is day 1, the second is day 2, and so
+on.
 
-The farm is pinned to a real place. Tile (0, 0) is **Monash Clayton**, and each tile moves the location **0.05°** (about 5 km). Right is east and down is south.
+### Turning the Farmer's tile into a real place
+
+The farm is pinned to a real location. Tile (0, 0) is Monash Clayton, and each tile moves the location by 0.05 degrees,
+which is about 5 km. Moving right goes east and moving down goes south:
 
 ```
 lat = -37.91 - y * 0.05
 lon = 145.13 + x * 0.05
 ```
 
-- x and y are the Farmer's tile on the **farm map** at the moment of the update.
-- If the Farmer is not on the farm map (e.g. in the mines), tile (0, 0) is used.
-- `lat` and `lon` are written with exactly 2 decimal places.
+Here x and y are the Farmer's tile on the farm map at the moment of the update. If the Farmer is somewhere else, such as
+the mines, tile (0, 0) is used instead. The latitude and longitude are always written with exactly two decimal places.
 
-### 2.3 Weather types
+### Weather types
 
-The API reply is turned into exactly one weather type. The rows are checked **top to bottom**, and the first match wins.
+The API reply is turned into exactly one weather type. The checks happen in this order, and the first one that matches
+wins:
 
-| Order | Weather | Matches when |
-|---|---|---|
-| 1 | STORM | `weather_code` is 95, 96 or 99 (thunderstorm) |
-| 2 | RAIN | `weather_code` is 51–67 or 80–82, **or** `precipitation` > 0 |
-| 3 | DRY | `temperature_2m` is 30 °C or more |
-| 4 | NEUTRAL | anything else (including snow and fog) |
+1. **Storm** if the weather code is 95, 96 or 99 (a thunderstorm).
+2. **Rain** if the weather code is between 51 and 67 or between 80 and 82, or if there is any precipitation.
+3. **Dry** if the temperature is 30 °C or more.
+4. **Neutral** for anything else, including snow and fog.
 
-### 2.4 What each weather does
+### What each weather does
 
-Every effect only touches the **farm map** and happens **once**, at the moment the weather updates.
+Every effect only touches the farm map, and it happens once, at the moment the weather updates.
 
-**Rain**
-- Every tile whose ground is a `Crop` **and** `Waterable` has its ground set to `wateredResult()`. This is the same growth as hand-watering.
-- Only crops are watered. `Dirt` is also `Waterable`, but rain does **not** turn Dirt into Puddles.
-- Rain does not use `WaterAction` and does not call `wateredBy(...)`. There is no stamina cost, no watering can, no healing and no Melon stamina bonus.
+**Rain** waters every crop that can be watered, exactly as if the Farmer had watered it by hand. Only crops are watered:
+Dirt can also be watered, but rain does not turn it into puddles. Rain does not use the normal watering action, so there
+is no stamina cost, no watering can, no healing and no Melon stamina bonus.
 
-**Storm**
+**Storm** sends lightning down on three different random tiles of the farm. The station's own tile is never struck. On
+each struck tile, any actor standing there takes 20 damage. If the ground can hold a charge, like a Puddle, it becomes
+charged and no fire starts. Otherwise a fire starts. It burns for 2 turns, and anyone caught in it burns for 3 turns at
+5 damage per turn.
 
-Lightning strikes **3 different random tiles** on the farm map. The station's tile is never struck. On each struck tile:
-- an actor standing there takes **20 damage**;
-- if the ground is `Chargeable` (e.g. a Puddle), it is charged with `applyCharge()` and no fire starts;
-- otherwise a fire starts: `location.addItem(new Fire(2, 5, 3))`. It burns for 2 turns, and anyone in it burns for 3 turns at 5 damage per turn.
+**Dry** turns every Puddle on the farm back into Dirt. Each crop also has a 25% chance to wither and become Dirt. The
+chance uses an injected random source, like the existing crops do.
 
-**Dry**
-- Every Puddle on the farm dries up and becomes Dirt.
-- Each `Crop` on the farm has a **25% chance** to wither and become Dirt, using an injected `Random`.
+**Neutral** changes nothing.
 
-**Neutral**
-- Nothing changes.
+### The weather report
 
-### 2.5 Order of a weather update
-
-1. The station reaches tick 1, 11, 21…
-2. Work out lat/lon from the Farmer's tile.
-3. Ask the provider for the weather.
-4. Turn the reply into a weather type.
-5. Apply that weather's effect to the farm once.
-6. Print the weather report.
-
-Example output:
+Each update prints a short report. The first line gives the day, the location, the weather type, the temperature and the
+rainfall. Each change to the farm follows on its own line. For example:
 
 ```
 Day 1 weather at (-38.11, 145.53): RAIN, 18.2C, 3.1mm
 Rain watered 6 crops.
-
-Day 2 weather at (-37.91, 145.13): STORM, 22.0C, 10.0mm
-Lightning struck (3, 6) - Fire started.
-Lightning struck (7, 1) - the Puddle is now charged.
-Lightning struck (6, 2) - Cow takes 20 damage. Fire started.
 ```
 
-### 2.6 Failure behaviour
+### When the internet is down
 
-If the request fails for any reason (no internet, a timeout after **5 seconds**, an error status, bad JSON, or a missing field), that day's weather is **NEUTRAL**. The game prints:
+If the request fails for any reason (no internet, no reply within 5 seconds, an error status, bad JSON or a missing
+field), that day's weather is Neutral and the game prints:
 
 ```
 Weather unavailable - calm skies today.
@@ -91,174 +79,155 @@ Weather unavailable - calm skies today.
 
 The game keeps running and never crashes.
 
-### 2.7 Offline mode
+### Offline mode
 
-If the environment variable `WEATHER_MODE=offline` is set, the game never goes online. It uses this fixed cycle instead, repeating every 4 weather days:
+If the environment variable `WEATHER_MODE` is set to `offline`, the game never goes online. Instead it repeats a fixed
+four-day cycle:
 
-| Weather day | Weather | weather_code | Temp | Precipitation |
-|---|---|---|---|---|
-| 1, 5, 9… | RAIN | 61 | 18.0 °C | 4.0 mm |
-| 2, 6, 10… | STORM | 95 | 22.0 °C | 10.0 mm |
-| 3, 7, 11… | DRY | 0 | 34.0 °C | 0.0 mm |
-| 4, 8, 12… | NEUTRAL | 2 | 20.0 °C | 0.0 mm |
+- Days 1, 5, 9 and so on are Rain (code 61, 18.0 °C, 4.0 mm).
+- Days 2, 6, 10 and so on are Storm (code 95, 22.0 °C, 10.0 mm).
+- Days 3, 7, 11 and so on are Dry (code 0, 34.0 °C, 0.0 mm).
+- Days 4, 8, 12 and so on are Neutral (code 2, 20.0 °C, 0.0 mm).
 
-Any other value of `WEATHER_MODE`, or no value, means live mode.
+Any other value, or no value at all, means live mode.
 
-## 3. API
+## 3. The API
 
-### 3.1 Dynamic request
+### The request
+
+The game asks Open-Meteo for the current weather at one latitude and longitude:
 
 ```
-GET https://api.open-meteo.com/v1/forecast
-    ?latitude={lat}
-    &longitude={lon}
-    &current=temperature_2m,precipitation,weather_code
+https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,precipitation,weather_code
 ```
 
-`{lat}` and `{lon}` come from the Farmer's current tile (Section 2.2), so the URL changes as the Farmer moves around the farm.
-
-**Example:** the Farmer at (8, 4) →
+The latitude and longitude come from the Farmer's current tile, so the request changes as the Farmer moves around the
+farm. For example, with the Farmer at (8, 4) the request is:
 
 ```
 https://api.open-meteo.com/v1/forecast?latitude=-38.11&longitude=145.53&current=temperature_2m,precipitation,weather_code
 ```
 
-### 3.2 Response schema
+### The reply
 
-Only these three fields are read. Everything else in the reply is ignored.
+Only three fields are read, and everything else in the reply is ignored:
 
 ```json
 {
-  "current": {
-    "temperature_2m": 18.2,
-    "precipitation": 3.1,
-    "weather_code": 61
-  }
+    "current": {
+        "temperature_2m": 18.2,
+        "precipitation": 3.1,
+        "weather_code": 61
+    }
 }
 ```
 
-| Field | Type | Unit | Used for |
-|---|---|---|---|
-| `current.temperature_2m` | number | °C | DRY check |
-| `current.precipitation` | number | mm | RAIN check |
-| `current.weather_code` | integer | WMO code | STORM / RAIN check |
+`temperature_2m` is in degrees Celsius and is used for the Dry check. `precipitation` is in millimetres and is used for
+the Rain check. `weather_code` is a standard WMO weather code and is used for the Storm and Rain checks.
 
-### 3.3 API key
+### API key
 
-Open-Meteo is free and needs **no API key and no sign-up**, so there are no secrets to store or commit. If a keyed provider is ever added, its key must be read from an environment variable or a local `.env` file (already in `.gitignore`) and never committed.
+Open-Meteo is free and needs no API key and no sign-up, so there are no secrets to store or commit. If a provider that
+needs a key is ever added, the key must be read from an environment variable or a local `.env` file (which Git already
+ignores) and never committed.
 
-### 3.4 External dependencies
+### External libraries
 
-None. HTTP requests use Java 17's built-in `java.net.http.HttpClient`.
+Two libraries are added, and both are used only for the API call:
+
+- **OkHttp** sends the HTTP request to Open-Meteo with a 5 second timeout.
+- **Gson** reads the three fields from the JSON reply.
+
+Both are used only inside `OpenMeteoWeatherProvider`. The rest of the game only sees the `WeatherProvider` interface and
+the `WeatherSnapshot` it returns, so neither library leaks into the game code. Gradle downloads both automatically.
 
 ## 4. Architecture
 
-### 4.1 New abstractions and their implementations
+### Two new interfaces
 
-**`WeatherProvider`** (interface): gets the weather for a request.
+The design separates where the weather comes from and what the weather does.
 
-```java
-WeatherSnapshot fetch(WeatherRequest request);
-```
+`WeatherProvider` gets the weather for a request. It has three implementations:
 
-| Class | What it does |
-|---|---|
-| `OpenMeteoWeatherProvider` | Builds the dynamic URL, calls Open-Meteo with a 5 s timeout, reads the 3 fields. Throws `WeatherUnavailableException` on any failure. |
-| `FixtureWeatherProvider` | Returns the fixed offline cycle based on the weather day. Never goes online. |
-| `FallbackWeatherProvider` | Wraps another provider. If it throws, returns a NEUTRAL snapshot (code 2, 20 °C, 0 mm) and prints the "unavailable" message. |
+- `OpenMeteoWeatherProvider` builds the request URL, calls Open-Meteo and reads the three fields. If anything goes wrong
+  it throws a `WeatherUnavailableException`.
+- `FixtureWeatherProvider` returns the fixed offline cycle based on the weather day, and never goes online.
+- `FallbackWeatherProvider` wraps another provider. If that provider fails, it returns a calm Neutral reading (code 2,
+  20 °C, 0 mm) and prints the "unavailable" message.
 
-**`WeatherEffect`** (interface): changes the farm for one weather type.
+`WeatherEffect` changes the farm for one weather type. It also has three implementations:
 
-```java
-WeatherReport apply(WeatherWorldContext context, WeatherSnapshot snapshot);
-```
+- `RainWeatherEffect` waters every crop that can be watered.
+- `StormWeatherEffect` strikes three tiles chosen by `StormTargetSelector`, damaging actors, charging puddles and
+  starting fires.
+- `DryWeatherEffect` dries up puddles and withers crops at a 25% chance.
 
-| Class | What it does |
-|---|---|
-| `RainWeatherEffect` | Waters every waterable crop on the farm. |
-| `StormWeatherEffect` | Lightning on 3 random tiles: damage, charge Puddles, start Fires. |
-| `DryWeatherEffect` | Dries Puddles into Dirt; withers crops at 25%. |
+Neutral weather has no effect class, because it changes nothing.
 
-NEUTRAL has no effect class.
+### The classes that use them
 
-### 4.2 Higher-level classes that use the abstractions
+`WeatherController` holds a `WeatherProvider` and a `WeatherEffectRegistry`. When asked to refresh, it fetches the
+weather, writes the first report line, looks up the matching effect and applies it once. It only ever uses the two
+interfaces, never a concrete provider or effect.
 
-| Class | Type | Uses |
-|---|---|---|
-| `WeatherController` | Coordinator | Holds a `WeatherProvider` and a registry of `WeatherEffect`s, typed only as the interfaces. Fetches the weather, picks the effect, applies it once and returns the report lines. |
-| `WeatherStation` | `Ground` | Counts ticks, builds the `WeatherRequest` from the Farmer's tile, and asks the controller to update. Never mentions a concrete provider or effect. |
+`WeatherStation` is a ground that counts ticks. On each weather day it works out the Farmer's tile, builds a
+`WeatherRequest`, asks the controller to refresh and prints the report. Like the controller, it never mentions a
+concrete provider or effect.
 
-### 4.3 Supporting classes
+### Supporting classes
 
-| Class | What it does |
-|---|---|
-| `WeatherRequest` | Holds x, y and the weather day. `latitude()` and `longitude()` apply the tile formula. |
-| `WeatherSnapshot` | Holds the weather code, temperature and precipitation. `condition()` applies the weather-type table. This is the only place the table exists. |
-| `WeatherCondition` | Enum: `STORM`, `RAIN`, `DRY`, `NEUTRAL`. |
-| `WeatherReport` | List of message lines to print. |
-| `WeatherWorldContext` | Holds the farm `GameMap`, a `Random`, and the station's `Location`. |
-| `WeatherEffectRegistry` | Maps each `WeatherCondition` to its `WeatherEffect`. Registering the same condition twice is an error. |
-| `WeatherUnavailableException` | Thrown by the live provider when a request fails. |
+- `WeatherRequest` holds the tile and the weather day, and works out the latitude and longitude.
+- `WeatherSnapshot` holds the weather code, temperature and rainfall. Its `condition()` method applies the weather-type
+  rules above. This is the only place those rules exist, so live and offline mode can never disagree.
+- `WeatherCondition` lists the four weather types.
+- `WeatherReport` holds the lines an effect wants printed.
+- `WeatherWorldContext` holds the farm map, a random source and the station's location, which is everything an effect
+  needs.
+- `WeatherEffectRegistry` links each weather type to its effect. Registering the same type twice is an error.
+- `WeatherUnavailableException` is thrown by the live provider when a request fails.
+- `StormTargetSelector` picks three different random tiles for a storm, never the station's tile.
 
-### 4.4 Wiring
+### Changes to existing classes
 
-Only `StackQueueValleyWorld` creates the concrete classes:
+`Fire` gains a `wildfire()` method, so storms reuse the existing fire instead of copying its numbers. `Puddle` enables a
+new `EVAPORATES` ground ability, so dry weather can find puddles without checking their class.
 
-1. Read `WEATHER_MODE`. If it is `offline`, use `FixtureWeatherProvider`; otherwise use `FallbackWeatherProvider(new OpenMeteoWeatherProvider())`.
-2. Register `RainWeatherEffect`, `StormWeatherEffect` and `DryWeatherEffect` in a `WeatherEffectRegistry`.
-3. Create the `WeatherController` with the provider and the registry.
-4. Set farm tile (4, 6) to a `WeatherStation` built with the controller and the Farmer.
+### Wiring it together
 
-No engine files are changed.
+Only `StackQueueValleyWorld` creates the concrete classes. It reads `WEATHER_MODE` and picks the offline provider or the
+live provider wrapped in the fallback. It then registers the three effects, creates the controller, and places the
+Weather Station at (4, 6) with the controller and the Farmer. No engine files are changed.
 
-### 4.5 Packages
+### Packages
 
-```
-src/game/weather/              WeatherProvider, WeatherEffect, WeatherRequest, WeatherSnapshot,
-                               WeatherCondition, WeatherReport, WeatherWorldContext,
-                               WeatherEffectRegistry, WeatherController, WeatherUnavailableException
-src/game/weather/providers/    OpenMeteoWeatherProvider, FixtureWeatherProvider, FallbackWeatherProvider
-src/game/weather/effects/      RainWeatherEffect, StormWeatherEffect, DryWeatherEffect
-src/game/grounds/              WeatherStation
-```
-
-### 4.6 Class diagram (summary)
-
-```
-            WeatherStation (Ground) ──────► WeatherController
-                                              │            │
-                                              ▼            ▼
-                               «interface» WeatherProvider   WeatherEffectRegistry ──► «interface» WeatherEffect
-                                 ▲          ▲          ▲                                 ▲         ▲         ▲
-                         OpenMeteo    Fixture    Fallback                             Rain     Storm      Dry
-```
+The interfaces, controller, registry and supporting classes live in `game.weather`. The three providers are in
+`game.weather.providers`, and the three effects and the storm target selector are in `game.weather.effects`.
+`WeatherStation` is in `game.grounds` with the other grounds.
 
 ## 5. How to run
 
-**Live mode** (default, needs internet, no key):
+Gradle fetches OkHttp and Gson on the first build, and nothing else needs setting up.
 
-```bash
+Live mode is the default. It needs an internet connection but no key:
+
+```
 ./gradlew run
 ```
 
-**Offline mode** (fixed RAIN → STORM → DRY → NEUTRAL cycle):
+Offline mode uses the fixed Rain, Storm, Dry, Neutral cycle:
 
-```bash
+```
 WEATHER_MODE=offline ./gradlew run
 ```
 
-On Windows PowerShell:
+On Windows PowerShell, set the variable first:
 
-```powershell
+```
 $env:WEATHER_MODE="offline"; ./gradlew run
 ```
 
-## 6. Extending
+## 6. Adding a new weather type
 
-Adding a new weather (e.g. SNOW) only needs:
-
-1. a new `WeatherCondition` value;
-2. a new row in the weather-type table in `WeatherSnapshot`;
-3. a new `WeatherEffect` class registered in `StackQueueValleyWorld`.
-
-`WeatherController` and `WeatherStation` do not change.
+Adding a new weather, such as snow, only needs three things: a new value in `WeatherCondition`, a new rule in
+`WeatherSnapshot.condition()`, and a new `WeatherEffect` class registered in `StackQueueValleyWorld`. The controller and
+the station do not change.
