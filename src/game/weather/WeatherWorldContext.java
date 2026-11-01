@@ -9,9 +9,10 @@ import java.util.Random;
 /**
  * Provides the game-world information required by weather effects.
  *
- * <p>Weather effects use this context to access the farm map,
+ * Weather effects use this context to access the farm map,
  * select random targets, and identify the Weather Station's
- * location without depending on the weather controller.
+ * location without depending on the weather controller. It contains
+ * nothing else, keeping effects independent of providers and reports.
  *
  * @param farm the farm map affected by weather
  * @param random the random number generator for weather effects

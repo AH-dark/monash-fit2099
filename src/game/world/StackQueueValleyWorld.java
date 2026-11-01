@@ -156,7 +156,7 @@ public class StackQueueValleyWorld extends World {
         registry.register(WeatherCondition.DRY, new DryWeatherEffect());
 
         WeatherController controller = new WeatherController(provider, registry);
-        farmMap.at(4, 6).setGround(new WeatherStation(controller, farmer));
+        farmMap.at(4, 6).setGround(new WeatherStation(controller, farmer, new Random()));
     }
 
     /**

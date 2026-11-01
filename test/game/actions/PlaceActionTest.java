@@ -25,6 +25,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class PlaceActionTest {
 
     @Test
+    void ownerWhoHasLeftTheMapCannotOfferPlacementActions() throws Exception {
+        GameMap map = TestMaps.dirtMap(2, 1);
+        TestFarmer farmer = new TestFarmer(10);
+        WardKit kit = WardKit.scarecrow();
+        farmer.getInventory().add(kit);
+        map.addActor(farmer, map.at(0, 0));
+        map.removeActor(farmer);
+
+        assertEquals(0, PlaceAction.around(kit, farmer, map).size());
+        assertTrue(farmer.getInventory().getItems().contains(kit));
+        assertInstanceOf(game.grounds.Dirt.class, map.at(1, 0).getGround());
+    }
+
+    @Test
     void placeActionsAreOfferedOnlyForNeighbouringBareGround() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 1);
         TestFarmer farmer = new TestFarmer(10);

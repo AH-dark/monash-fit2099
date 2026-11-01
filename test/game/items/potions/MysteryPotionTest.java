@@ -4,7 +4,11 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actors.Farmer;
 import game.actors.creatures.Slime;
-import game.grounds.crops.Crop;
+import game.grounds.Puddle;
+import game.grounds.Rock;
+import game.grounds.crops.YoungPlant;
+import game.grounds.travel.Ladder;
+import game.travel.FixedDestination;
 import game.support.LoopingRandom;
 import game.support.SplashTestMaps;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,11 +19,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * REQ3: the Mystery Potion's three outcomes and its fallback. A {@link LoopingRandom} stub
- * picks the outcome, so every test is deterministic.
+ * REQ3: the Mystery Potion's three outcomes, rolled on the target tile itself, and its
+ * fallback. A {@link LoopingRandom} stub picks the outcome, so every test is deterministic.
  */
 class MysteryPotionTest {
 
@@ -43,44 +48,41 @@ class MysteryPotionTest {
     }
 
     @Test
-    @DisplayName("Outcome 1: an adjacent Dirt tile is tilled and planted")
+    @DisplayName("Outcome 1: the target tile is tilled and planted with a seedling or sprout")
     void plantOutcome() throws Exception {
         GameMap map = SplashTestMaps.map(".....", ".....", ".....");
         map.addActor(farmer, map.at(0, 0));
 
-        // outcome 1 (plant), first Dirt tile, first plant
-        new MysteryPotion(new LoopingRandom(1, 0, 0)).splash(map.at(2, 1), farmer);
+        // outcome 1 (plant), first plant (a young plant)
+        new MysteryPotion(new LoopingRandom(1, 0)).splash(map.at(2, 1), farmer);
 
-        assertEquals(1, countCropsAround(map.at(2, 1)));
+        assertInstanceOf(YoungPlant.class, map.at(2, 1).getGround());
     }
 
     @Test
-    @DisplayName("Outcome 1 with no Dirt nearby falls back to dropping an item")
-    void plantOutcomeFallsBackWithoutDirt() throws Exception {
-        GameMap map = SplashTestMaps.map(",,,,,", ",,,,,", ",,,,,");   // all Soil, nothing to till
+    @DisplayName("Outcome 1 on ground that cannot be tilled or planted falls back to dropping an item")
+    void plantOutcomeFallsBackOnUnplantableGround() throws Exception {
+        GameMap map = SplashTestMaps.map(".....", ".....", ".....");
         map.addActor(farmer, map.at(0, 0));
+        map.at(2, 1).setGround(new Puddle());
 
-        // outcome 1 (plant) fails, fallback item index 4 (Stone)
+        // outcome 1 (plant) fails on a Puddle, fallback item index 4 (Stone)
         new MysteryPotion(new LoopingRandom(1, 4)).splash(map.at(2, 1), farmer);
 
-        assertEquals(0, countCropsAround(map.at(2, 1)));
+        assertInstanceOf(Puddle.class, map.at(2, 1).getGround());
         assertEquals(1, countItemsNamed(map.at(2, 1), "Stone"));
     }
 
     @Test
-    @DisplayName("Outcome 2: an animal appears on a free adjacent tile")
-    void animalOutcome() throws Exception {
+    @DisplayName("Outcome 2: the target tile turns into a different kind of ground")
+    void groundOutcome() throws Exception {
         GameMap map = SplashTestMaps.map(".....", ".....", ".....");
         map.addActor(farmer, map.at(0, 0));
 
-        // outcome 2 (animal), animal index 1 (Cow), first free tile
-        new MysteryPotion(new LoopingRandom(2, 1, 0)).splash(map.at(2, 1), farmer);
+        // outcome 2 (ground), ground index 2 (Rock)
+        new MysteryPotion(new LoopingRandom(2, 2)).splash(map.at(2, 1), farmer);
 
-        long animals = map.at(2, 1).getNearbyLocations(1).stream()
-                .filter(Location::containsAnActor)
-                .filter(tile -> tile.getActor() != farmer)
-                .count();
-        assertEquals(1, animals);
+        assertInstanceOf(Rock.class, map.at(2, 1).getGround());
     }
 
     @ParameterizedTest(name = "tile ({0},{1}) is a valid target = {2}")
@@ -103,13 +105,51 @@ class MysteryPotionTest {
         assertEquals(expectedValid, offered);
     }
 
-    private static long countItemsNamed(Location tile, String name) {
-        return tile.getItems().stream().filter(item -> item.toString().equals(name)).count();
+    @Test
+    @DisplayName("A travel structure such as a Ladder is never a valid target, even though it can be walked on")
+    void ladderIsNeverAValidTarget() throws Exception {
+        GameMap map = SplashTestMaps.map(".....", ".....", ".....");
+        map.addActor(farmer, map.at(0, 0));
+        Location ladderTile = map.at(2, 1);
+        ladderTile.setGround(new Ladder(java.util.List.of(new FixedDestination(map.at(0, 0)))));
+        MysteryPotion potion = new MysteryPotion(new LoopingRandom(0));
+        farmer.getInventory().add(potion);
+
+        boolean offered = potion.allowableActions(farmer, map).getUnmodifiableActionList().stream()
+                .anyMatch(action -> action.menuDescription(farmer).contains("(2, 1)"));
+
+        assertFalse(offered);
     }
 
-    private static long countCropsAround(Location centre) {
-        return centre.getNearbyLocations(1).stream()
-                .filter(tile -> tile.getGround().asCapability(Crop.class).isPresent())
-                .count();
+    @ParameterizedTest
+    @CsvSource({"0,RawMelon", "1,RawTomato", "2,RawParsnip", "3,RawStrawberry", "4,Stone", "5,Egg"})
+    void itemSelectionsCreateTheSelectedProduct(int roll, String type) throws Exception {
+        GameMap map = SplashTestMaps.map("...");
+        new MysteryPotion(new LoopingRandom(0, roll)).splash(map.at(1, 0), farmer);
+        assertEquals(1, map.at(1, 0).getItems().size());
+        assertEquals(type, map.at(1, 0).getItems().get(0).getClass().getSimpleName());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0,StrawberrySeedling", "1,MelonSprout", "2,CauliflowerSprout"})
+    void plantSelectionsGrowOnAlreadyTilledSoil(int roll, String type) throws Exception {
+        GameMap map = SplashTestMaps.map("...");
+        map.at(1, 0).setGround(new game.grounds.Soil());
+        new MysteryPotion(new LoopingRandom(1, roll)).splash(map.at(1, 0), farmer);
+        assertEquals(type, map.at(1, 0).getGround().getClass().getSimpleName());
+        assertTrue(map.at(1, 0).getItems().isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0,Puddle", "1,Soil", "2,Rock"})
+    void groundSelectionsSurviveTheOriginalSplash(int roll, String type) throws Exception {
+        GameMap map = SplashTestMaps.map("...");
+        new MysteryPotion(new LoopingRandom(2, roll)).splash(map.at(1, 0), farmer);
+        assertEquals(type, map.at(1, 0).getGround().getClass().getSimpleName());
+        assertTrue(map.at(1, 0).getItems().isEmpty());
+    }
+
+    private static long countItemsNamed(Location tile, String name) {
+        return tile.getItems().stream().filter(item -> item.toString().equals(name)).count();
     }
 }

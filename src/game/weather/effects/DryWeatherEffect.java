@@ -24,6 +24,10 @@ public class DryWeatherEffect implements WeatherEffect {
 
     private static final int WITHER_CHANCE = 25;
 
+    /** Creates an effect that evaporates puddles and rolls for each crop independently. */
+    public DryWeatherEffect() {
+    }
+
     /**
      * Applies evaporation and crop withering across the farm.
      *

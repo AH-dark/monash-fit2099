@@ -10,6 +10,10 @@ import game.capabilities.CoatingSource;
  */
 public class ChargedGroundCoatingSource implements CoatingSource {
 
+    /** Creates an adapter for a charged ground's reusable coating source. */
+    public ChargedGroundCoatingSource() {
+    }
+
     /**
      * Provides the coating obtained from charged ground.
      *

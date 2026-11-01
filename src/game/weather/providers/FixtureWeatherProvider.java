@@ -13,6 +13,10 @@ public class FixtureWeatherProvider implements WeatherProvider {
             new WeatherSnapshot(2, 20.0, 0.0)
     };
 
+    /** Creates an offline provider whose cycle is indexed by the requested weather day. */
+    public FixtureWeatherProvider() {
+    }
+
     @Override
     public WeatherSnapshot fetch(WeatherRequest request) {
         return CYCLE[Math.floorMod(request.day() - 1, CYCLE.length)];

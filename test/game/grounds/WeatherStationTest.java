@@ -2,18 +2,23 @@ package game.grounds;
 
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.grounds.crops.ParsnipCrop;
+import game.support.FixedRandom;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import game.weather.WeatherController;
+import game.weather.WeatherCondition;
 import game.weather.WeatherEffectRegistry;
 import game.weather.WeatherRequest;
 import game.weather.WeatherSnapshot;
+import game.weather.effects.DryWeatherEffect;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -37,7 +42,7 @@ public class WeatherStationTest {
             requests.add(request);
             return new WeatherSnapshot(2, 20.0, 0.0);
         }, new WeatherEffectRegistry());
-        return new WeatherStation(controller, farmer);
+        return new WeatherStation(controller, farmer, new Random(0));
     }
 
     /**
@@ -126,5 +131,30 @@ public class WeatherStationTest {
         TestFarmer farmer = new TestFarmer(20);
 
         assertFalse(station(farmer).canActorEnter(farmer));
+    }
+
+    @Test
+    void successiveUpdatesConsumeTheInjectedRandomSequence() throws Exception {
+        GameMap farm = TestMaps.dirtMap(3, 1);
+        farm.at(1, 0).setGround(new ParsnipCrop());
+        ParsnipCrop survivingCrop = new ParsnipCrop();
+        farm.at(2, 0).setGround(survivingCrop);
+        WeatherEffectRegistry registry = new WeatherEffectRegistry();
+        registry.register(WeatherCondition.DRY, new DryWeatherEffect());
+        WeatherController controller = new WeatherController(
+                request -> new WeatherSnapshot(0, 34.0, 0.0), registry);
+        WeatherStation station = new WeatherStation(controller, new TestFarmer(20),
+                new FixedRandom(24, 25, 25, 24));
+        farm.at(0, 0).setGround(station);
+
+        station.tick(farm.at(0, 0));
+        assertInstanceOf(Dirt.class, farm.at(1, 0).getGround());
+        assertSame(survivingCrop, farm.at(2, 0).getGround());
+
+        ParsnipCrop replacement = new ParsnipCrop();
+        farm.at(1, 0).setGround(replacement);
+        tick(station, farm.at(0, 0), 10);
+        assertSame(replacement, farm.at(1, 0).getGround());
+        assertInstanceOf(Dirt.class, farm.at(2, 0).getGround());
     }
 }

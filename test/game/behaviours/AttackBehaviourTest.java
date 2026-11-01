@@ -7,6 +7,7 @@ import game.actions.AttackAction;
 import game.actors.Farmer;
 import game.actors.animals.Cow;
 import game.actors.creatures.mossback.Mossback;
+import game.statuses.Blinded;
 import game.support.FixedRandom;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
@@ -65,6 +66,19 @@ class AttackBehaviourTest {
         map.addActor(farmer, map.at(1, 2));
 
         assertNull(behaviour.operate(unarmed, map.at(1, 1)));
+        assertEquals(100, farmer.getStatistic(ActorStatistics.HEALTH));
+    }
+
+    @Test
+    void blindedActorNeverAttacksEvenWithAnAdjacentFarmer() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Mossback attacker = new Mossback();
+        Farmer farmer = new Farmer("Bob");
+        map.addActor(attacker, map.at(1, 1));
+        map.addActor(farmer, map.at(2, 2));
+        Blinded.applyTo(attacker, 3);
+
+        assertNull(behaviour.operate(attacker, map.at(1, 1)));
         assertEquals(100, farmer.getStatistic(ActorStatistics.HEALTH));
     }
 }

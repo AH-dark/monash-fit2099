@@ -24,6 +24,44 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SpreadBehaviourTest {
 
+    @Test
+    void ordinaryMapCannotSpreadPlantsWithoutAPlacementScheduler() throws Exception {
+        var map = game.support.TestMaps.dirtMap(2, 1);
+        TestPlant parent = new TestPlant(new Random(0));
+        map.at(0, 0).setGround(parent);
+        map.at(1, 0).setGround(new Soil());
+        SpreadBehaviour spread = new SpreadBehaviour(1, 100,
+                () -> new TestPlant(new Random(0)));
+
+        assertTrue(spread.attempt(map.at(0, 0), 1, rolls()).isEmpty());
+
+        assertSame(parent, map.at(0, 0).getGround());
+        assertInstanceOf(Soil.class, map.at(1, 0).getGround());
+    }
+
+    @Test
+    void destinationReservedDuringOffspringCreationDoesNotReplaceTheReservation() throws Exception {
+        PlantingGameMap map = createMap();
+        Location destination = map.at(2, 2);
+        destination.setGround(new Soil());
+        TestPlant parent = new TestPlant(new Random(0));
+        map.at(1, 1).setGround(parent);
+        TestPlant competingPlant = new TestPlant(new Random(0));
+        SpreadBehaviour spread = new SpreadBehaviour(1, 100, () -> {
+            assertTrue(map.schedulePlant(destination, competingPlant, () -> {}));
+            return new TestPlant(new Random(0));
+        });
+
+        assertTrue(spread.attempt(map.at(1, 1), 1, rolls(0, 0)).isEmpty());
+        assertInstanceOf(Soil.class, destination.getGround());
+
+        map.tick();
+
+        assertSame(competingPlant, destination.getGround());
+        assertEquals(0, competingPlant.getAge());
+        assertSame(parent, map.at(1, 1).getGround());
+    }
+
     private static class TestPlant extends Plant {
 
         TestPlant(Random random) {

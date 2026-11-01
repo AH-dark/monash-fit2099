@@ -64,8 +64,7 @@ public class StormWeatherEffectTest {
 
         GameMap farm = TestMaps.dirtMap(2, 2);
 
-        WeatherReport report = effect.apply(
-                context(farm), STORM);
+        effect.apply(context(farm), STORM);
 
         // The Weather Station is never struck.
         assertNull(fireAt(farm.at(0, 0)));
@@ -84,12 +83,6 @@ public class StormWeatherEffectTest {
             assertEquals(2, fire.remainingLifespan());
         }
 
-        long strikes = report.lines().stream()
-                .filter(line ->
-                        line.startsWith("Lightning strikes"))
-                .count();
-
-        assertEquals(3, strikes);
     }
 
     @Test

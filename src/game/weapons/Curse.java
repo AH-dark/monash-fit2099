@@ -12,8 +12,11 @@ import java.util.Random;
  * Rotting on the target, refreshing any Rotting they already have instead of stacking.
  */
 public class Curse extends CreatureIntrinsicWeapon {
+    /** The damage dealt by a successful curse. */
     public static final int DAMAGE = 5;
-    public static final int HIT_RATE = 80; // Percentage chance (0-100) that the curse hits.
+    /** The percentage chance (0-100) that the curse hits. */
+    public static final int HIT_RATE = 80;
+    /** How many turns the Rotting inflicted by a hit lasts. */
     public static final int ROTTING_TURNS = 3;
 
     /**

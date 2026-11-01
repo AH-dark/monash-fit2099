@@ -6,6 +6,7 @@ import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actions.TillAction;
 import game.areas.MapCells;
+import game.capabilities.FireHazard;
 import game.capabilities.Flammable;
 import game.events.EventKind;
 import game.events.WardSurvey;
@@ -84,7 +85,8 @@ public class Weed extends Ground implements Flammable {
     }
 
     /**
-     * Burns the weeds away, leaving bare dirt with a wildfire on it.
+     * Burns the weeds away, leaving bare dirt behind, with a wildfire on it unless the
+     * tile is already burning (e.g. the fire that reached it is already sitting there).
      *
      * @param location the tile these weeds are on
      * @return a description of the fire
@@ -92,7 +94,9 @@ public class Weed extends Ground implements Flammable {
     @Override
     public String ignite(Location location) {
         location.setGround(new Dirt());
-        location.addItem(Fire.wildfire());
+        if (!FireHazard.isBurning(location)) {
+            location.addItem(Fire.wildfire());
+        }
         return "The Weed at " + location + " goes up in flames.";
     }
 }

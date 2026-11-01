@@ -16,6 +16,10 @@ import java.util.List;
  * equal candidates deterministically, and the vacated origin counts as an exit.
  */
 public class RetreatBehaviour implements Behaviour<Actor, Action> {
+    /** Creates a behaviour that chooses safer exits without changing the world. */
+    public RetreatBehaviour() {
+    }
+
     /**
      * Chooses a strictly safer neighbouring tile, accounting for terrain and hazards.
      *

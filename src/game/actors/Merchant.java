@@ -25,6 +25,7 @@ import java.util.TreeMap;
  * to buy and sell items when adjacent.
  */
 public class Merchant extends Actor {
+    /** Merchant behaviours, ordered from highest to lowest priority. */
     protected final Map<Integer, Behaviour<Actor, Action>> behaviours = new TreeMap<>();
 
     /**

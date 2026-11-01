@@ -61,17 +61,15 @@ public abstract class Potion extends Item {
     }
 
     /**
-     * Applies this potion's effect, then lets every Splashable ground, item or actor
-     * in the splash area react. All reactors are found before any of them react, so
-     * nothing reacts twice (e.g. a Chicken that flees onto another splashed tile).
+     * Applies this potion's effect, then lets every pre-existing Splashable ground,
+     * item or actor react. Reactors are captured before the effect, so newly created
+     * terrain does not react and fleeing actors cannot react twice.
      *
      * @param target  the tile where the potion lands
      * @param thrower the actor who threw the potion
      * @return a description of the resulting effects
      */
     public String splash(Location target, Actor thrower) {
-        StringBuilder result = new StringBuilder(affect(target, thrower));
-
         // 1 find every splashable reactor in the splash area, before any of them react.
         List<SplashTarget> reactors = new ArrayList<>();
         for (Location tile : splashArea(target)) {
@@ -83,6 +81,7 @@ public abstract class Potion extends Item {
                 collect(tile.getActor(), tile, reactors);
             }
         }
+        StringBuilder result = new StringBuilder(affect(target, thrower));
 
         // 2 let each reactor react.
         for (SplashTarget splashTarget : reactors) {

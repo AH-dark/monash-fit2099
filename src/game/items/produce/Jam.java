@@ -20,6 +20,8 @@ public class Jam extends Dish {
 
     /***
      * Constructor.Jam
+     *
+     * @param amountFruit amount of fruit used to make the Jam, drives its stamina boost
      */
     public Jam(int amountFruit) {
         super("Jam", 'J');

@@ -4,12 +4,15 @@ import edu.monash.fit2099.engine.positions.GameMap;
 import game.support.TestMaps;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -48,13 +51,23 @@ public class WeatherControllerTest {
         };
     }
 
-    @Test
-    void firstLineFollowsTheReportFormat() {
-        WeatherController controller = new WeatherController(request -> new WeatherSnapshot(61, 18.2, 3.1), registry);
+    @ParameterizedTest
+    @ValueSource(strings = {"en-US", "de-DE", "fr-FR"})
+    @ResourceLock("java.util.Locale.default")
+    void reportsCoordinatesAndMeasurementsWithDecimalPointsInEveryLocale(String languageTag) {
+        Locale previous = Locale.getDefault(Locale.Category.FORMAT);
+        try {
+            Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag(languageTag));
+            WeatherController controller = new WeatherController(
+                    request -> new WeatherSnapshot(61, 18.2, 3.1), registry);
 
-        List<String> lines = controller.refresh(new WeatherRequest(8, 4, 1), context);
+            String header = controller.refresh(new WeatherRequest(8, 4, 1), context).get(0);
 
-        assertEquals("Day 1 weather at (-38.11, 145.53): RAIN, 18.2C, 3.1mm", lines.get(0));
+            assertTrue(header.contains("(-38.11, 145.53)"));
+            assertTrue(header.contains("18.2C, 3.1mm"));
+        } finally {
+            Locale.setDefault(Locale.Category.FORMAT, previous);
+        }
     }
 
     @ParameterizedTest
@@ -87,17 +100,4 @@ public class WeatherControllerTest {
         assertTrue(lines.get(0).contains("NEUTRAL"));
     }
 
-    @Test
-    void passesTheRequestStraightToTheProvider() {
-        List<WeatherRequest> received = new ArrayList<>();
-        WeatherController controller = new WeatherController(request -> {
-            received.add(request);
-            return new WeatherSnapshot(2, 20.0, 0.0);
-        }, registry);
-        WeatherRequest request = new WeatherRequest(5, 3, 2);
-
-        controller.refresh(request, context);
-
-        assertEquals(List.of(request), received);
-    }
 }

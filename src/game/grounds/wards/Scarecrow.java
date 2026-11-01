@@ -12,8 +12,8 @@ import game.grounds.Dirt;
 /**
  * A scarecrow that keeps crows away from the crops around it.
  *
- * <p>Each crow it frightens off batters it a little more, and once it is worn out it
- * collapses back into dirt.
+ * <p>Each raid it turns away batters it a little more, however many crops it
+ * protected that raid, and once it is worn out it collapses back into dirt.
  */
 public class Scarecrow extends Ground implements HazardWard {
     /**
@@ -71,23 +71,33 @@ public class Scarecrow extends Ground implements HazardWard {
     }
 
     /**
-     * Frightens the crows away from the target crop, losing one point of durability,
-     * and collapses into dirt when no durability remains.
+     * Frightens the crows away from the target crop.
      *
      * @param kind the kind of event being intercepted
      * @param post the tile the scarecrow stands on
      * @param target the crop the crows were after
-     * @return a description of the scare and any collapse
+     * @return a description of the scare
      */
     @Override
     public String intercept(EventKind kind, Location post, Location target) {
-        durability--;
-        String result = "The Scarecrow at " + post + " frightens the crows away from the "
+        return "The Scarecrow at " + post + " frightens the crows away from the "
                 + target.getGround() + " at " + target + ".";
+    }
+
+    /**
+     * Loses one point of durability for the raid, regardless of how many targets it
+     * protected during that raid, and collapses into dirt once none remains.
+     *
+     * @param post the tile the scarecrow stands on
+     * @return a description of the collapse, or null while durability remains
+     */
+    @Override
+    public String wear(Location post) {
+        durability--;
         if (durability <= 0) {
             post.setGround(new Dirt());
-            result += " Battered by the flock, the Scarecrow collapses.";
+            return "Battered by the flock, the Scarecrow at " + post + " collapses.";
         }
-        return result;
+        return null;
     }
 }

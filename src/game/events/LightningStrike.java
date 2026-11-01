@@ -6,19 +6,26 @@ import game.areas.AreaShape;
 import game.areas.MapCells;
 import game.areas.SquareArea;
 import game.capabilities.Chargeable;
+import game.capabilities.FireHazard;
 import game.capabilities.Flammable;
 import game.grounds.Dirt;
 import game.grounds.crops.Crop;
 import game.items.Fire;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 /**
  * A lightning bolt strikes one random tile of the farm.
  *
  * <p>The bolt scorches any crop it hits back to dirt, sets the tile on fire, ignites
- * every flammable ground connected to the tile, and charges the chargeable ground
- * around it.
+ * every flammable ground connected to the tile instantly, and charges the chargeable
+ * ground around it.
  */
 public class LightningStrike extends FarmEvent {
     private final AreaShape flare = new SquareArea(1);
@@ -67,7 +74,11 @@ public class LightningStrike extends FarmEvent {
         for (Location tinder : connectedFlammables(target)) {
             report.append(' ').append(tinder.getGroundAs(Flammable.class).ignite(tinder));
         }
-        target.addItem(Fire.wildfire());
+        // Only the connected run of weeds may already have left a fire on the struck
+        // tile itself; never stack a second one on top of it.
+        if (!FireHazard.isBurning(target)) {
+            target.addItem(Fire.wildfire());
+        }
         int charged = 0;
         for (Location cell : flare.cells(target)) {
             Chargeable chargeable = cell.getGroundAs(Chargeable.class);

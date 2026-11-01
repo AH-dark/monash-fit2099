@@ -15,6 +15,10 @@ public class MelonCoating implements Coating {
 
     private static final int EXPLOSION_DAMAGE = 15;
 
+    /** Creates a coating that explodes around the attacked actor. */
+    public MelonCoating() {
+    }
+
     /**
      * Damages every actor standing adjacent to the target.
      *

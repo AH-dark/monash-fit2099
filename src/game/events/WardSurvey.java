@@ -14,6 +14,12 @@ import java.util.Optional;
 public class WardSurvey {
 
     /**
+     * Creates a ward survey.
+     */
+    public WardSurvey() {
+    }
+
+    /**
      * Finds a ward on the target's map that counters the given kind of event and covers the target.
      *
      * @param kind the kind of event

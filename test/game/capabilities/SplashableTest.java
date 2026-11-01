@@ -4,10 +4,10 @@ import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.actors.animals.Chicken;
+import game.actors.animals.Cow;
 import game.grounds.Dirt;
 import game.grounds.Puddle;
 import game.grounds.Rock;
-import game.grounds.Soil;
 import game.items.Fire;
 import game.items.potions.SmokePotion;
 import game.support.LoopingRandom;
@@ -16,7 +16,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -45,8 +44,8 @@ class SplashableTest {
     }
 
     @Test
-    @DisplayName("Fire on ground that cannot be watered goes out and leaves the ground alone")
-    void fireOnSoilLeavesSoil() {
+    @DisplayName("Fire on Soil goes out and leaves a Puddle even though Soil is not Waterable")
+    void fireOnSoilBecomesPuddleToo() {
         GameMap map = SplashTestMaps.map(",,,");
         Fire fire = new Fire(3, 5, 3);
         map.at(1, 0).addItem(fire);
@@ -54,40 +53,40 @@ class SplashableTest {
         fire.onSplash(new SmokePotion(), map.at(1, 0));
 
         assertFalse(map.at(1, 0).getItems().contains(fire));
-        assertInstanceOf(Soil.class, map.at(1, 0).getGround());
+        assertInstanceOf(Puddle.class, map.at(1, 0).getGround());
     }
 
     // ---------------- Rock ----------------
 
-    @ParameterizedTest(name = "a row of {0} rock(s) leaves {0} Dirt tile(s) and 2 Stones each")
-    @DisplayName("A Rock explodes into Dirt and two Stones, and sets off neighbouring Rocks")
-    @ValueSource(ints = {1, 2, 4})   // single rock, smallest chain, longer chain
-    void rockChainExplodes(int rocks) {
-        GameMap map = SplashTestMaps.map("O".repeat(rocks) + "...");
-        Location first = map.at(0, 0);
+    @Test
+    @DisplayName("A Rock cracks into Dirt and drops one Stone on a random adjacent tile")
+    void rockCracksIntoDirtAndDropsOneStone() {
+        GameMap map = SplashTestMaps.map("...", ".O.", "...");
+        Location rockTile = map.at(1, 1);
+        Rock rock = new Rock(new LoopingRandom(0));
+        rockTile.setGround(rock);
 
-        first.getGround().asCapability(game.capabilities.Splashable.class).orElseThrow()
-                .onSplash(new SmokePotion(), first);
+        rock.onSplash(new SmokePotion(), rockTile);
 
-        int stones = 0;
-        for (int x = 0; x < rocks; x++) {
-            assertInstanceOf(Dirt.class, map.at(x, 0).getGround());
-            stones += countStones(map.at(x, 0));
+        assertInstanceOf(Dirt.class, rockTile.getGround());
+        long totalStones = 0;
+        for (Location tile : rockTile.getNearbyLocations(1)) {
+            totalStones += countStones(tile);
         }
-        assertEquals(2 * rocks, stones);
+        assertEquals(1, totalStones);
+        assertEquals(0, countStones(rockTile));
     }
 
     @Test
-    @DisplayName("A Rock that has already exploded does nothing if splashed again")
-    void explodedRockDoesNotExplodeTwice() {
-        GameMap map = SplashTestMaps.map("O..");
-        Rock rock = (Rock) map.at(0, 0).getGround();
+    @DisplayName("Splashing one Rock does not chain-explode a neighbouring Rock")
+    void rockDoesNotChainExplodeNeighbours() {
+        GameMap map = SplashTestMaps.map("OO.");
+        Location first = map.at(0, 0);
 
-        rock.onSplash(new SmokePotion(), map.at(0, 0));
-        String second = rock.onSplash(new SmokePotion(), map.at(0, 0));
+        ((Rock) first.getGround()).onSplash(new SmokePotion(), first);
 
-        assertEquals("", second);
-        assertEquals(2, countStones(map.at(0, 0)));
+        assertInstanceOf(Dirt.class, first.getGround());
+        assertInstanceOf(Rock.class, map.at(1, 0).getGround());
     }
 
     // ---------------- Chicken ----------------
@@ -119,6 +118,22 @@ class SplashableTest {
             assertSame(start, map.locationOf(chicken));
         }
         assertTrue(map.contains(chicken));
+    }
+
+    @Test
+    @DisplayName("A splashed Chicken never lays an egg on, or flees to, a tile occupied by another actor")
+    void chickenAvoidsActorOccupiedAdjacentTiles() throws Exception {
+        GameMap map = SplashTestMaps.map("...", "...", "...");
+        Location start = map.at(1, 1);
+        Chicken chicken = new Chicken(new LoopingRandom(0, 0, 0));
+        map.addActor(chicken, start);
+        Location blocked = map.at(0, 1);
+        map.addActor(new Cow(), blocked);
+
+        chicken.onSplash(new SmokePotion(), start);
+
+        assertEquals(0, countEggs(blocked));
+        assertFalse(map.locationOf(chicken) == blocked);
     }
 
     private static long countStones(Location tile) {

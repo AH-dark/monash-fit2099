@@ -97,6 +97,8 @@ public class CreatureSurroundings {
     }
 
     /**
+     * Returns the living actors sensed within two tiles, excluding the observer.
+     *
      * @return the locations of the nearby living actors, excluding the observer
      */
     public List<Location> neighbours() {
@@ -104,6 +106,8 @@ public class CreatureSurroundings {
     }
 
     /**
+     * Narrows the sensed actors down to those exactly one tile away.
+     *
      * @return the locations of living actors at most one tile away
      */
     public List<Location> adjacentActors() {
@@ -111,6 +115,8 @@ public class CreatureSurroundings {
     }
 
     /**
+     * Counts the safe, unoccupied tiles the observer could step onto right now.
+     *
      * @return the number of safe, unoccupied exits beside the observer
      */
     public long safeExitCount() {
@@ -119,6 +125,8 @@ public class CreatureSurroundings {
     }
 
     /**
+     * Checks whether enough nearby edible produce is reachable to be worth foraging.
+     *
      * @return whether at least two different safe adjacent tiles hold edible produce
      */
     public boolean hasFoodPatches() {
@@ -129,6 +137,8 @@ public class CreatureSurroundings {
     }
 
     /**
+     * Checks whether the observer's health has fallen to a dangerously low fraction.
+     *
      * @return whether the observer has at most one third of its maximum health
      */
     public boolean isWounded() {
@@ -151,6 +161,8 @@ public class CreatureSurroundings {
     }
 
     /**
+     * Finds occupied neighbouring tiles where a warning fire could be placed.
+     *
      * @return adjacent occupied tiles on which a warning fire can be placed
      */
     public List<Location> ignitionTargets() {
