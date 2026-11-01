@@ -29,13 +29,23 @@ import java.util.function.Supplier;
  * item appears instead, so the potion always does something.
  */
 public class MysteryPotion extends Potion {
-    private final Random random = new Random();
+    private final Random random;
 
     /**
      * Constructor for a MysteryPotion.
      */
     public MysteryPotion() {
+        this(new Random());
+    }
+
+    /**
+     * Constructor with an injectable random source, so tests can choose the outcome.
+     *
+     * @param random the source deciding the outcome and what appears
+     */
+    public MysteryPotion(Random random) {
         super("Mystery Potion", '?');
+        this.random = random;
     }
 
     // Random items that can appear on the tile.

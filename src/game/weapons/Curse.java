@@ -5,6 +5,8 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.GameMap;
 import game.statuses.Rotting;
 
+import java.util.Random;
+
 /**
  * The Witch's curse. It is cast from a distance, and on a hit it also inflicts
  * Rotting on the target, refreshing any Rotting they already have instead of stacking.
@@ -18,7 +20,16 @@ public class Curse extends CreatureIntrinsicWeapon {
      * Constructor for the Witch's Curse.
      */
     public Curse() {
-        super(DAMAGE, "curses", HIT_RATE, "Curse");
+        this(new Random());
+    }
+
+    /**
+     * Constructor with an injectable random source, so tests can force a hit or a miss.
+     *
+     * @param random the source deciding whether the curse hits
+     */
+    public Curse(Random random) {
+        super(DAMAGE, "curses", HIT_RATE, "Curse", random);
     }
 
     /**
