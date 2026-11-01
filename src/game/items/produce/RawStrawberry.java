@@ -1,7 +1,9 @@
 package game.items.produce;
 
 import edu.monash.fit2099.engine.actors.Actor;
+import edu.monash.fit2099.engine.items.Item;
 import game.capabilities.FoodAbility;
+import game.capabilities.Revivable;
 import game.statuses.Healing;
 import game.statuses.Rotting;
 
@@ -13,7 +15,7 @@ import game.statuses.Rotting;
  * @version 1.0
  * @since 2026-10-03
  */
-public class RawStrawberry extends Product {
+public class RawStrawberry extends Product implements Revivable {
     /**
      * Creates a strawberry.
      *
@@ -24,6 +26,17 @@ public class RawStrawberry extends Product {
         if (rotten) {
             enableAbility(FoodAbility.IS_ROTTEN);
         }
+    }
+
+    /**
+     * Creates a fresh strawberry to replace this one, e.g. when a Reviving Potion
+     * splashes nearby.
+     *
+     * @return a new, non-rotten strawberry
+     */
+    @Override
+    public Item revive() {
+        return new RawStrawberry(false);
     }
 
     /**

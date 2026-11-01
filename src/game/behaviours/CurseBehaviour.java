@@ -7,6 +7,7 @@ import edu.monash.fit2099.engine.positions.Location;
 import edu.monash.fit2099.engine.weapons.Weapon;
 import game.actions.AttackAction;
 import game.capabilities.ActorAbility;
+import game.statuses.Blinded;
 
 /**
  * Curses the Farmer from a distance: if a Farmer is within range, attack them
@@ -14,7 +15,8 @@ import game.capabilities.ActorAbility;
  */
 public class CurseBehaviour implements Behaviour<Actor, Action> {
 
-    public static final int RANGE = 2; // How far (in tiles) the curse reaches.
+    /** How far (in tiles) the curse reaches. */
+    public static final int RANGE = 2;
 
     /**
      * Constructor for a CurseBehaviour.
@@ -31,6 +33,9 @@ public class CurseBehaviour implements Behaviour<Actor, Action> {
      */
     @Override
     public Action operate(Actor entity, Location location) {
+        if (entity.hasStatus(Blinded.class)) {
+            return null;
+        }
         Weapon weapon = entity.getIntrinsicWeapon();
         if (weapon == null) {
             return null;

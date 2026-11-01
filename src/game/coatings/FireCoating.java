@@ -12,6 +12,10 @@ public class FireCoating implements Coating {
     private static final int DAMAGE_PER_TURN = 5;
     private static final int DURATION = 3;
 
+    /** Creates a coating that refreshes, rather than stacks, the target's burning. */
+    public FireCoating() {
+    }
+
     /**
      * Applies a burning effect to the attacked target.
      * Existing burning effects are refreshed rather than stacked.

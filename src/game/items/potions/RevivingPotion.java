@@ -4,14 +4,18 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.FoodAbility;
+import game.capabilities.Revivable;
 import game.statuses.Revived;
 
+import java.util.List;
+
 /**
- * This potions turns rotten items back to normal.
- * Every rotten produce item in the splash area is revived (it stops being rotten),
- * * and every crop in the area becomes Revived for a while.
+ * This potion turns rotten produce fresh again.
+ * Every rotten produce item in the splash area is replaced with a fresh one of
+ * the same kind, and every crop in the area becomes Revived for a while.
  */
 public class RevivingPotion extends Potion {
+    /** How many turns a splashed crop stays Revived. */
     public static final int REVIVED_TURNS = 10;
 
     /**
@@ -35,7 +39,8 @@ public class RevivingPotion extends Potion {
                 return true;
             }
             for (Item item : spot.getItems()) {
-                if (item.hasAbility(FoodAbility.IS_ROTTEN)) {
+                if (item.hasAbility(FoodAbility.IS_ROTTEN)
+                        && item.asCapability(Revivable.class).isPresent()) {
                     return true;
                 }
             }
@@ -55,9 +60,14 @@ public class RevivingPotion extends Potion {
         int produce = 0;
         int crops = 0;
         for (Location tile : splashArea(target)) {
-            for (Item item : tile.getItems()) {
-                if (item.hasAbility(FoodAbility.IS_ROTTEN)) {
-                    item.disableAbility(FoodAbility.IS_ROTTEN);
+            for (Item item : List.copyOf(tile.getItems())) {
+                if (!item.hasAbility(FoodAbility.IS_ROTTEN)) {
+                    continue;
+                }
+                var revivable = item.asCapability(Revivable.class);
+                if (revivable.isPresent()) {
+                    tile.removeItem(item);
+                    tile.addItem(revivable.get().revive());
                     produce++;
                 }
             }

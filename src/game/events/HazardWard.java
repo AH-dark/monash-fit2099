@@ -35,4 +35,21 @@ public interface HazardWard {
      * @return a description of what the ward did
      */
     String intercept(EventKind kind, Location post, Location target);
+
+    /**
+     * Marks that this ward turned at least one target away during a single event,
+     * called once per event after every target it intercepted that event has been
+     * resolved, regardless of how many targets that was.
+     *
+     * <p>Most wards do not wear out and simply keep their default of doing nothing.
+     * A ward with limited durability uses this, rather than {@link #intercept}, to
+     * spend it once per event instead of once per target.
+     *
+     * @param post the tile this ward stands on
+     * @return a description of any extra effect from wearing, such as collapsing
+     *         once worn out, or null if nothing further happened
+     */
+    default String wear(Location post) {
+        return null;
+    }
 }

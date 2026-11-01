@@ -72,6 +72,28 @@ class FarmEventSchedulerTest {
     }
 
     @Test
+    void duskAnnouncesEachConcreteHazardBeforeItChangesTheFarm() throws Exception {
+        GameMap farm = TestMaps.dirtMap(1, 1);
+        WardSurvey wards = new WardSurvey();
+        List<FarmEvent> events = List.of(new CrowRaid(wards, new FixedRandom()),
+                new WeedInvasion(wards, new FixedRandom()), new LightningStrike(wards, new FixedRandom()),
+                new MeteoriteImpact(wards, new FixedRandom()));
+        List<String> warnings = List.of("Crows", "weed", "storm", "fall tonight");
+        List<EventKind> kinds = List.of(EventKind.CROWS, EventKind.WEEDS, EventKind.LIGHTNING, EventKind.METEORITE);
+        for (int index = 0; index < events.size(); index++) {
+            FarmEvent event = events.get(index);
+            assertEquals(kinds.get(index), event.kind());
+            FarmEventScheduler scheduler = new FarmEventScheduler(farm, List.of(event), new FixedRandom(0, 0));
+            List<String> forecast = scheduler.onPhaseStart(DayPhase.DUSK, time);
+            assertEquals(1, forecast.size());
+            assertTrue(forecast.get(0).toLowerCase().contains(warnings.get(index).toLowerCase()));
+            assertInstanceOf(game.grounds.Dirt.class, farm.at(0, 0).getGround());
+            assertTrue(farm.at(0, 0).getItems().isEmpty());
+            assertFalse(farm.at(0, 0).containsAnActor());
+        }
+    }
+
+    @Test
     void failedRollMeansAQuietNight() throws Exception {
         RecordingEvent storm = new RecordingEvent("Storm");
         FarmEventScheduler scheduler = new FarmEventScheduler(TestMaps.dirtMap(3, 3), List.of(storm),

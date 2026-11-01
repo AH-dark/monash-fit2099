@@ -1,7 +1,9 @@
 package game.items.produce;
 
 import edu.monash.fit2099.engine.positions.GameMap;
+import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.PlantableGround;
 import game.grounds.Soil;
 import game.grounds.crops.ParsnipCrop;
 import game.grounds.facilities.CookingStation;
@@ -77,5 +79,36 @@ class RawParsnipCookingTest {
             }
         }
         assertEquals(0, parsnips);
+    }
+
+    /**
+     * Verifies RawParsnip plants on a custom ground type that implements
+     * PlantableGround directly, proving planting is driven by the capability
+     * interface rather than a hardcoded Soil check
+     *
+     * @throws Exception if test fails
+     */
+    @Test
+    void rawParsnipPlantsOnCustomPlantableGround() throws Exception {
+        GameMap map = TestMaps.dirtMap(5, 5);
+        map.at(2, 2).setGround(new CookingStation());
+        map.at(2, 3).setGround(new CustomPlantableGround());
+        RawParsnip parsnip = new RawParsnip();
+        parsnip.applyIngredientEffect(map.at(2, 2));
+        assertEquals(ParsnipCrop.class, map.at(2, 3).getGround().getClass());
+    }
+
+    /**
+     * A minimal ground type that implements {@link PlantableGround} directly,
+     * without being Soil, to prove the planting path accepts any
+     * PlantableGround-capable terrain.
+     */
+    private static class CustomPlantableGround extends Ground implements PlantableGround {
+        /**
+         * Creates a custom plantable ground
+         */
+        CustomPlantableGround() {
+            super('+', "Custom Plantable Ground");
+        }
     }
 }

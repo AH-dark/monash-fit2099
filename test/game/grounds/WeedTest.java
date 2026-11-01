@@ -82,4 +82,20 @@ class WeedTest {
         assertInstanceOf(Dirt.class, tile.getGround());
         assertInstanceOf(Fire.class, tile.getItems().get(0));
     }
+
+    @Test
+    void spentFireAndOrdinaryItemsDoNotPreventFreshIgnition() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        Location tile = map.at(0, 0);
+        Weed weed = new Weed(new WardSurvey(), new FixedRandom());
+        tile.setGround(weed);
+        tile.addItem(new Hoe());
+        tile.addItem(new Fire(0, 5, 3));
+
+        weed.ignite(tile);
+
+        assertInstanceOf(Dirt.class, tile.getGround());
+        assertEquals(1L, tile.getItemsAs(game.capabilities.FireHazard.class).stream()
+                .filter(game.capabilities.FireHazard::isActive).count());
+    }
 }

@@ -5,5 +5,6 @@ package game.capabilities;
  * an actor would use.
  */
 public enum EffectAbility {
-    CAN_BLIND // The item can blind hostile creatures standing on it
+    /** The item blinds any hostile creature currently standing on it. */
+    CAN_BLIND
 }

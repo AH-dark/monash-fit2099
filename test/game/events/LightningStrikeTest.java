@@ -83,6 +83,22 @@ class LightningStrikeTest {
     }
 
     @Test
+    void strikingWeedIgnitesTheWholeRunImmediatelyWithoutDuplicatingTheOriginFire() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 1);
+        WardSurvey wards = new WardSurvey();
+        for (int x = 0; x < 3; x++) {
+            map.at(x, 0).setGround(new Weed(wards, new Random()));
+        }
+
+        new LightningStrike(wards, new FixedRandom(1)).unfold(map);
+
+        for (int x = 0; x < 3; x++) {
+            assertInstanceOf(Dirt.class, map.at(x, 0).getGround());
+            assertEquals(1L, map.at(x, 0).getItems().stream().filter(item -> item instanceof Fire).count());
+        }
+    }
+
+    @Test
     void lightningRodTakesTheBoltAndLeavesABatteryPack() throws Exception {
         GameMap map = TestMaps.dirtMap(5, 5);
         Location target = map.at(2, 2);

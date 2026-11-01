@@ -79,4 +79,5 @@ class CookingActionTest {
         cookingAction.execute(farmer, map);
         assertFalse(farmer.getInventory().getItems().contains(melon), "RawMelon should be consumed during cooking");
     }
+
 }

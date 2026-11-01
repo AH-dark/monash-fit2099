@@ -19,6 +19,46 @@ import static org.junit.jupiter.api.Assertions.*;
 class CrowRaidTest {
 
     @Test
+    void crowCannotDisplaceAnActorOccupyingTheOnlyPerch() throws Exception {
+        GameMap map = TestMaps.dirtMap(2, 1);
+        map.at(0, 0).setGround(new ParsnipCrop());
+        game.support.TestFarmer occupant = new game.support.TestFarmer(10);
+        map.addActor(occupant, map.at(1, 0));
+
+        new CrowRaid(new WardSurvey(), new FixedRandom(0)).unfold(map);
+
+        assertSame(occupant, map.at(1, 0).getActor());
+        assertFalse(map.at(0, 0).containsAnActor());
+        assertInstanceOf(ParsnipCrop.class, map.at(0, 0).getGround());
+    }
+
+    @Test
+    void perchBecomingOccupiedAfterSelectionPreservesItsOccupant() throws Exception {
+        GameMap map = TestMaps.dirtMap(2, 1);
+        map.at(0, 0).setGround(new ParsnipCrop());
+        game.support.TestFarmer occupant = new game.support.TestFarmer(10);
+        java.util.Random landingRace = new java.util.Random() {
+            @Override
+            public int nextInt(int bound) {
+                try {
+                    map.addActor(occupant, map.at(1, 0));
+                } catch (edu.monash.fit2099.engine.GameEngineException exception) {
+                    throw new AssertionError(exception);
+                }
+                return 0;
+            }
+        };
+        CrowRaid raid = new CrowRaid(new WardSurvey(), landingRace);
+
+        IllegalStateException failure = assertThrows(IllegalStateException.class,
+                () -> raid.strike(map.at(0, 0)));
+
+        assertInstanceOf(edu.monash.fit2099.engine.GameEngineException.class, failure.getCause());
+        assertSame(occupant, map.at(1, 0).getActor());
+        assertFalse(map.at(0, 0).containsAnActor());
+    }
+
+    @Test
     void crowLandsOnAFreeTileBesideTheTargetedCrop() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
         map.at(1, 1).setGround(new ParsnipCrop());
@@ -60,6 +100,18 @@ class CrowRaidTest {
         CrowRaid raid = new CrowRaid(new WardSurvey(), new FixedRandom(0, 0, 0, 0));
 
         assertEquals(CrowRaid.MAX_TARGETS, raid.unfold(map).size());
+    }
+
+    @Test
+    void crowCannotLandWhenTheOnlyCropHasNoNeighbouringPerches() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        map.at(0, 0).setGround(new ParsnipCrop());
+
+        List<String> report = new CrowRaid(new WardSurvey(), new FixedRandom(0)).unfold(map);
+
+        assertEquals(1, report.size());
+        assertTrue(report.get(0).contains("nowhere to land"));
+        assertFalse(map.at(0, 0).containsAnActor());
     }
 
     @Test

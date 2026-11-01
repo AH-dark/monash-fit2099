@@ -25,6 +25,22 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class CrowTest {
 
+    @Test
+    void deadCrowIsRemovedBeforeItCanRaidOrWander() throws Exception {
+        GameMap map = TestMaps.dirtMap(2, 1);
+        ParsnipCrop crop = new ParsnipCrop();
+        map.at(1, 0).setGround(crop);
+        Crow crow = new Crow(new WardSurvey(), new FixedRandom());
+        map.addActor(crow, map.at(0, 0));
+        crow.hurt(5);
+
+        assertInstanceOf(DoNothingAction.class, turn(crow, map));
+
+        assertFalse(map.contains(crow));
+        assertFalse(map.at(0, 0).containsAnActor());
+        assertSame(crop, map.at(1, 0).getGround());
+    }
+
     private Action turn(Crow crow, GameMap map) {
         return crow.playTurn(new ActionList(), new DoNothingAction(), map, new Display());
     }

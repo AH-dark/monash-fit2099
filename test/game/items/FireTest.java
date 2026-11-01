@@ -2,12 +2,17 @@ package game.items;
 
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.events.WardSurvey;
+import game.grounds.Dirt;
 import game.grounds.Puddle;
+import game.grounds.Weed;
 import game.items.potions.SmokePotion;
 import game.statuses.Burning;
 import game.support.TestFarmer;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
+
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -81,6 +86,39 @@ class FireTest {
     }
 
     @Test
+    void fireIgnitesAdjacentFlammableGroundLeavingExactlyOneFireBehind() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 1);
+        Location fireTile = map.at(0, 0);
+        Location weedTile = map.at(1, 0);
+        weedTile.setGround(new Weed(new WardSurvey(), new Random()));
+        fireTile.addItem(new Fire(3, 5, 3));
+
+        fireTile.tick();
+
+        assertInstanceOf(Dirt.class, weedTile.getGround(),
+                "An ordinary fire ignites adjacent weed, the same as a lightning-started one");
+        long fireCount = weedTile.getItems().stream().filter(item -> item instanceof Fire).count();
+        assertEquals(1, fireCount, "Igniting the weed leaves exactly one fire, never a duplicate");
+    }
+
+    @Test
+    void fireBurnsTheWeedOnItsOwnTileWithoutDuplicatingItself() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 1);
+        Location weedTile = map.at(1, 0);
+        weedTile.setGround(new Weed(new WardSurvey(), new Random()));
+        Fire fire = new Fire(3, 5, 3);
+        weedTile.addItem(fire);
+
+        weedTile.tick();
+
+        assertInstanceOf(Dirt.class, weedTile.getGround(),
+                "The fire burns the weed underneath it, not only weeds beside it");
+        long fireCount = weedTile.getItems().stream().filter(item -> item instanceof Fire).count();
+        assertEquals(1, fireCount,
+                "The weed's ignition must not stack a second fire on the tile the first fire is already on");
+    }
+
+    @Test
     void remainingLifespanCountsDownOncePerTurnToZero() throws Exception {
         GameMap map = TestMaps.dirtMap(3, 3);
         Location tile = map.at(1, 1);
@@ -96,15 +134,30 @@ class FireTest {
     }
 
     @Test
-    void potionExtinguishesWildfireAndWatersItsGround() throws Exception {
+    void potionPutsOutTheFireAndLeavesAPuddleNoMatterTheGround() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        Location dirtTile = map.at(0, 0);
+        Fire fire = Fire.wildfire();
+        dirtTile.addItem(fire);
+
+        fire.onSplash(new SmokePotion(), dirtTile);
+
+        assertFalse(dirtTile.getItems().contains(fire));
+        assertInstanceOf(Puddle.class, dirtTile.getGround());
+    }
+
+    @Test
+    void potionPutsOutTheFireAndLeavesAPuddleEvenOnUnwaterableGround() throws Exception {
         GameMap map = TestMaps.dirtMap(1, 1);
         Location tile = map.at(0, 0);
+        tile.setGround(new game.grounds.Rock());
         Fire fire = Fire.wildfire();
         tile.addItem(fire);
 
         fire.onSplash(new SmokePotion(), tile);
 
-        assertFalse(tile.getItems().contains(fire));
-        assertInstanceOf(Puddle.class, tile.getGround());
+        assertFalse(tile.getItems().contains(fire), "The fire is put out regardless of the ground beneath it");
+        assertInstanceOf(Puddle.class, tile.getGround(),
+                "The ground always becomes a Puddle, even when it is not Waterable");
     }
 }

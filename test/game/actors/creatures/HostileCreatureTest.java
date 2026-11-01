@@ -11,6 +11,7 @@ import game.actions.AttackAction;
 import game.actors.Farmer;
 import game.capabilities.ActorAbility;
 import game.grounds.Rock;
+import game.statuses.Blinded;
 import game.support.FixedRandom;
 import game.support.ScriptedMenuDisplay;
 import game.support.TestMaps;
@@ -48,6 +49,40 @@ class HostileCreatureTest {
         assertInstanceOf(AttackAction.class, action);
         assertEquals(93, farmer.getStatistic(ActorStatistics.HEALTH));
         assertSame(map.at(1, 1), map.locationOf(lurker));
+    }
+
+    @Test
+    void blindedCreatureWandersInsteadOfAttackingAnAdjacentFarmer() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Lurker lurker = new Lurker();
+        Farmer farmer = new Farmer("Bob");
+        map.addActor(lurker, map.at(1, 1));
+        map.addActor(farmer, map.at(0, 1));
+        Blinded.applyTo(lurker, 3);
+
+        Action action = turn(lurker, map);
+        action.execute(lurker, map);
+
+        assertInstanceOf(MoveActorAction.class, action);
+        assertEquals(100, farmer.getStatistic(ActorStatistics.HEALTH));
+    }
+
+    @Test
+    void blindedCreatureThatCannotWanderDoesNothingRatherThanAttack() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Lurker lurker = new Lurker();
+        Farmer farmer = new Farmer("Bob");
+        map.addActor(lurker, map.at(1, 1));
+        map.addActor(farmer, map.at(0, 1));
+        for (Location tile : map.at(1, 1).getNearbyLocations(1)) {
+            if (tile != map.at(0, 1)) {
+                tile.setGround(new Rock());
+            }
+        }
+        Blinded.applyTo(lurker, 3);
+
+        assertInstanceOf(DoNothingAction.class, turn(lurker, map));
+        assertEquals(100, farmer.getStatistic(ActorStatistics.HEALTH));
     }
 
     @Test

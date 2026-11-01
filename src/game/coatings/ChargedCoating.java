@@ -11,6 +11,10 @@ public class ChargedCoating implements Coating {
 
     private static final int EXTRA_DAMAGE = 30;
 
+    /** Creates a coating that adds electrical damage to each attack attempt. */
+    public ChargedCoating() {
+    }
+
     /**
      * Deals additional damage to the targeted actor.
      *

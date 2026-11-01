@@ -1,18 +1,21 @@
 package game.items.potions;
 
-import edu.monash.fit2099.engine.GameEngineException;
 import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
-import game.actors.animals.Chicken;
-import game.actors.animals.Cow;
+import game.capabilities.PlantableGround;
+import game.capabilities.Teleportable;
 import game.capabilities.Tillable;
-import game.grounds.crops.*;
+import game.grounds.Puddle;
+import game.grounds.Rock;
+import game.grounds.Soil;
+import game.grounds.crops.CauliflowerSprout;
+import game.grounds.crops.MelonSprout;
+import game.grounds.crops.StrawberrySeedling;
 import game.items.minerals.Stone;
 import game.items.produce.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Supplier;
@@ -20,26 +23,27 @@ import java.util.function.Supplier;
 /**
  * A potion with an unpredictable result, like a blind box.
  * <p>
- * When splashed on empty tile, 3 random outcomes can happen.
- * i. A random item appears on tile
- * ii. A random plant is planted on a random adjacent tile(Automatically turn Dirt -> Soil)
- * iii. Spawn a random animal on an adjacent free tile (Chicken/Cow)
- *
- *  if the rolled outcome is not possible (no Dirt or no free tile nearby), a random
- * item appears instead, so the potion always does something.
+ * On impact, one random outcome is rolled for the target tile itself:
+ * i. Item: a random item appears on the tile.
+ * ii. Plant: a random seedling or sprout is planted. Plants only grow on Soil,
+ * so bare Dirt is tilled into Soil first.
+ * iii. Ground: the tile is turned into a different kind of ground.
+ * <p>
+ * If the rolled outcome is not possible on that tile, it falls back to dropping
+ * a random item, so the potion always has an effect and never breaks the map.
  */
 public class MysteryPotion extends Potion {
     private final Random random;
 
     /**
-     * Constructor for a MysteryPotion.
+     * Creates a MysteryPotion.
      */
     public MysteryPotion() {
         this(new Random());
     }
 
     /**
-     * Constructor with an injectable random source, so tests can choose the outcome.
+     * Creates a MysteryPotion with an injectable random source, so tests can choose the outcome.
      *
      * @param random the source deciding the outcome and what appears
      */
@@ -53,30 +57,33 @@ public class MysteryPotion extends Potion {
             RawMelon::new, RawTomato::new, RawParsnip::new,
             () -> new RawStrawberry(false), Stone::new, Egg::new);
 
-    // Random plants that can be planted
+    // Random seedlings or sprouts that can be planted.
     private final List<Supplier<Ground>> plants = List.of(
-            ParsnipCrop::new, TomatoCrop::new, MelonCrop::new,
-            StrawberryCrop::new, CauliflowerCrop::new
-    );
+            StrawberrySeedling::new, MelonSprout::new, CauliflowerSprout::new);
 
-    // Random Animals that can appear
-    private final List<Supplier<Actor>> animals = List.of(Chicken::new, Cow::new);
+    // Random grounds the target tile can be turned into.
+    private final List<Supplier<Ground>> grounds = List.of(Puddle::new, Soil::new, Rock::new);
 
     /**
-     * Can be thrown at any empty tile that someone could stand on.
+     * Can be thrown at any empty tile that someone could stand on, as long as it is
+     * not a fixed travel structure (e.g. a ladder or teleportation circle), which
+     * must never be overwritten.
      *
      * @param actor the actor throwing the potion
      * @param tile    the candidate target
-     * @return true if no actor is on the tile and it can be walked on
+     * @return true if no actor is on the tile, it can be walked on, and it is not
+     *     a travel structure
      */
     @Override
     protected boolean isValidTarget(Actor actor, Location tile) {
-        return !tile.containsAnActor() && tile.getGround().canActorEnter(actor);
+        return !tile.containsAnActor()
+                && tile.getGround().canActorEnter(actor)
+                && tile.getGround().asCapability(Teleportable.class).isEmpty();
     }
 
     /**
-     * Rolls one of the three outcomes. If that outcome is not possible here,
-     * a random item appears instead.
+     * Rolls one of the three outcomes for the target tile. If that outcome is not
+     * possible there, a random item appears instead.
      *
      * @param target  the impact tile
      * @param actor the actor who threw the potion
@@ -86,7 +93,7 @@ public class MysteryPotion extends Potion {
     protected String affect(Location target, Actor actor) {
         String result = switch (random.nextInt(3)) {
             case 1 -> plantRandomPlant(target);
-            case 2 -> spawnRandomAnimal(target);
+            case 2 -> turnRandomGround(target);
             default -> null;
         };
         if (result == null) {
@@ -108,55 +115,38 @@ public class MysteryPotion extends Potion {
     }
 
     /**
-     * Tills a random adjacent Dirt tile into Soil and plants a random plant on it.
+     * Plants a random seedling or sprout on the target tile, tilling bare Dirt into
+     * Soil first if needed.
      *
      * @param target the impact tile
-     * @return a description of what was planted, or null if there is no Dirt nearby
+     * @return a description of what was planted, or null if the tile supports
+     *     neither tilling nor planting
      */
     private String plantRandomPlant(Location target) {
-        List<Location> dirtTiles = new ArrayList<>();
-        for (Location tile : target.getNearbyLocations(1)) {
-            if (!tile.containsAnActor() && tile.getGround().asCapability(Tillable.class).isPresent()) {
-                dirtTiles.add(tile);
-            }
-        }
-        if (dirtTiles.isEmpty()) {
+        Ground ground = target.getGround();
+        var tillable = ground.asCapability(Tillable.class);
+        boolean plantable = ground.asCapability(PlantableGround.class).isPresent();
+        if (tillable.isEmpty() && !plantable) {
             return null;
         }
-
-        Location spot = pick(dirtTiles);
-        Tillable dirt = spot.getGround().asCapability(Tillable.class).orElseThrow();
-        spot.setGround(dirt.tilledResult());
+        if (tillable.isPresent()) {
+            target.setGround(tillable.get().tilledResult());
+        }
         Ground plant = pick(plants).get();
-        spot.setGround(plant);
-        return "Poof! the dirt at " + spot + " is tilled and a " + plant + " sprouts.";
+        target.setGround(plant);
+        return "Poof! a " + plant + " sprouts at " + target + ".";
     }
 
     /**
-     * Places a random animal on a random adjacent tile it can stand on.
+     * Turns the target tile into a different kind of ground.
      *
      * @param target the impact tile
-     * @return a description of the animal that appeared, or null if there is no room
+     * @return a description of the new ground
      */
-    private String spawnRandomAnimal(Location target) {
-        Actor animal = pick(animals).get();
-        List<Location> freeTiles = new ArrayList<>();
-        for (Location tile : target.getNearbyLocations(1)) {
-            if (!tile.containsAnActor() && tile.canActorEnter(animal)) {
-                freeTiles.add(tile);
-            }
-        }
-        if (freeTiles.isEmpty()) {
-            return null;
-        }
-
-        Location spot = pick(freeTiles);
-        try {
-            target.map().addActor(animal, spot);
-        } catch (GameEngineException e) {
-            return null;
-        }
-        return "Poof! a " + animal + " appears at " + spot + ".";
+    private String turnRandomGround(Location target) {
+        Ground ground = pick(grounds).get();
+        target.setGround(ground);
+        return "Poof! the ground at " + target + " turns into a " + ground + ".";
     }
 
     /**

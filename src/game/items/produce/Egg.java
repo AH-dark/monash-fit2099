@@ -16,7 +16,8 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * An egg that can be sold to a merchant.
+ * An egg that can be sold to a merchant for a chance at a bonus Chicken, or used as
+ * an animal-product ingredient when cooking.
  *
  * @author Haoran Qin
  * Modified by: Teresa Hung
@@ -34,7 +35,10 @@ public class Egg extends CookableProduct implements Sellable, Ingredient {
     }
 
     /**
-     * Creates an egg with an injectable source for its sale outcome.
+     * Creates an egg with an injectable source for its chance-based outcomes.
+     * The same source drives both the sale's hatch chance and the cooking hatch
+     * chance in {@link #applyIngredientEffect(Location)}, and the destination
+     * tile chosen for the hatched chicken in either case.
      *
      * @param random the source deciding whether and where a chicken appears
      */
@@ -82,9 +86,9 @@ public class Egg extends CookableProduct implements Sellable, Ingredient {
     }
 
     /**
-     * Does nothing
+     * Does nothing, since raw eggs cannot be eaten
      *
-     * @param actor the actor consuming the parsnip
+     * @param actor the actor attempting to consume the egg
      * @return the consumption success text
      */
     @Override

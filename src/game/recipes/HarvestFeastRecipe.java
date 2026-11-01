@@ -1,11 +1,10 @@
 package game.recipes;
 
 import edu.monash.fit2099.engine.positions.Location;
+import game.capabilities.Ingredient;
 import game.capabilities.IngredientCategory;
-import game.items.produce.CookableProduct;
 import game.items.produce.Dish;
 import game.items.produce.HarvestFeast;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -19,17 +18,31 @@ import java.util.Random;
  * @since 2026-10-29
  */
 public class HarvestFeastRecipe extends FixedRecipe{
+    /**
+     * Random number source used to pick the bonus feast's drop location
+     */
+    private final Random random;
 
     /**
      * Constructor.HarvestFeastRecipe
      * Creates a Harvest Feast recipe with its ingredient requirements
      */
     public HarvestFeastRecipe() {
+        this(new Random());
+    }
+
+    /**
+     * Creates a Harvest Feast recipe with an injectable source for its bonus drop location
+     *
+     * @param random the source deciding where the bonus feast drops
+     */
+    public HarvestFeastRecipe(Random random) {
         super("Harvest Feast", Map.of(
                 IngredientCategory.FRUIT, 5,
                 IngredientCategory.VEGETABLE, 5,
                 IngredientCategory.ANIMAL_PRODUCT, 5
         ));
+        this.random = random;
     }
 
     /**
@@ -39,27 +52,20 @@ public class HarvestFeastRecipe extends FixedRecipe{
      * @return a new Harvest Feast dish
      */
     @Override
-    protected Dish cookDish(List<CookableProduct> ingredients) {
+    protected Dish cookDish(List<Ingredient> ingredients) {
         return new HarvestFeast();
     }
 
     /**
      * Drops an additional Harvest Feast on a random adjacent location
-     * that does not contain an actor
      *
      * @param location the location of the cooking station
      */
     @Override
     protected void applyCookEffect(Location location) {
-        List<Location> emptyLocations = new ArrayList<>();
-        for (Location nearby : location.getNearbyLocations(1)) {
-            if (!nearby.containsAnActor()) {
-                emptyLocations.add(nearby);
-            }
-        }
-        if (!emptyLocations.isEmpty()) {
-            Random random = new Random();
-            Location spawnPoint = emptyLocations.get(random.nextInt(emptyLocations.size()));
+        List<Location> nearby = location.getNearbyLocations(1);
+        if (!nearby.isEmpty()) {
+            Location spawnPoint = nearby.get(random.nextInt(nearby.size()));
             spawnPoint.addItem(new HarvestFeast());
         }
     }

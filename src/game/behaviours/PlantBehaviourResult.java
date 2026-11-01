@@ -6,8 +6,10 @@ import java.util.Optional;
 /**
  * Represents the outcome of a successful plant behaviour.
  *
- * A behaviour may report its success immediately or defer
- * reporting until an asynchronous effect is completed.
+ * <p>A behaviour either completes immediately or reserves a deferred effect.
+ * Deferred placement is committed after the current map tick; it is not asynchronous.
+ *
+ * @param immediateMessage the completed effect's message, or empty for a reserved effect
  */
 public record PlantBehaviourResult(Optional<String> immediateMessage) {
 

@@ -18,7 +18,9 @@ import java.util.List;
  * remain on enterable tiles. Non-hostile actors are unaffected.</p>
  */
 public class SmokePotion extends Potion {
+    /** How many turns a blinded hostile creature stays blinded. */
     public static final int BLIND_TURNS = 3;
+    /** How many turns a smoke cloud lingers on a tile. */
     public static final int CLOUD_TURNS = 2;
 
     /**

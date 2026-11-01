@@ -1,12 +1,10 @@
 package game.recipes;
 
 import edu.monash.fit2099.engine.actors.Actor;
-import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
-import game.items.produce.CookableProduct;
+import game.capabilities.Ingredient;
 import game.items.produce.Dish;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -54,7 +52,7 @@ public abstract class Recipe {
      * @param ingredients the ingredients used to cook
      * @return cooked dish
      */
-    protected abstract Dish cookDish(List<CookableProduct> ingredients);
+    protected abstract Dish cookDish(List<Ingredient> ingredients);
 
     /**
      * Choose the ingredients that will be used by recipe
@@ -62,7 +60,7 @@ public abstract class Recipe {
      * @param actor the actor cooking the recipe
      * @return the ingredients chosen for cooking
      */
-    public abstract List<CookableProduct> chooseIngredients(Actor actor);
+    public abstract List<Ingredient> chooseIngredients(Actor actor);
 
     /**
      * Return all cookable ingredients actor have
@@ -70,12 +68,8 @@ public abstract class Recipe {
      * @param actor the actor whose inventory is checked
      * @return list of cookable ingredients in inventory
      */
-    public List<CookableProduct> getIngredients(Actor actor) {
-        List<CookableProduct> ingredients = new ArrayList<>();
-        for (Item item : actor.getInventory().getItems()) {
-            item.asCapability(CookableProduct.class).ifPresent(ingredients::add);
-        }
-        return ingredients;
+    public List<Ingredient> getIngredients(Actor actor) {
+        return actor.getInventory().getItemsAs(Ingredient.class);
     }
 
     /**
@@ -96,10 +90,10 @@ public abstract class Recipe {
      * @return the cooked dish
      */
     public Dish cook(Actor actor, GameMap map, Location location){
-        List<CookableProduct> ingredients = chooseIngredients(actor);
-        for (CookableProduct ingredient : ingredients){
+        List<Ingredient> ingredients = chooseIngredients(actor);
+        for (Ingredient ingredient : ingredients){
             ingredient.applyIngredientEffect(location);
-            actor.getInventory().remove(ingredient);
+            actor.getInventory().remove(ingredient.asItem());
         }
         applyCookEffect(location);
         return cookDish(ingredients);

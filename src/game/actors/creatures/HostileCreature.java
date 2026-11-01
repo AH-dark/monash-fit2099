@@ -12,7 +12,6 @@ import game.behaviours.AttackBehaviour;
 import game.behaviours.WanderBehaviour;
 import game.capabilities.ActorAbility;
 import game.capabilities.AttackReactive;
-import game.statuses.Blinded;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -21,8 +20,10 @@ import java.util.TreeMap;
  * Base class for hostile creatures that act according to prioritised behaviours.
  *
  * <p>All hostile creatures can attack an adjacent farmer and otherwise wander.
- * Subclasses can add additional behaviours and override their reaction to being
- * attacked without changing the shared hostile-creature logic.
+ * A Blinded hostile creature cannot attack (see {@link AttackBehaviour}), so it
+ * wanders instead until the blindness wears off. Subclasses can add additional
+ * behaviours and override their reaction to being attacked without changing the
+ * shared hostile-creature logic.
  */
 public abstract class HostileCreature extends Actor implements AttackReactive {
 
@@ -71,9 +72,6 @@ public abstract class HostileCreature extends Actor implements AttackReactive {
             this.unconscious(map);
             return new DoNothingAction();
         }
-
-        // Blinded HostileCreature not allowed to move
-        if (this.hasStatus(Blinded.class)) return new DoNothingAction();
 
         Location location = map.locationOf(this);
 

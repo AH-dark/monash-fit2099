@@ -53,14 +53,32 @@ public abstract class FarmEvent {
     /**
      * Lets the event play out on a map.
      *
+     * <p>Every target a ward intercepted is resolved first; only once all of them
+     * have been resolved is each triggered ward told it wore out, so a ward that
+     * covers several of this event's targets protects every one of them before it
+     * can collapse.
+     *
      * @param map the map the event happens on
-     * @return one message per targeted tile, or a single message if there was nothing to target
+     * @return one message per targeted tile, plus one more for each ward that wore
+     *         out, or a single message if there was nothing to target
      */
     public final List<String> unfold(GameMap map) {
         List<String> report = new ArrayList<>();
+        Set<GuardPost> triggered = new LinkedHashSet<>();
         for (Location target : chooseTargets(map)) {
             Optional<GuardPost> guard = wards.guardFor(kind, target);
-            report.add(guard.isPresent() ? guard.get().intercept(kind, target) : strike(target));
+            if (guard.isPresent()) {
+                report.add(guard.get().intercept(kind, target));
+                triggered.add(guard.get());
+            } else {
+                report.add(strike(target));
+            }
+        }
+        for (GuardPost guard : triggered) {
+            String wornOut = guard.ward().wear(guard.post());
+            if (wornOut != null) {
+                report.add(wornOut);
+            }
         }
         if (report.isEmpty()) {
             report.add(quietOutcome());

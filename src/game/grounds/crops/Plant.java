@@ -23,6 +23,7 @@ public abstract class Plant extends Ground {
 
     private int age = 0;
 
+    /** Random source shared by this plant's growth, production and descendants. */
     protected final Random random;
 
     private final NavigableMap<Integer, List<PlantBehaviour>> behaviours =
