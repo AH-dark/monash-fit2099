@@ -29,6 +29,16 @@ import game.items.produce.RawParsnip;
 import game.time.DayNightCycle;
 import game.time.FarmClock;
 import game.travel.FixedDestination;
+import game.weather.WeatherCondition;
+import game.weather.WeatherController;
+import game.weather.WeatherEffectRegistry;
+import game.weather.WeatherProvider;
+import game.weather.effects.DryWeatherEffect;
+import game.weather.effects.RainWeatherEffect;
+import game.weather.effects.StormWeatherEffect;
+import game.weather.providers.FallbackWeatherProvider;
+import game.weather.providers.FixtureWeatherProvider;
+import game.weather.providers.OpenMeteoWeatherProvider;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -130,6 +140,23 @@ public class StackQueueValleyWorld extends World {
 
         Farmer farmer = new Farmer("Bob");
         this.addPlayer(farmer, farmMap.at(0, 1));
+
+
+        WeatherProvider provider;
+        String weatherMode = System.getenv("WEATHER_MODE");
+        if ("offline".equals(weatherMode)) {
+            provider = new FixtureWeatherProvider();
+        }
+        else {
+            provider = new FallbackWeatherProvider(new OpenMeteoWeatherProvider());
+        }
+        WeatherEffectRegistry registry = new WeatherEffectRegistry();
+        registry.register(WeatherCondition.RAIN, new RainWeatherEffect());
+        registry.register(WeatherCondition.STORM, new StormWeatherEffect());
+        registry.register(WeatherCondition.DRY, new DryWeatherEffect());
+
+        WeatherController controller = new WeatherController(provider, registry);
+        farmMap.at(4, 6).setGround(new WeatherStation(controller, farmer));
     }
 
     /**
