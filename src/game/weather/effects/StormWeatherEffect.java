@@ -30,6 +30,10 @@ public class StormWeatherEffect implements WeatherEffect {
     private final StormTargetSelector targetSelector =
             new StormTargetSelector();
 
+    /** Creates a storm effect using distinct random farm targets. */
+    public StormWeatherEffect() {
+    }
+
     /**
      * Applies the lightning strikes to the farm.
      *
@@ -51,7 +55,8 @@ public class StormWeatherEffect implements WeatherEffect {
         List<String> messages = new ArrayList<>();
 
         for (Location target : targets) {
-            messages.add("Lightning strikes " + target + ".");
+            StringBuilder message = new StringBuilder("Lightning struck (")
+                    .append(target.x()).append(", ").append(target.y()).append(") - ");
 
             // Actors take damage regardless of the ground type.
             Actor actor = target.getActor();
@@ -59,10 +64,8 @@ public class StormWeatherEffect implements WeatherEffect {
             if (actor != null) {
                 actor.hurt(LIGHTNING_DAMAGE);
 
-                messages.add(
-                        actor + " takes " + LIGHTNING_DAMAGE
-                                + " lightning damage."
-                );
+                message.append(actor).append(" takes ").append(LIGHTNING_DAMAGE)
+                        .append(" damage. ");
             }
 
             // Chargeable grounds do not receive Fire.
@@ -72,19 +75,15 @@ public class StormWeatherEffect implements WeatherEffect {
             if (chargeable != null) {
                 chargeable.applyCharge();
 
-                messages.add(
-                        "Electricity charges the ground at "
-                                + target + "."
-                );
+                message.append("the ").append(target.getGround()).append(" is now charged.");
             } else {
                 // Standard wildfire: 2 turns, 5 damage,
                 // and a 3-turn burning status.
                 target.addItem(Fire.wildfire());
 
-                messages.add(
-                        "Fire starts at " + target + "."
-                );
+                message.append("Fire started.");
             }
+            messages.add(message.toString());
         }
 
         return new WeatherReport(messages);

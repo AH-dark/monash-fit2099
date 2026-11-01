@@ -17,6 +17,10 @@ public class WeatherEffectRegistry {
      */
     private final Map<WeatherCondition, WeatherEffect> effects = new HashMap<>();
 
+    /** Creates an empty registry; unregistered conditions have no farm effect. */
+    public WeatherEffectRegistry() {
+    }
+
     /**
      * Registers an effect for a weather condition
      *

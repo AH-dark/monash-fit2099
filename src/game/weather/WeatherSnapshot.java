@@ -3,6 +3,10 @@ package game.weather;
 /**
  * The three current-weather fields consumed from Open-Meteo.
  *
+ * <p>Immutably carries the external observation from the transport provider
+ * to classification and weather effects, and owns the single classification
+ * table so live and offline weather never disagree.
+ *
  * @param weatherCode the WMO weather code
  * @param temperature the temperature in degrees Celsius
  * @param precipitation the precipitation in millimetres
