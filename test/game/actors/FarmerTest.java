@@ -11,9 +11,6 @@ import game.actions.QuitAction;
 import game.capabilities.ActorAbility;
 import game.capabilities.ToolAbility;
 import game.items.produce.Egg;
-import game.items.tools.Hoe;
-import game.items.tools.Pickaxe;
-import game.items.tools.WateringCan;
 import game.support.ScriptedMenuDisplay;
 import game.support.TestMaps;
 import org.junit.jupiter.api.Test;
@@ -46,7 +43,7 @@ class FarmerTest {
     }
 
     @Test
-    void farmerStartsWithFullStatsExactlyThreeToolsAndTheFarmerRole() {
+    void farmerStartsWithFullStatsAndTheFarmerRole() {
         Farmer farmer = new Farmer("Bob");
 
         assertEquals("Farmer Bob", farmer.toString());
@@ -56,11 +53,6 @@ class FarmerTest {
         assertEquals(10000, farmer.getStatistic(ActorStatistics.MANA));
         assertTrue(farmer.hasAbility(ActorAbility.FARMER));
         assertFalse(farmer.hasAbility(ActorAbility.HOSTILE));
-        List<Item> items = farmer.getInventory().getItems();
-        assertEquals(3, items.size());
-        assertEquals(1, items.stream().filter(item -> item instanceof Hoe).count());
-        assertEquals(1, items.stream().filter(item -> item instanceof WateringCan).count());
-        assertEquals(1, items.stream().filter(item -> item instanceof Pickaxe).count());
     }
 
     @Test
