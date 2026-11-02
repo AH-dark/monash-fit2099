@@ -2,9 +2,16 @@
 
 Our FIT2099 Semester 2, 2026 group assignment. Stack Queue Valley is a turn-based farming game built in Java on the supplied FIT2099 engine. You play as Farmer Bob: grow crops, look after animals, trade with the merchant, and explore the mines.
 
-[Contribution Log](https://docs.google.com/spreadsheets/d/1832_wcxAYugjqqQonZ6Lqus5xqQs65Z9OCjvPyhkFUY/edit?usp=sharing)
+**Team:** CL_Lab12TeamC (FIT2099 Lab 12, Team C)
 
-[Design Rationale] `docs/design/assignment3/A3_Design_Rationale.pdf`
+| Link | What it is |
+|------|------------|
+| [Contribution Log](https://docs.google.com/spreadsheets/d/1832_wcxAYugjqqQonZ6Lqus5xqQs65Z9OCjvPyhkFUY/edit?usp=sharing) | Individual contributions and work allocation. |
+| [Assignment 3 Design Rationale](docs/design/assignment3/A3_Design_Rationale.pdf) | Combined rationale for REQ1-REQ5. |
+| [Feature proposal](feature-proposal.md) | REQ3, REQ4 and REQ5 proposals (pitch, mechanics, architecture, request and schema). |
+| [Handover videos](docs/design/assignment3/HandoverVideos.pdf) | One video per team member. |
+| [AI use acknowledgement](docs/FoundationModelsUsed.txt) | Foundation models used. |
+
 ## Running the game
 
 Install JDK 17 or newer, then run this from the repository root:
@@ -31,7 +38,7 @@ Bob starts at `(0, 1)` on the farm. The ladders at `(0, 0)` and `(9, 6)` connect
 | REQ4: Night Events | A 20-turn day-night cycle, dusk forecasts, crow raids, lightning, weeds, meteorites and fairy blessings. Merchant ward kits and mined Stone provide scarecrows, lightning rods and stone paths. |
 | REQ5: Real Weather | Real Open-Meteo observations driven by the Farmer's tile; rain waters crops, storms damage/charge/ignite tiles, and dry weather evaporates puddles and withers crops. |
 
-The REQ5 mechanics and running instructions are documented below in full. The [REQ3 and REQ4 feature proposal](feature-proposal%20%28REQ3%264%29.md) provides supplementary details for those requirements; it is not a replacement for this README.
+The REQ5 mechanics and running instructions are documented below in full. The [feature proposal](feature-proposal.md) covers REQ3, REQ4 and REQ5 (pitch, mechanics and architecture); it supplements this README rather than replacing it.
 
 ### REQ5: Real Weather
 
@@ -204,19 +211,35 @@ We use separate state classes because their effects and decisions differ. An enu
 
 ## Team and contribution log
 
-| Member           | Main requirement |
-|------------------|------------------|
-| Teresa Hung      | REQ1             |
-| Haoran Qin       | REQ2             |
-| Yenn Hui Yan     | REQ3             |
-| Ahmad Jamal Shah | REQ4             |
-| All members      | REQ5             |
+| Member           | Main requirement                  |
+|------------------|-----------------------------------|
+| Ahmad Jamal Shah | REQ1: Second Spring               |
+| Teresa Hung      | REQ2: Farm-craft                  |
+| Yenn Hui Yan     | REQ3: Witch's Brew (creative)     |
+| Haoran Qin       | REQ4: Night Events (creative)     |
+| All members      | REQ5: Real Weather (API, HD)      |
 
 The [Contribution Log](https://docs.google.com/spreadsheets/d/1832_wcxAYugjqqQonZ6Lqus5xqQs65Z9OCjvPyhkFUY/edit?usp=sharing) records individual contributions. The table above lists the main requirement allocation.
 
 ## Design documents
 
-The [combined design rationale](docs/design/assignment2/main.pdf) brings REQ1–REQ5 into one PDF. The original PDFs are retained in each requirement folder, alongside the UML and sequence diagrams:
+### Assignment 3
+
+The [combined Assignment 3 design rationale](docs/design/assignment3/A3_Design_Rationale.pdf) covers REQ1-REQ5, including the changes made since Assignment 2 and the embedded UML diagrams. Each requirement's rationale and class diagram is also kept in its own folder:
+
+| Requirement | Rationale | UML class diagram |
+|-------------|-----------|-------------------|
+| REQ1: Second Spring | [PDF](docs/design/assignment3/REQ1/Req1_Design_Rationale.pdf) | [PNG](docs/design/assignment3/REQ1/req1_uml.png), [draw.io source](docs/design/assignment3/REQ1/REQ1_uml_diagram.drawio) |
+| REQ2: Farm-craft | [PDF](docs/design/assignment3/REQ2/Req2_Design_Rationale.pdf) | [PNG](docs/design/assignment3/REQ2/req2_uml.png) |
+| REQ3: Witch's Brew | [PDF](docs/design/assignment3/REQ3/Req3_Design_Rationale.pdf) | [PNG](docs/design/assignment3/REQ3/req3_uml.png) |
+| REQ4: Night Events | [PDF](docs/design/assignment3/REQ4/Req4_Design_Rationale.pdf), [LaTeX](docs/design/assignment3/REQ4/Design_Rationale.tex) | [PNG](docs/design/assignment3/REQ4/req4_uml.png), [SVG](docs/design/assignment3/REQ4/UML.svg), [PlantUML](docs/design/assignment3/REQ4/UML.puml) |
+| REQ5: Real Weather | [PDF](docs/design/assignment3/REQ5/req5_Design_Rationale.pdf) | [PNG](docs/design/assignment3/REQ5/req5_uml.png) |
+
+Class diagrams colour existing, revised and new classes differently; each diagram has a legend.
+
+### Assignment 2 (earlier work)
+
+The [combined Assignment 2 rationale](docs/design/assignment2/main.pdf) brings the original REQ1-REQ5 into one PDF. The original PDFs are retained in each requirement folder, alongside the UML and sequence diagrams:
 
 | Requirement | Original rationale                                      | UML                                                    | Sequence diagram                                                      |
 |-------------|---------------------------------------------------------|--------------------------------------------------------|-----------------------------------------------------------------------|
@@ -226,7 +249,7 @@ The [combined design rationale](docs/design/assignment2/main.pdf) brings REQ1–
 | REQ4        | [PDF](docs/design/assignment2/REQ4/DesignRationale.pdf) | [Diagram](docs/design/assignment2/REQ4/UML%20REQ4.png) | [Diagram](docs/design/assignment2/REQ4/Sequence%20diagram%20REQ4.png) |
 | REQ5        | [PDF](docs/design/assignment2/REQ5/DesignRationale.pdf) | [Diagram](docs/design/assignment2/REQ5/UML.png)        | [Diagram](docs/design/assignment2/REQ5/SequenceDiagram.png)           |
 
-The combined PDF includes figures from the original rationales. The separate UML and sequence diagrams should also be read using the links above. [LaTeX compilation instructions](docs/design/assignment2/LATEX.md) explain how to rebuild the combined document from `main.tex`.
+[LaTeX compilation instructions](docs/design/assignment2/LATEX.md) explain how to rebuild the Assignment 2 combined document from `main.tex`.
 
 ## Development
 
@@ -244,6 +267,18 @@ The coverage report is written to `build/reports/jacoco/test/html/index.html`, w
 Game code lives in `src/game/`, the supplied engine and demos in `src/edu/monash/fit2099/`, and tests in `test/game/`. Gradle uses `src/` and `test/` directly. Test packages mirror the code they test, and shared test fixtures are in `test/game/support/`. Tests never depend on real randomness: chance-based classes accept a `java.util.Random`, and tests pass a `FixedRandom` with scripted values.
 
 Code style is defined in `.editorconfig`, which IntelliJ IDEA applies as the project code style (wildcard imports from five classes or three static members, unaligned Javadoc `@param` descriptions, continuation-indented wrapping). Reformat only the lines you change: in IDEA's Reformat File dialog choose "Only VCS changed text" and leave "Rearrange code" off. Whole-file reformatting rewrites teammates' `git blame`, which the individual contribution assessment relies on.
+
+### Tests by requirement
+
+Run everything with `./gradlew test`, or one area with `./gradlew test --tests 'game.weather.*'`. Tests are deterministic (scripted `FixedRandom` values) and never touch the network; the weather tests use stub and fixture providers.
+
+| Requirement | Main test locations |
+|-------------|---------------------|
+| REQ1: Second Spring | `test/game/grounds/crops/`, `test/game/behaviours/` (Grow, Spread, Produce), `test/game/world/PlantingGameMapTest.java`, `FarmPlantIntegrationTest.java` |
+| REQ2: Farm-craft | `test/game/recipes/`, `test/game/items/produce/` (Jam, Omelette, HarvestFeast, ingredients), `test/game/actions/CookingActionTest.java` |
+| REQ3: Witch's Brew | `test/game/items/potions/`, `test/game/capabilities/SplashableTest.java`, `test/game/actors/creatures/WitchTest.java` |
+| REQ4: Night Events | `test/game/events/`, `test/game/time/`, `test/game/grounds/wards/` |
+| REQ5: Real Weather | `test/game/weather/` (including `providers/` and `effects/`) |
 
 ### Package layout
 
@@ -279,243 +314,13 @@ Code style is defined in `.editorconfig`, which IntelliJ IDEA applies as the pro
 
 ### API credentials
 
-The current Open-Meteo integration needs no API credentials. Do not commit credentials if a future API provider requires them; use environment variables or an ignored local `.env` file instead.
+REQ5 uses the free Open-Meteo API, which needs **no API key, account or sign-up**, so there is nothing to obtain or configure:
 
-# Feature Proposal: REQ5 Real Weather
+1. Install JDK 17 or newer.
+2. From the repository root run `./gradlew run --console=plain -q` (live weather), or `WEATHER_MODE=offline ./gradlew run --console=plain -q` for the network-free cycle.
+3. That is all. No `.env` file or environment variable holding a secret is needed.
 
-## 1. Pitch
-
-A Weather Station on the farm checks the real weather at the Farmer's location using the free Open-Meteo API. The
-weather then changes the farm: rain waters the crops, storms throw lightning, and heatwaves dry the farm out. Where the
-Farmer stands, and what the weather is doing in the real world, both change what happens in the game.
-
-## 2. Mechanics
-
-### The Weather Station
-
-One Weather Station (shown as `W`) is placed on the farm at (4, 6) when the map is set up. It is a ground that no actor
-can walk onto, and it offers no actions.
-
-The station counts its own turns. It updates the weather on its first tick and then every 10 ticks after that (ticks 1,
-11, 21, 31 and so on). Each update is called a weather day, so the first update is day 1, the second is day 2, and so
-on.
-
-### Turning the Farmer's tile into a real place
-
-The farm is pinned to a real location. Tile (0, 0) is Monash Clayton, and each tile moves the location by 0.05 degrees,
-which is about 5 km. Moving right goes east and moving down goes south:
-
-```
-lat = -37.91 - y * 0.05
-lon = 145.13 + x * 0.05
-```
-
-Here x and y are the Farmer's tile on the farm map at the moment of the update. If the Farmer is somewhere else, such as
-the mines, tile (0, 0) is used instead. The latitude and longitude are always written with exactly two decimal places.
-
-### Weather types
-
-The API reply is turned into exactly one weather type. The checks happen in this order, and the first one that matches
-wins:
-
-1. **Storm** if the weather code is 95, 96 or 99 (a thunderstorm).
-2. **Rain** if the weather code is between 51 and 67 or between 80 and 82, or if there is any precipitation.
-3. **Dry** if the temperature is 30 °C or more.
-4. **Neutral** for anything else, including snow and fog.
-
-### What each weather does
-
-Every effect only touches the farm map, and it happens once, at the moment the weather updates.
-
-**Rain** waters every crop that can be watered, exactly as if the Farmer had watered it by hand. Only crops are watered:
-Dirt can also be watered, but rain does not turn it into puddles. Rain does not use the normal watering action, so there
-is no stamina cost, no watering can, no healing and no Melon stamina bonus.
-
-**Storm** sends lightning down on three different random tiles of the farm. The station's own tile is never struck. On
-each struck tile, any actor standing there takes 20 damage. If the ground can hold a charge, like a Puddle, it becomes
-charged and no fire starts. Otherwise a fire starts. It burns for 2 turns, and anyone caught in it burns for 3 turns at
-5 damage per turn.
-
-**Dry** turns every Puddle on the farm back into Dirt. Each crop also has a 25% chance to wither and become Dirt. The
-chance uses an injected random source, like the existing crops do.
-
-**Neutral** changes nothing.
-
-### The weather report
-
-Each update prints a short report. The first line gives the day, the location, the weather type, the temperature and the
-rainfall. Each change to the farm follows on its own line. For example:
-
-```
-Day 1 weather at (-38.11, 145.53): RAIN, 18.2C, 3.1mm
-Rain watered 6 crops.
-```
-
-### When the internet is down
-
-If the request fails for any reason (no internet, no reply within 5 seconds, an error status, bad JSON or a missing
-field), that day's weather is Neutral and the game prints:
-
-```
-Weather unavailable - calm skies today.
-```
-
-The game keeps running and never crashes.
-
-### Offline mode
-
-If the environment variable `WEATHER_MODE` is set to `offline`, the game never goes online. Instead it repeats a fixed
-four-day cycle:
-
-- Days 1, 5, 9 and so on are Rain (code 61, 18.0 °C, 4.0 mm).
-- Days 2, 6, 10 and so on are Storm (code 95, 22.0 °C, 10.0 mm).
-- Days 3, 7, 11 and so on are Dry (code 0, 34.0 °C, 0.0 mm).
-- Days 4, 8, 12 and so on are Neutral (code 2, 20.0 °C, 0.0 mm).
-
-Any other value, or no value at all, means live mode.
-
-## 3. The API
-
-### The request
-
-The game asks Open-Meteo for the current weather at one latitude and longitude:
-
-```
-https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,precipitation,weather_code
-```
-
-The latitude and longitude come from the Farmer's current tile, so the request changes as the Farmer moves around the
-farm. For example, with the Farmer at (8, 4) the request is:
-
-```
-https://api.open-meteo.com/v1/forecast?latitude=-38.11&longitude=145.53&current=temperature_2m,precipitation,weather_code
-```
-
-### The reply
-
-Only three fields are read, and everything else in the reply is ignored:
-
-```json
-{
-    "current": {
-        "temperature_2m": 18.2,
-        "precipitation": 3.1,
-        "weather_code": 61
-    }
-}
-```
-
-`temperature_2m` is in degrees Celsius and is used for the Dry check. `precipitation` is in millimetres and is used for
-the Rain check. `weather_code` is a standard WMO weather code and is used for the Storm and Rain checks.
-
-### API key
-
-Open-Meteo is free and needs no API key and no sign-up, so there are no secrets to store or commit. If a provider that
-needs a key is ever added, the key must be read from an environment variable or a local `.env` file (which Git already
-ignores) and never committed.
-
-### External libraries
-
-Two libraries are added, and both are used only for the API call:
-
-- **OkHttp** sends the HTTP request to Open-Meteo with a 5 second timeout.
-- **Gson** reads the three fields from the JSON reply.
-
-Both are used only inside `OpenMeteoWeatherProvider`. The rest of the game only sees the `WeatherProvider` interface and
-the `WeatherSnapshot` it returns, so neither library leaks into the game code. Gradle downloads both automatically.
-
-## 4. Architecture
-
-### Two new interfaces
-
-The design separates where the weather comes from and what the weather does.
-
-`WeatherProvider` gets the weather for a request. It has three implementations:
-
-- `OpenMeteoWeatherProvider` builds the request URL, calls Open-Meteo and reads the three fields. If anything goes wrong
-  it throws a `WeatherUnavailableException`.
-- `FixtureWeatherProvider` returns the fixed offline cycle based on the weather day, and never goes online.
-- `FallbackWeatherProvider` wraps another provider. If that provider fails, it returns a calm Neutral reading (code 2,
-  20 °C, 0 mm) and prints the "unavailable" message.
-
-`WeatherEffect` changes the farm for one weather type. It also has three implementations:
-
-- `RainWeatherEffect` waters every crop that can be watered.
-- `StormWeatherEffect` strikes three tiles chosen by `StormTargetSelector`, damaging actors, charging puddles and
-  starting fires.
-- `DryWeatherEffect` dries up puddles and withers crops at a 25% chance.
-
-Neutral weather has no effect class, because it changes nothing.
-
-### The classes that use them
-
-`WeatherController` holds a `WeatherProvider` and a `WeatherEffectRegistry`. When asked to refresh, it fetches the
-weather, writes the first report line, looks up the matching effect and applies it once. It only ever uses the two
-interfaces, never a concrete provider or effect.
-
-`WeatherStation` is a ground that counts ticks. On each weather day it works out the Farmer's tile, builds a
-`WeatherRequest`, asks the controller to refresh and prints the report. Like the controller, it never mentions a
-concrete provider or effect.
-
-### Supporting classes
-
-- `WeatherRequest` holds the tile and the weather day, and works out the latitude and longitude.
-- `WeatherSnapshot` holds the weather code, temperature and rainfall. Its `condition()` method applies the weather-type
-  rules above. This is the only place those rules exist, so live and offline mode can never disagree.
-- `WeatherCondition` lists the four weather types.
-- `WeatherReport` holds the lines an effect wants printed.
-- `WeatherWorldContext` holds the farm map, a random source and the station's location, which is everything an effect
-  needs.
-- `WeatherEffectRegistry` links each weather type to its effect. Registering the same type twice is an error.
-- `WeatherUnavailableException` is thrown by the live provider when a request fails.
-- `StormTargetSelector` picks three different random tiles for a storm, never the station's tile.
-
-### Changes to existing classes
-
-`Fire` gains a `wildfire()` method, so storms reuse the existing fire instead of copying its numbers. `Puddle` enables a
-new `EVAPORATES` ground ability, so dry weather can find puddles without checking their class.
-
-### Wiring it together
-
-Only `StackQueueValleyWorld` creates the concrete classes. It reads `WEATHER_MODE` and picks the offline provider or the
-live provider wrapped in the fallback. It then registers the three effects, creates the controller, and places the
-Weather Station at (4, 6) with the controller and the Farmer. No engine files are changed.
-
-### Packages
-
-The interfaces, controller, registry and supporting classes live in `game.weather`. The three providers are in
-`game.weather.providers`, and the three effects and the storm target selector are in `game.weather.effects`.
-`WeatherStation` is in `game.grounds` with the other grounds.
-
-## 5. How to run
-
-Gradle fetches OkHttp and Gson on the first build, and nothing else needs setting up.
-
-Live mode is the default. It needs an internet connection but no key:
-
-```
-./gradlew run
-```
-
-Offline mode uses the fixed Rain, Storm, Dry, Neutral cycle:
-
-```
-WEATHER_MODE=offline ./gradlew run
-```
-
-On Windows PowerShell, set the variable first:
-
-```
-$env:WEATHER_MODE="offline"; ./gradlew run
-```
-
-## 6. Adding a new weather type
-
-Adding a new weather, such as snow, only needs three things: a new value in `WeatherCondition`, a new rule in
-`WeatherSnapshot.condition()`, and a new `WeatherEffect` class registered in `StackQueueValleyWorld`. The controller and
-the station do not change.
-
-
+No credentials are stored in this repository. If a future provider needs a key, read it from an environment variable or a local `.env` file (already listed in `.gitignore`) and never commit it.
 
 ## AI use acknowledgement
 
