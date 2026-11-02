@@ -17,6 +17,21 @@ import static org.junit.jupiter.api.Assertions.*;
 class BatteryPackTest {
 
     @Test
+    void drainingCarriedPackAfterOwnerLeavesMapStillConsumesIt() throws Exception {
+        GameMap map = TestMaps.dirtMap(1, 1);
+        TestFarmer farmer = new TestFarmer(10);
+        BatteryPack pack = new BatteryPack();
+        farmer.getInventory().add(pack);
+        map.addActor(farmer, map.at(0, 0));
+        map.removeActor(farmer);
+
+        pack.onCoatingApplied(farmer, map);
+
+        assertTrue(farmer.getInventory().getItems().isEmpty());
+        assertFalse(map.contains(farmer));
+    }
+
+    @Test
     void coatingFromACarriedPackUsesItUp() throws Exception {
         GameMap map = TestMaps.dirtMap(1, 1);
         TestFarmer farmer = new TestFarmer(10);

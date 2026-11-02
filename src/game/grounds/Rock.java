@@ -12,6 +12,7 @@ import game.items.potions.Potion;
 import game.travel.Destination;
 import game.travel.RandomAdjacentDestination;
 
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -109,9 +110,8 @@ public class Rock extends Ground implements Breakable, Splashable {
     }
 
     /**
-     * Explodes when a potion splashes nearby: the Rock bursts into Dirt and two Stones,
-     * and the impact sets off any neighboring ground that reacts to splashes, so a
-     * line of rocks can blow open in a chain. The blast does no damage.
+     * Cracks when a potion splashes nearby: the Rock becomes Dirt and drops a
+     * single Stone on a random adjacent tile. The blast does no damage.
      *
      * @param potion   the potion that shattered
      * @param location where this Rock is
@@ -119,24 +119,12 @@ public class Rock extends Ground implements Breakable, Splashable {
      */
     @Override
     public String onSplash(Potion potion, Location location) {
-
-        if (location.getGround() != this) {
-            return "";   // already blown up earlier in the chain
-        }
-
         location.setGround(new Dirt());
-        location.addItem(new Stone());
-        location.addItem(new Stone());
-        StringBuilder result = new StringBuilder("The Rock at " + location + " explodes into two Stones!");
 
-        for (Location tile : location.getNearbyLocations(1)) {
-            tile.getGround().asCapability(Splashable.class).ifPresent(neighbour -> {
-                String chained = neighbour.onSplash(potion, tile);
-                if (chained != null && !chained.isBlank()) {
-                    result.append(System.lineSeparator()).append(chained);
-                }
-            });
-        }
-        return result.toString();
+        List<Location> adjacent = location.getNearbyLocations(1);
+        Location drop = adjacent.isEmpty() ? location : adjacent.get(random.nextInt(adjacent.size()));
+        drop.addItem(new Stone());
+
+        return "The Rock at " + location + " cracks into Dirt, and a Stone drops at " + drop + ".";
     }
 }

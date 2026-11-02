@@ -3,8 +3,11 @@ package game.statuses;
 import edu.monash.fit2099.engine.actors.Actor;
 
 /**
- * A Blind status where
- * when a creature is blinded it cannot see/move/attack for a few turns.
+ * A status that stops a hostile creature from attacking for a few turns.
+ *
+ * <p>A Blinded creature cannot attack even when a Farmer is adjacent, but it is
+ * not otherwise incapacitated: it still wanders like any other hostile creature
+ * while the blindness lasts (see {@link game.behaviours.AttackBehaviour}).
  */
 public class Blinded extends TimedStatus {
 

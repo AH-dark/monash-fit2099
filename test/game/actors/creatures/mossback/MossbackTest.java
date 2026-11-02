@@ -14,6 +14,7 @@ import game.grounds.Rock;
 import game.items.Fire;
 import game.items.produce.RawParsnip;
 import game.items.tools.Hoe;
+import game.statuses.Blinded;
 import game.statuses.Rotting;
 import game.support.TestMaps;
 import game.weapons.Sword;
@@ -22,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -174,15 +177,14 @@ class MossbackTest {
 
         map.moveActor(visitor, map.at(3, 4));
         creature.hurt(40);
+        var carriedItems = List.copyOf(visitor.getInventory().getItems());
         Hoe fixed = new Hoe();
         fixed.makeNonPortable();
         visitor.getInventory().add(fixed);
-        String retreat = turn();
+        turn();
         assertEquals("Retreating", creature.stateName());
-        assertTrue(retreat.contains("disarming 3"));
-        assertEquals(1, visitor.getInventory().getItems().size());
-        assertSame(fixed, visitor.getInventory().getItems().get(0));
-        assertEquals(3, map.at(3, 4).getItems().size());
+        assertEquals(List.of(fixed), visitor.getInventory().getItems());
+        assertEquals(Set.copyOf(carriedItems), Set.copyOf(map.at(3, 4).getItems()));
         assertNotSame(origin, map.locationOf(creature));
         assertTrue(CreatureSurroundings.distance(map.locationOf(creature), map.at(3, 4)) > 1);
 
@@ -252,6 +254,50 @@ class MossbackTest {
         assertFalse(result.contains("->"));
         assertFalse(result.contains("ignites"));
         assertSame(origin, map.locationOf(creature));
+    }
+
+    @Test
+    void blindedGuardingMossbackDoesNotAttackAnAdjacentFarmer() throws Exception {
+        creature.changeState(new GuardingState());
+        Farmer farmer = new Farmer("Visitor");
+        map.addActor(farmer, map.at(4, 3));
+        Blinded.applyTo(creature, 3);
+        int before = farmer.getStatistic(ActorStatistics.HEALTH);
+
+        String result = turn();
+
+        assertEquals("Guarding", creature.stateName());
+        assertEquals(before, farmer.getStatistic(ActorStatistics.HEALTH));
+        assertFalse(result.contains("whips"));
+        assertNotSame(origin, map.locationOf(creature));
+    }
+
+    @Test
+    void blindnessSuppressesCamouflageEvenWhenOnlyAFarmerIsNearby() throws Exception {
+        creature.changeState(new CamouflagedState());
+        map.addActor(new Farmer("Visitor"), map.at(4, 3));
+        Blinded.applyTo(creature, 3);
+
+        String result = turn();
+
+        assertEquals("Camouflaged", creature.stateName());
+        assertFalse(result.contains("->"));
+        assertFalse(result.contains("ignites"));
+        assertNotSame(origin, map.locationOf(creature));
+    }
+
+    @Test
+    void blindedMossbackStaysPutWhenEveryNeighbourIsBlocked() {
+        for (Location tile : origin.getNearbyLocations(1)) {
+            tile.setGround(new Rock());
+        }
+        Blinded.applyTo(creature, 3);
+
+        String result = turn();
+
+        assertSame(origin, map.locationOf(creature));
+        assertTrue(result.startsWith("[Camouflaged]"));
+        assertFalse(result.contains("->"));
     }
 
     @Test

@@ -8,6 +8,7 @@ import game.weather.WeatherRequest;
 import game.weather.WeatherWorldContext;
 
 import java.util.List;
+import java.util.Random;
 
 /**
  * A weather station placed on the farm
@@ -19,7 +20,6 @@ import java.util.List;
  * @since 2026-11-01
  */
 public class WeatherStation extends Ground {
-    //private attribute
     /**
      * Controller responsible for weather updates
      */
@@ -28,6 +28,8 @@ public class WeatherStation extends Ground {
      * The farmer
      */
     private final Actor farmer;
+    /** Random source shared by successive weather updates. */
+    private final Random random;
     /**
      * Number of ticks since the station was created
      */
@@ -42,11 +44,13 @@ public class WeatherStation extends Ground {
      *
      * @param controller the weather controller
      * @param farmer the farmer
+     * @param random the random source used for storm targets and crop withering
      */
-    public WeatherStation(WeatherController controller, Actor farmer) {
+    public WeatherStation(WeatherController controller, Actor farmer, Random random) {
         super('W', "Weather Station");
         this.controller = controller;
         this.farmer = farmer;
+        this.random = random;
     }
 
     /**
@@ -83,7 +87,7 @@ public class WeatherStation extends Ground {
             y = farmerLocation.y();
         }
         WeatherRequest request = new WeatherRequest(x, y, weatherDay);
-        WeatherWorldContext context = new WeatherWorldContext(location.map(), new java.util.Random(), location);
+        WeatherWorldContext context = new WeatherWorldContext(location.map(), random, location);
         List<String> lines = controller.refresh(request, context);
         for (String line : lines) {
             System.out.println(line);

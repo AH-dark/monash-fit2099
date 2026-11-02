@@ -21,6 +21,10 @@ import java.util.Objects;
  */
 public class RainWeatherEffect implements WeatherEffect {
 
+    /** Creates an effect that waters crops without actor-specific side effects. */
+    public RainWeatherEffect() {
+    }
+
     /**
      * Waters every farm ground that is both a Crop and Waterable.
      *

@@ -21,6 +21,10 @@ import java.util.Queue;
  * order breaks ties, so repeated observations of the same map produce the same move.
  */
 public class ForagingBehaviour implements Behaviour<Actor, Action> {
+    /** Creates a behaviour that follows safe shortest paths to edible produce. */
+    public ForagingBehaviour() {
+    }
+
     /**
      * Selects one consumption, pickup or movement action without changing the world.
      *

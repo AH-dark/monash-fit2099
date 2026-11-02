@@ -1,5 +1,6 @@
 package game.items.produce;
 
+import edu.monash.fit2099.engine.items.Item;
 import game.capabilities.Ingredient;
 
 /**
@@ -17,5 +18,15 @@ public abstract class CookableProduct extends Product implements Ingredient {
      */
     protected CookableProduct(String name, char displayChar) {
         super(name, displayChar);
+    }
+
+    /**
+     * Returns the carried item backing this ingredient, which is this product itself.
+     *
+     * @return this product as an item
+     */
+    @Override
+    public Item asItem() {
+        return this;
     }
 }

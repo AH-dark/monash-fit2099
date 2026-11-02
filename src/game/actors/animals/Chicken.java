@@ -19,7 +19,7 @@ import java.util.Random;
  */
 public class Chicken extends Animal implements Splashable {
     /**
-     * Random number generator used for feed effects.
+     * Random number generator used for feed and splash-panic effects.
      */
     protected final Random random;
 
@@ -33,7 +33,7 @@ public class Chicken extends Animal implements Splashable {
     /**
      * Constructor using an injectable random number generator.
      *
-     * @param random the random number generator reserved for feed effects
+     * @param random the random number generator reserved for feed and splash-panic effects
      */
     public Chicken(Random random) {
         super("Chicken", 'c', 10);
@@ -60,9 +60,9 @@ public class Chicken extends Animal implements Splashable {
     }
 
     /**
-     * Panics when a potion splashes nearby (1 tile): lays one or two Eggs on random adjacent
-     * tiles it could walk on (or under itself if there are none), then flees to a
-     * random free adjacent tile if there is one.
+     * Panics when a potion splashes nearby (1 tile): lays one or two Eggs on random free
+     * adjacent tiles (or under itself if there are none), then flees to a random free
+     * adjacent tile if there is one.
      *
      * @param potion   the potion that splashed
      * @param location where this Chicken is
@@ -70,12 +70,8 @@ public class Chicken extends Animal implements Splashable {
      */
     @Override
     public String onSplash(Potion potion, Location location) {
-        List<Location> walkable = new ArrayList<>();
         List<Location> free = new ArrayList<>();
         for (Location tile : location.getNearbyLocations(1)) {
-            if (tile.getGround().canActorEnter(this)) {
-                walkable.add(tile);
-            }
             if (tile.canActorEnter(this)) {
                 free.add(tile);
             }
@@ -83,7 +79,7 @@ public class Chicken extends Animal implements Splashable {
 
         int eggs = 1 + this.random.nextInt(2);
         for (int i = 0; i < eggs; i++) {
-            Location spot = walkable.isEmpty() ? location : walkable.get(this.random.nextInt(walkable.size()));
+            Location spot = free.isEmpty() ? location : free.get(this.random.nextInt(free.size()));
             spot.addItem(new Egg());
         }
 

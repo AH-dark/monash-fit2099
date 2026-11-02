@@ -1,0 +1,54 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.75em}
+\setlength{\emergencystretch}{3em}
+
+\title{REQ4: Night Events and Farm Wards}
+\author{Haoran Qin}
+\date{Nov 2026}
+
+\begin{document}
+\raggedright
+\maketitle
+
+\section{Clock, scheduler, and a template for every event}
+
+\code{FarmClock} only counts turns and reports the current \code{DayPhase}; \code{DayNightCycle} advances it and notifies subscribed \code{DayPhaseListener}s on a phase change. \code{FarmEventScheduler} is one such listener: it forecasts at dusk and unleashes at night. Because \code{DayNightCycle} depends only on the listener interface, a future time-driven feature can subscribe without the clock changing, and the scheduler depends only on the \code{FarmEvent} abstraction, so a sixth event is one new class added to its list, not a new branch in existing code.
+
+The five events, \code{CrowRaid}, \code{LightningStrike}, \code{WeedInvasion}, \code{MeteoriteImpact}, \code{FairyBlessing}, share one shape: pick tiles, let a ward intercept the ones it covers, strike the rest. \code{FarmEvent.unfold} is a final Template Method; subclasses supply only \code{chooseTargets}, \code{strike}, \code{forecast}, and \code{quietOutcome}. This is DRY: the interception logic exists once instead of five times.
+
+The ordering inside \code{unfold} is a genuine connascence of execution: every target is resolved first, and only afterwards is each triggered ward told once that it wore out. This matters for \code{CrowRaid}, where one scarecrow can cover both of a raid's two targets; wearing per-target instead of per-event would make a three-durability scarecrow collapse after a raid and a half. Centralising the order in the base class means no ward or event subclass has to get it right independently.
+
+\section{Wards, coverage, and an honest limit}
+
+\code{WardSurvey} finds a protecting ward by reading the map directly rather than keeping a separate registry, so a scarecrow that collapses or a stone path that gets tilled away is instantly no longer found, with nothing to fall out of sync. \code{HazardWard} is implemented by \code{Scarecrow}, \code{LightningRod}, and \code{StonePath}; each only names the \code{EventKind} it counters, its coverage shape, and its interception effect, so \code{FarmEvent} never sees a concrete ward.
+
+Coverage and blast radii reuse one \code{AreaShape} abstraction that does the bounding-box check once and defers only a single \code{within(dx, dy)} predicate to \code{SquareArea}, \code{DiamondArea}, and \code{CrossArea}. The same shapes drive \code{LightningStrike}'s charge spread and \code{MeteoriteImpact}'s blast, so three one-line predicates replace what would otherwise be duplicated radius arithmetic in every event and ward.
+
+\code{EventKind} is a closed enum compared with \code{==} inside each ward's \code{counters}, a connascence of name between five constants and every participant. An interface-per-kind alternative was considered but rejected for this scale: five kinds and three wards make a shared enum cheaper to extend than a new marker interface per kind. This has a real cost worth stating plainly: nothing stops a ward from countering \code{FAIRY\_BLESSING}. \code{FairyBlessing} reuses the same pipeline as the hostile events purely because the pipeline is generic; no current ward happens to block it, but that is a property of the three ward implementations, not something the type system enforces. Splitting \code{FarmEvent} into hostile and beneficial bases was considered and rejected, since it would duplicate the whole template for one subclass out of five.
+
+\section{What the events reuse rather than reinvent}
+
+\code{LightningStrike} chains three existing capabilities, \code{Flammable}, \code{FireHazard}, and \code{Chargeable}, without knowing which grounds implement them: a breadth-first search finds every patch of weed connected through flammable ground and lets each one ignite itself. \code{WeedInvasion} only seeds the first patches; ongoing spread is \code{Weed}'s own per-turn \code{tick}, keeping the event itself focused on one night rather than simulating growth indefinitely. \code{MeteoriteImpact} leaves a \code{Breakable} \code{Meteorite}, reusing the mining system already used for rocks and geodes instead of a parallel one. \code{CrowRaid} spawns a \code{Crow} that reuses \code{WanderBehaviour} from the Assignment 2 hostile creatures once nothing is left to raid, and re-checks \code{WardSurvey} every turn, so a scarecrow placed mid-raid still protects a crop the crow has not reached.
+
+\section{One generic action for two unrelated structures}
+
+\code{Stone} and \code{WardKit} both become a ground when placed, but are otherwise unrelated: \code{Stone} is mined for free and sellable, \code{WardKit} is bought and only ever becomes a \code{Scarecrow} or \code{LightningRod}. Both implement \code{Placeable}, which promises only \code{placedGround()}, and share one generic \code{PlaceAction<T extends Item \& Placeable>}. The bounded type parameter keeps a single typed field instead of an \code{Item} plus a downcast \code{Placeable}, and removes any \code{instanceof} check from the action. \code{WardKit} itself is one class configured by a name, cost, and \code{Supplier<Ground>} blueprint rather than a subclass per kit, so \code{PlaceAction}, \code{BuyAction}, and \code{Merchant} never see a concrete ward constructor.
+
+This is also where REQ4 extends Assignment 2 rather than starting over: \code{LightningRod} feeds a captured strike into the existing \code{Coating}/\code{CoatingSource} system, dropping a \code{BatteryPack} and charging nearby \code{Chargeable} ground through \code{ChargedGroundCoatingSource}, an adapter that lets charged ground act as a coating source without \code{CoatAction} or \code{Sword} changing. The coating pipeline from Assignment 2 did not anticipate an electrical ground source, yet absorbs one through the same \code{CoatingSource} interface it already depended on.
+
+\section{Trade-offs carried forward}
+
+A handful of recurring abstractions, \code{FarmEvent}, \code{HazardWard}, \code{AreaShape}, \code{Placeable}, keep most additions purely additive. What this buys is cheap extension; what it does not buy is central verification that a ward counters the right \code{EventKind}, or that \code{WardKit}'s supplier pattern survives a kit that needs placement logic beyond "become this ground". Both are accepted costs for a system of this size, not defects engineered around pre-emptively.
+
+\end{document}

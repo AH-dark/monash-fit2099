@@ -6,6 +6,8 @@ import edu.monash.fit2099.engine.actors.Actor;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
 import game.behaviours.CreatureSurroundings;
+import game.behaviours.WanderBehaviour;
+import game.statuses.Blinded;
 
 /**
  * Executes a single state transition and the resulting state's ordinary behaviour.
@@ -23,7 +25,7 @@ final class MossbackTurnAction extends Action {
     }
 
     /**
-     * Observes the map once for transition selection, then selects behaviour after entry effects.
+     * Wanders while blinded; otherwise observes transitions before ordinary behaviour.
      *
      * @param actor the acting mossback
      * @param map the map containing the creature
@@ -35,6 +37,13 @@ final class MossbackTurnAction extends Action {
             return creature.unconscious(map);
         }
         Location location = map.locationOf(creature);
+        if (creature.hasStatus(Blinded.class)) {
+            Action wander = new WanderBehaviour().operate(creature, location);
+            if (wander == null) {
+                wander = new DoNothingAction();
+            }
+            return "[" + creature.stateName() + "] " + wander.execute(creature, map);
+        }
         MossbackState previous = creature.state();
         MossbackState next = previous.next(new CreatureSurroundings(creature, location));
         String transition = "";

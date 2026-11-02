@@ -28,6 +28,8 @@ public class Mossback extends Actor {
     }
 
     /**
+     * Reports the name of the state this creature is currently in.
+     *
      * @return the name of the currently active state
      */
     public String stateName() {

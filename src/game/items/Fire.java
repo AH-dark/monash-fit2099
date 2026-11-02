@@ -6,10 +6,11 @@ import edu.monash.fit2099.engine.positions.Ground;
 import edu.monash.fit2099.engine.positions.Location;
 import game.capabilities.CoatingSource;
 import game.capabilities.FireHazard;
+import game.capabilities.Flammable;
 import game.capabilities.Splashable;
-import game.capabilities.Waterable;
 import game.coatings.Coating;
 import game.coatings.FireCoating;
+import game.grounds.Puddle;
 import game.items.potions.Potion;
 import game.statuses.Burning;
 
@@ -84,7 +85,8 @@ public class Fire extends Item implements CoatingSource, Splashable, FireHazard 
     }
 
     /**
-     * Burns whoever is standing here and counts down towards going out.
+     * Burns whoever is standing here, catches any flammable ground here or next to it
+     * alight, and counts down towards going out.
      *
      * <p>The burn is renewed rather than piled up, so an actor who stays in the fire
      * keeps burning for the full duration from the most recent turn instead of
@@ -102,9 +104,27 @@ public class Fire extends Item implements CoatingSource, Splashable, FireHazard 
             occupant.addStatus(new Burning(burnDamagePerTurn, burnDuration));
         }
 
+        igniteIfFlammable(currentLocation);
+        for (Location nearby : currentLocation.getNearbyLocations(1)) {
+            igniteIfFlammable(nearby);
+        }
+
         remainingLifespan--;
         if (remainingLifespan <= 0) {
             currentLocation.removeItem(this);
+        }
+    }
+
+    /**
+     * Ignites a location's ground if it is flammable, leaving any ground that is not
+     * flammable untouched.
+     *
+     * @param location the tile to check
+     */
+    private static void igniteIfFlammable(Location location) {
+        Flammable flammable = location.getGroundAs(Flammable.class);
+        if (flammable != null) {
+            flammable.ignite(location);
         }
     }
 
@@ -119,8 +139,8 @@ public class Fire extends Item implements CoatingSource, Splashable, FireHazard 
     }
 
     /**
-     * The current fire is put out when a potion splashes nearby. The splash also waters the ground
-     * beneath, exactly as watering would (e.g. Dirt becomes a Puddle).
+     * The current fire is put out when a potion splashes nearby, and the ground
+     * beneath always becomes a Puddle, regardless of what it was.
      *
      * @param potion   the potion that shattered
      * @param location where this Fire is burning
@@ -129,16 +149,8 @@ public class Fire extends Item implements CoatingSource, Splashable, FireHazard 
     @Override
     public String onSplash(Potion potion, Location location) {
         location.removeItem(this);
-        String result = "The Fire at " + location + " is put out";
-        Waterable waterable = location.getGround().asCapability(Waterable.class).orElse(null);
-        if (waterable != null) {
-            Ground before = location.getGround();
-            Ground after = waterable.wateredResult();
-            location.setGround(after);
-            if (after != before) {
-                return result + " and the " + before + " becomes " + after + ".";
-            }
-        }
-        return result + ".";
+        Ground before = location.getGround();
+        location.setGround(new Puddle());
+        return "The Fire at " + location + " is put out and the " + before + " becomes a Puddle.";
     }
 }

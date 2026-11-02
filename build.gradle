@@ -38,6 +38,7 @@ dependencies {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    systemProperty 'game.runtimeClasspath', sourceSets.main.runtimeClasspath.asPath
     testLogging {
         events 'skipped', 'failed'
         exceptionFormat = 'full'
@@ -75,18 +76,24 @@ tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification) {
         rule {
             limit {
                 counter = 'LINE'
-                minimum = 0.80
+                minimum = 0.99
             }
             limit {
                 counter = 'INSTRUCTION'
-                minimum = 0.80
+                minimum = 0.99
             }
         }
     }
 }
 
+tasks.named('javadoc', Javadoc) {
+    source = fileTree('src/game') { include '**/*.java' }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    options.addBooleanOption('Werror', true)
+}
+
 tasks.named('check') {
-    dependsOn 'jacocoTestCoverageVerification'
+    dependsOn 'jacocoTestCoverageVerification', 'javadoc'
 }
 
 application {

@@ -79,6 +79,36 @@ Potions in Stack Queue Valley are thrown, not drunk. A potion is hurled at a til
 - `Crop`: checks for Revived before deciding whether dropped produce is rotten.
 
 
+## REQ3: Witch's Brew (Splash Potions)
+
+### The Pitch
+
+The Farmer throws potions at nearby tiles rather than drinking them. Each potion changes the surrounding game world, and chickens, fires and rocks react polymorphically to a splash. A Witch in the mines curses the Farmer and drops her potion stock when defeated.
+
+### The Mechanics
+
+- A carried potion offers a throw action for each valid target within two tiles. Throwing consumes the potion, applies its effect to the impact tile and its one-tile neighbourhood, then dispatches each affected entity's splash reaction once.
+- **Smoke Potion:** targets a hostile creature, blinds hostile actors in the splash area for three turns, and leaves two-turn smoke clouds on enterable tiles. Blind creatures may wander but cannot attack or curse; this also applies to Mossback. Entering a smoke cloud refreshes blindness. Non-hostile actors are unaffected.
+- **Reviving Potion:** targets rotten produce or a crop in the splash area. Rotten produce is replaced with fresh produce of the same kind, including its fresh identity and consumption effect. Crops are protected from producing rotten items for ten turns.
+- **Mystery Potion:** targets an unoccupied, non-solid floor tile and chooses one of three outcomes on that target: drop a random item; plant a random seedling or sprout on plantable ground, tilling bare Dirt first when needed; or change the target to a random ground. Existing facilities and travel structures are not overwritten. If the chosen outcome cannot happen, a random item is dropped instead.
+- **Chicken reaction:** lays one or two Eggs on random free neighbouring tiles, then flees to a free neighbouring tile if possible.
+- **Fire reaction:** extinguishes the splashed fire and leaves a Puddle on its tile.
+- **Rock reaction:** cracks into Dirt and drops one Stone on a random adjacent tile.
+- The **Witch** has a random stock of potions. Within two tiles she prioritises a Curse that damages the Farmer and refreshes three turns of Rotting; otherwise she wanders. Both combat and environmental deaths drop all her carried potions.
+
+### The Architecture
+
+| New abstraction | Kind | Concrete implementation | New or retrofitted |
+|-----------------|------|-------------------------|--------------------|
+| `game.items.potions.Potion` | Abstract class | `SmokePotion` | New |
+| | | `RevivingPotion` | New |
+| | | `MysteryPotion` | New |
+| `game.capabilities.Splashable` | Interface | `game.actors.animals.Chicken` | Retrofitted |
+| | | `game.items.Fire` | Retrofitted |
+| | | `game.grounds.Rock` | Retrofitted |
+
+All six implementations have cross-component effects: they create or move actors/items, modify terrain, or apply statuses. `SplashAction` depends on the abstract `Potion`; reaction discovery uses `Splashable`, not concrete-type branching. `Witch`, `Curse`, `CurseBehaviour`, `SmokeCloud`, `Blinded` and `Revived` support the feature. Random outcomes accept injectable random sources for deterministic verification.
+
 ## REQ4: Night Events
 
 ### The Pitch
@@ -128,11 +158,12 @@ When an event aims at a tile, it first checks whether a ward that counters this 
 |                          |                | `game.events.LightningStrike`     | New                |
 |                          |                | `game.events.WeedInvasion`        | New                |
 |                          |                | `game.events.MeteoriteImpact`     | New                |
+|                          |                | `game.events.FairyBlessing`       | New                |
 | `game.events.HazardWard` | Interface      | `game.grounds.wards.Scarecrow`    | New                |
 |                          |                | `game.grounds.wards.LightningRod` | New                |
 |                          |                | `game.grounds.wards.StonePath`    | New                |
 
-All seven concrete classes are new. No existing class was retrofitted to implement either abstraction.
+All eight concrete classes are new. No existing class was retrofitted to implement either abstraction.
 
 **Supporting abstractions**
 
@@ -161,4 +192,85 @@ All seven concrete classes are new. No existing class was retrofitted to impleme
 | `game.items.minerals.Stone`                                   | Revised        | Can be placed as a stone path.                                                                 |
 | `game.items.Fire`                                             | Revised        | Adds a shared `wildfire()` factory for the standard 2-turn fire.                               |
 
-**Planned:** `FairyBlessing`, a beneficial `FarmEvent` that advances nearby plants by one growth stage. It depends on the plant-growth framework from REQ1 and will be added once REQ1 is merged into `main`.
+**Fairy blessing:** a beneficial event registered alongside the four hazards. It advances eligible young plants in its selected area by one growth stage through `Growable`; new stages start at age zero. It does not water or harvest mature crops.
+
+## REQ5: Real Weather
+
+### The Pitch
+
+A Weather Station checks Open-Meteo's real current weather at the Farmer's farm position. Rain waters crops, storms strike the farm, and heat dries puddles and withers crops. Moving the Farmer changes the geographical coordinates sent to the API, so both current game state and external data determine changes to the world.
+
+### The Mechanics
+
+- A solid Weather Station (`W`) is placed at farm tile `(4, 6)`. It offers no actions and updates on its own Ground ticks 1, 11, 21 and so on. Each update is one weather day.
+- The Farmer's current farm tile determines the request: `latitude = -37.91 - y * 0.05`, `longitude = 145.13 + x * 0.05`. If the Farmer is off the farm, use `(0, 0)`. Coordinates use two decimal places, independently of system locale.
+- Classify each observation once, in priority order: **STORM** for weather codes 95/96/99; **RAIN** for codes 51–67 or 80–82, or positive precipitation; **DRY** for temperatures at least 30 degrees Celsius; otherwise **NEUTRAL**.
+- Apply the selected effect once, on the farm only, then print the weather report.
+- **Rain:** water grounds that are both `Crop` and `Waterable` using `wateredResult()`. Dirt is not watered; there is no actor action, stamina cost, healing or Melon stamina bonus.
+- **Storm:** select three distinct random farm tiles, excluding the station. Actors on those tiles take 20 damage. `Chargeable` ground is charged without fire; other tiles receive `Fire.wildfire()` (two turns of fire, three turns of Burning at five damage per turn). Each strike has one report line combining its damage and ground effect.
+- **Dry:** every ground with the evaporation ability becomes Dirt; each Crop independently has a 25% chance to become Dirt. Storm selection and withering use the station's injected random source across updates.
+- **Neutral:** no farm changes.
+- API calls have a five-second complete-call timeout. Network failures, timeouts, unsuccessful HTTP statuses, invalid JSON and missing fields are handled by the fallback provider: return Neutral (code 2, 20.0 C, 0.0 mm) and print `Weather unavailable-calm skies today.` The game continues.
+- `WEATHER_MODE=offline` never contacts the API and repeats this cycle:
+
+| Weather day modulo four | Condition | Code | Temperature (C) | Precipitation (mm) |
+|-------------------------|-----------|------|-----------------|--------------------|
+| 1 | RAIN | 61 | 18.0 | 4.0 |
+| 2 | STORM | 95 | 22.0 | 10.0 |
+| 3 | DRY | 0 | 34.0 | 0.0 |
+| 0 | NEUTRAL | 2 | 20.0 | 0.0 |
+
+Any other environment value, including no value, selects live mode.
+
+### The Request and Schema
+
+Open-Meteo is free and requires no API key or sign-up. The Farmer at `(8, 4)` produces this dynamic request:
+
+```text
+https://api.open-meteo.com/v1/forecast?latitude=-38.11&longitude=145.53&current=temperature_2m,precipitation,weather_code
+```
+
+Only the following numeric fields are consumed; other response fields are ignored:
+
+```json
+{
+  "current": {
+    "temperature_2m": 18.2,
+    "precipitation": 3.1,
+    "weather_code": 61
+  }
+}
+```
+
+OkHttp handles the request and Gson parses its JSON. These libraries are used only for the external API integration, not for REQ1–4 gameplay.
+
+### The Architecture
+
+| New abstraction | Kind | New concrete implementation | Responsibility |
+|-----------------|------|-----------------------------|----------------|
+| `game.weather.WeatherProvider` | Interface | `OpenMeteoWeatherProvider` | Fetch and validate live observations |
+| | | `FixtureWeatherProvider` | Supply the offline four-day cycle |
+| | | `FallbackWeatherProvider` | Wrap a provider and recover to Neutral |
+| `game.weather.WeatherEffect` | Interface | `RainWeatherEffect` | Water eligible crops without actor side effects |
+| | | `StormWeatherEffect` | Select distinct targets, damage actors, charge terrain or create fire |
+| | | `DryWeatherEffect` | Evaporate puddles and probabilistically wither crops |
+
+`WeatherController` depends on `WeatherProvider` and looks up `WeatherEffect` through `WeatherEffectRegistry`; `WeatherStation` delegates to the controller without mentioning concrete providers or effects. Only `StackQueueValleyWorld` constructs and wires the six production implementations. The effects modify terrain, items and actors rather than merely printing API data.
+
+`WeatherSnapshot.condition()` is the sole classification table. `WeatherRequest` owns coordinate conversion; `WeatherWorldContext` supplies the farm, random source and station location; immutable `WeatherReport` contains effect messages; `StormTargetSelector` excludes the station and prevents repeated targets. Duplicate effect registration is rejected. Adding a future weather type requires a condition, a classification rule and an effect registration, not a controller or station branch.
+
+### Running and Verification
+
+```sh
+# Live: no credentials required
+./gradlew run --console=plain -q
+
+# Offline: deterministic weather-day observations, no API requests
+WEATHER_MODE=offline ./gradlew run --console=plain -q
+
+# Tests, game-only Javadoc and at least 99% game line/instruction coverage
+./gradlew check
+```
+
+The proposal records mechanics and implementation contracts; Week 12 TA approval and each student's handover/contribution records must be supplied by the team. This file does not assert that those external approval steps have occurred.
+

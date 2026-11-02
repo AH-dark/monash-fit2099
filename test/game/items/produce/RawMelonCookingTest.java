@@ -34,7 +34,7 @@ class RawMelonCookingTest {
         map.at(2,2).setGround(cookingStation);
         farmer.getInventory().add(new RawMelon(new FixedRandom(0)));
         JamRecipe recipe = new JamRecipe();
-        recipe.cook(farmer, map, map.at(2,2));
+        recipe.cook(farmer, map.at(2,2));
         assertEquals(85, farmer.getStatistic(HEALTH));
     }
 
@@ -52,7 +52,7 @@ class RawMelonCookingTest {
         map.at(2,2).setGround(cookingStation);
         farmer.getInventory().add(new RawMelon(new FixedRandom(99)));
         JamRecipe recipe = new JamRecipe();
-        recipe.cook(farmer, map, map.at(2,2));
+        recipe.cook(farmer, map.at(2,2));
         assertEquals(100, farmer.getStatistic(HEALTH));
     }
 
@@ -70,7 +70,7 @@ class RawMelonCookingTest {
         map.at(2,2).setGround(cookingStation);
         farmer.getInventory().add(new RawMelon(new FixedRandom(50)));
         JamRecipe recipe = new JamRecipe();
-        recipe.cook(farmer, map, map.at(2,2));
+        recipe.cook(farmer, map.at(2,2));
         assertEquals(100, farmer.getStatistic(HEALTH));
     }
     /**
@@ -87,7 +87,7 @@ class RawMelonCookingTest {
         map.at(2,2).setGround(cookingStation);
         farmer.getInventory().add(new RawMelon(new FixedRandom(49)));
         JamRecipe recipe = new JamRecipe();
-        recipe.cook(farmer, map, map.at(2,2));
+        recipe.cook(farmer, map.at(2,2));
         assertEquals(85, farmer.getStatistic(HEALTH));
     }
 
@@ -107,7 +107,7 @@ class RawMelonCookingTest {
         map.at(2,2).setGround(cookingStation);
         farmer.getInventory().add(new RawMelon(new FixedRandom(0)));
         JamRecipe recipe = new JamRecipe();
-        recipe.cook(farmer, map, map.at(2,2));
+        recipe.cook(farmer, map.at(2,2));
         assertEquals(100, farmer1.getStatistic(HEALTH));
     }
 

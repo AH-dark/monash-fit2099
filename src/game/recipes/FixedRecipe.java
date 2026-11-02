@@ -2,7 +2,7 @@ package game.recipes;
 
 import edu.monash.fit2099.engine.actors.Actor;
 import game.capabilities.IngredientCategory;
-import game.items.produce.CookableProduct;
+import game.capabilities.Ingredient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -51,10 +51,10 @@ public abstract class FixedRecipe extends Recipe {
      * @return true if the actor has all required ingredients, otherwise false
      */
     public boolean canCook(Actor actor) {
-        List<CookableProduct> ingredients = getIngredients(actor);
+        List<Ingredient> ingredients = getIngredients(actor);
         for (Map.Entry<IngredientCategory, Integer> entry : requirements.entrySet()) {
             int count = 0;
-            for (CookableProduct ingredient : ingredients) {
+            for (Ingredient ingredient : ingredients) {
                 if (ingredient.getCategory() == entry.getKey()) {
                     count++;
                 }
@@ -75,12 +75,12 @@ public abstract class FixedRecipe extends Recipe {
      * @return a list of ingredients chosen for the recipe
      */
     @Override
-    public List<CookableProduct> chooseIngredients(Actor actor) {
-        List<CookableProduct> availableIngredients = getIngredients(actor);
-        List<CookableProduct> chosenIngredients = new ArrayList<>();
+    public List<Ingredient> chooseIngredients(Actor actor) {
+        List<Ingredient> availableIngredients = getIngredients(actor);
+        List<Ingredient> chosenIngredients = new ArrayList<>();
         for (Map.Entry<IngredientCategory, Integer> entry : requirements.entrySet()) {
             int amount = entry.getValue();
-            for (CookableProduct ingredient : availableIngredients) {
+            for (Ingredient ingredient : availableIngredients) {
                 if (amount == 0) {
                     break;
                 }

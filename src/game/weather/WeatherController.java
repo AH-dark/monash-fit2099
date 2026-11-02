@@ -2,6 +2,7 @@ package game.weather;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Controller retrieves weather data from WeatherProvider
@@ -43,12 +44,10 @@ public class WeatherController {
     public List<String> refresh(WeatherRequest request, WeatherWorldContext context) {
         WeatherSnapshot snapshot = provider.fetch(request);
         List<String> output = new ArrayList<>();
-        output.add("Day " + request.day() + " weather at ("
-                + String.format("%.2f", request.latitude()) + ", "
-                + String.format("%.2f", request.longitude()) + "): "
-                + snapshot.condition() + ", "
-                + String.format("%.1f", snapshot.temperature()) + "C, "
-                + String.format("%.1f", snapshot.precipitation()) + "mm");
+        output.add(String.format(Locale.ROOT,
+                "Day %d weather at (%.2f, %.2f): %s, %.1fC, %.1fmm",
+                request.day(), request.latitude(), request.longitude(), snapshot.condition(),
+                snapshot.temperature(), snapshot.precipitation()));
         WeatherEffect effect = registry.get(snapshot.condition());
         if (effect != null) {
             WeatherReport report = effect.apply(context, snapshot);

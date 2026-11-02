@@ -4,10 +4,12 @@ import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.positions.Exit;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.actions.AttackAction;
 import game.actors.Farmer;
 import game.capabilities.ActorAbility;
 import game.grounds.Rock;
 import game.support.TestMaps;
+import game.weapons.CreatureIntrinsicWeapon;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -169,6 +171,40 @@ class SlimeTest {
         }
         assertTrue(spawned != null && spawned != slime);
         assertEquals(150, spawned.getStatistic(ActorStatistics.HEALTH));
+    }
+
+    @Test
+    void lethalAttackStillAllowsASplitBeforeTheOriginalSlimeIsRemoved() throws Exception {
+        GameMap map = TestMaps.dirtMap(3, 3);
+        Slime slime = new Slime(new FixedRandom(0), new FixedRandom(0));
+        map.addActor(slime, map.at(1, 1));
+        Farmer attacker = new Farmer("Bob");
+
+        new AttackAction(slime,
+                new CreatureIntrinsicWeapon(150, "smashes", 100, "hammer", new FixedRandom(0)),
+                "east").execute(attacker, map);
+
+        assertFalse(slime.isConscious());
+        assertFalse(map.contains(slime));
+        assertFalse(map.at(1, 1).containsAnActor());
+        assertEquals(1, countSlimes(map));
+        Slime spawned = map.at(1, 1).getExits().stream()
+                .map(exit -> exit.getDestination().getActor())
+                .filter(Slime.class::isInstance).map(Slime.class::cast)
+                .findFirst().orElseThrow();
+        assertEquals(150, spawned.getStatistic(ActorStatistics.HEALTH));
+    }
+
+    private static int countSlimes(GameMap map) {
+        int count = 0;
+        for (int x = 0; x < 3; x++) {
+            for (int y = 0; y < 3; y++) {
+                if (map.at(x, y).getActor() instanceof Slime) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     /**

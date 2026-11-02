@@ -48,7 +48,7 @@ public class CookingAction extends Action {
         if (!recipe.canCook(actor)) {
             return "Cooking FAILED, missing ingredients";
         }
-        Dish dish = recipe.cook(actor, map, location);
+        Dish dish = recipe.cook(actor, location);
         actor.getInventory().add(dish);
         return actor + " cooks " + recipe.getName();
     }

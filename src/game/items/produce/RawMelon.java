@@ -113,7 +113,6 @@ public class RawMelon extends CookableProduct implements CoatingSource, Ingredie
     @Override
     public void applyIngredientEffect(Location location) {
         if (random.nextInt(100) < 50) {
-            System.out.println("Melon exploded");
             for (Location nearby : location.getNearbyLocations(1)) {
                 //around the cooking station, dmg actor by 15 (burst effect)
                 if (nearby.containsAnActor()) {

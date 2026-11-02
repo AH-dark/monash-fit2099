@@ -9,7 +9,12 @@ import game.behaviours.CurseBehaviour;
 import game.statuses.Rotting;
 import game.support.LoopingRandom;
 import game.support.SplashTestMaps;
+import game.items.potions.MysteryPotion;
+import game.items.potions.RevivingPotion;
+import game.items.potions.SmokePotion;
 import game.weapons.Curse;
+
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,7 +43,8 @@ class WitchTest {
                 "........",
                 "........");
         farmer = new Farmer("Bob");
-        witch = new Witch();
+        // count roll 1 -> MIN_POTIONS(2) + 1 = 3; then Smoke, Reviving, Mystery
+        witch = new Witch(new LoopingRandom(1, 0, 1, 2));
         map.addActor(witch, map.at(0, 1));
     }
 
@@ -81,6 +87,22 @@ class WitchTest {
         assertEquals(expectRotting ? 1 : 0, farmer.statusesOf(Rotting.class).size());
     }
 
+    @ParameterizedTest(name = "count roll {0} -> {1} potion(s)")
+    @DisplayName("A Witch carries between MIN_POTIONS and MAX_POTIONS random potions, chosen by an injectable RNG")
+    @CsvSource({
+            "0, 2",   // boundary: fewest potions
+            "2, 4"    // boundary: most potions
+    })
+    void carriesAFewRandomPotions(int countRoll, int expectedCount) throws Exception {
+        Witch rollable = new Witch(new LoopingRandom(countRoll, 0, 0, 0));
+
+        assertEquals(expectedCount, rollable.getInventory().getItems().size());
+        rollable.getInventory().getItems().forEach(item ->
+                assertTrue(item instanceof SmokePotion
+                        || item instanceof RevivingPotion
+                        || item instanceof MysteryPotion));
+    }
+
     @Test
     @DisplayName("The Witch drops all three potions where she falls, and they can be picked up")
     void dropsPotionsWhenKnockedOut() throws Exception {
@@ -92,5 +114,30 @@ class WitchTest {
         assertFalse(map.contains(witch));
         assertEquals(3, map.at(0, 1).getItems().size());
         map.at(0, 1).getItems().forEach(item -> assertTrue(item.getPickUpAction(farmer) != null));
+    }
+
+    @Test
+    @DisplayName("Dying to the environment also drops all potions, with no attacker to report")
+    void dropsPotionsWhenKnockedOutByTheEnvironment() throws Exception {
+        assertEquals(3, witch.getInventory().getItems().size());
+
+        witch.unconscious(map);
+
+        assertFalse(map.contains(witch));
+        assertEquals(3, map.at(0, 1).getItems().size());
+    }
+
+    @Test
+    @DisplayName("An empty-handed Witch drops nothing when knocked out")
+    void emptyHandedWitchDropsNothing() throws Exception {
+        for (var item : List.copyOf(witch.getInventory().getItems())) {
+            witch.getInventory().remove(item);
+        }
+        map.addActor(farmer, map.at(5, 1));
+
+        witch.unconscious(farmer, map);
+
+        assertFalse(map.contains(witch));
+        assertEquals(0, map.at(0, 1).getItems().size());
     }
 }

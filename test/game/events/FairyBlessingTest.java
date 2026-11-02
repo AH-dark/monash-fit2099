@@ -112,8 +112,9 @@ class FairyBlessingTest {
         assertSame(path, farm.at(2, 1).getGround());
         assertTrue(farm.at(1, 0).getItems().isEmpty());
         scarecrow.intercept(EventKind.CROWS, farm.at(0, 1), farm.at(1, 1));
+        scarecrow.wear(farm.at(0, 1));
         assertInstanceOf(game.grounds.Dirt.class, farm.at(0, 1).getGround(),
-                "The scarecrow must retain its last interception until an actual crow raid");
+                "The scarecrow must retain its full durability until an actual crow raid");
     }
 
     @Test

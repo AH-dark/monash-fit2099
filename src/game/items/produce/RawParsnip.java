@@ -99,7 +99,7 @@ public class RawParsnip extends CookableProduct implements FarmerFood, Ingredien
     public void applyIngredientEffect(Location location) {
         List<Location> plantableLocations = new ArrayList<>();
         for (Location nearby : location.getNearbyLocations(1)) {
-            if (nearby.getGround().hasAbility(GroundAbility.PLANTABLE)) {
+            if (nearby.getGroundAs(PlantableGround.class) != null) {
                 plantableLocations.add(nearby);
             }
         }

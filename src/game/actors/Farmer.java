@@ -13,6 +13,7 @@ import edu.monash.fit2099.engine.statistics.BaseStatistic;
 import edu.monash.fit2099.engine.statistics.StatisticOperations;
 import game.actions.QuitAction;
 import game.capabilities.ActorAbility;
+import game.items.produce.RawMelon;
 import game.items.tools.Hoe;
 import game.items.tools.Pickaxe;
 import game.items.tools.WateringCan;
@@ -37,6 +38,8 @@ public class Farmer extends Actor {
         this.getInventory().add(new Hoe());
         this.getInventory().add(new WateringCan());
         this.getInventory().add(new Pickaxe());
+        this.getInventory().add(new RawMelon());
+        this.getInventory().add(new RawMelon());
         this.enableAbility(ActorAbility.FARMER);
     }
 

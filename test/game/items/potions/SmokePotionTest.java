@@ -1,11 +1,13 @@
 package game.items.potions;
 
+import edu.monash.fit2099.engine.actions.Action;
 import edu.monash.fit2099.engine.actions.ActionList;
-import edu.monash.fit2099.engine.actions.DoNothingAction;
+import edu.monash.fit2099.engine.actors.ActorStatistics;
 import edu.monash.fit2099.engine.displays.Display;
 import edu.monash.fit2099.engine.items.Item;
 import edu.monash.fit2099.engine.positions.GameMap;
 import edu.monash.fit2099.engine.positions.Location;
+import game.actions.AttackAction;
 import game.actors.Farmer;
 import game.actors.animals.Cow;
 import game.actors.creatures.Slime;
@@ -20,7 +22,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -78,14 +79,18 @@ class SmokePotionTest {
     }
 
     @Test
-    @DisplayName("A blinded hostile creature does nothing on its turn")
-    void blindedCreatureSkipsItsTurn() throws Exception {
+    @DisplayName("A blinded hostile creature cannot attack an adjacent Farmer, but still wanders")
+    void blindedCreatureWandersInsteadOfAttacking() throws Exception {
         Slime slime = new Slime();
         map.addActor(slime, map.at(1, 0));   // right next to the Farmer
         Blinded.applyTo(slime, SmokePotion.BLIND_TURNS);
+        int farmerHealthBefore = farmer.getStatistic(ActorStatistics.HEALTH);
 
-        assertInstanceOf(DoNothingAction.class,
-                slime.playTurn(new ActionList(), null, map, new Display()));
+        Action action = slime.playTurn(new ActionList(), null, map, new Display());
+
+        assertFalse(action instanceof AttackAction);
+        action.execute(slime, map);
+        assertEquals(farmerHealthBefore, farmer.getStatistic(ActorStatistics.HEALTH));
     }
 
     @Test
