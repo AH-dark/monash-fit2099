@@ -4,6 +4,7 @@ Our FIT2099 Semester 2, 2026 group assignment. Stack Queue Valley is a turn-base
 
 [Contribution Log](https://docs.google.com/spreadsheets/d/1832_wcxAYugjqqQonZ6Lqus5xqQs65Z9OCjvPyhkFUY/edit?usp=sharing)
 
+[Design Rationale] `docs/design/assignment3/A3_Design_Rationale.pdf`
 ## Running the game
 
 Install JDK 17 or newer, then run this from the repository root:
@@ -26,7 +27,7 @@ Bob starts at `(0, 1)` on the farm. The ladders at `(0, 0)` and `(9, 6)` connect
 |-------------|--------------|
 | REQ1: Second Spring | Autonomous seedlings, sprouts and crops with age-based growth, spreading and produce. Each plant performs at most one successful behaviour per turn; planting and spreading require plantable ground such as tilled Soil. |
 | REQ2: Farm-craft | A solid Cooking Station (`K`) at `(0, 2)` with Jam, Omelette and Harvest Feast recipes. Ingredients are selected by category, apply their own effects once, and are consumed only when enough ingredients are available. |
-| REQ3: Witch's Brew | Throw Smoke, Reviving and Mystery potions; hostile creatures, crops, rotten produce, chickens, fires and rocks interact with their effects. Defeated Witches drop their potion stock, including after environmental deaths. |
+| REQ3: Witch's Brew | Throw Sm[README.md](README.md)oke, Reviving and Mystery potions; hostile creatures, crops, rotten produce, chickens, fires and rocks interact with their effects. Defeated Witches drop their potion stock, including after environmental deaths. |
 | REQ4: Night Events | A 20-turn day-night cycle, dusk forecasts, crow raids, lightning, weeds, meteorites and fairy blessings. Merchant ward kits and mined Stone provide scarecrows, lightning rods and stone paths. |
 | REQ5: Real Weather | Real Open-Meteo observations driven by the Farmer's tile; rain waters crops, storms damage/charge/ignite tiles, and dry weather evaporates puddles and withers crops. |
 
