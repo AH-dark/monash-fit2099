@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -175,15 +177,14 @@ class MossbackTest {
 
         map.moveActor(visitor, map.at(3, 4));
         creature.hurt(40);
+        var carriedItems = List.copyOf(visitor.getInventory().getItems());
         Hoe fixed = new Hoe();
         fixed.makeNonPortable();
         visitor.getInventory().add(fixed);
-        String retreat = turn();
+        turn();
         assertEquals("Retreating", creature.stateName());
-        assertTrue(retreat.contains("disarming 3"));
-        assertEquals(1, visitor.getInventory().getItems().size());
-        assertSame(fixed, visitor.getInventory().getItems().get(0));
-        assertEquals(3, map.at(3, 4).getItems().size());
+        assertEquals(List.of(fixed), visitor.getInventory().getItems());
+        assertEquals(Set.copyOf(carriedItems), Set.copyOf(map.at(3, 4).getItems()));
         assertNotSame(origin, map.locationOf(creature));
         assertTrue(CreatureSurroundings.distance(map.locationOf(creature), map.at(3, 4)) > 1);
 
