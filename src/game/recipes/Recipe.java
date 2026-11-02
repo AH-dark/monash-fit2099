@@ -80,16 +80,15 @@ public abstract class Recipe {
     protected abstract void applyCookEffect(Location location);
 
     /**
-     * Cooks using the recipe with actor's chosen ingredients
+     * Cooks using the recipe with actor's chosen ingredient
      * Ingredients is removed from the inventory and apply their effect
      * The recipe cooking effect applies after
      *
      * @param actor actor cooking the recipe
-     * @param map map actor is on
      * @param location location of the cooking station
      * @return the cooked dish
      */
-    public Dish cook(Actor actor, GameMap map, Location location){
+    public Dish cook(Actor actor, Location location){
         List<Ingredient> ingredients = chooseIngredients(actor);
         for (Ingredient ingredient : ingredients){
             ingredient.applyIngredientEffect(location);
