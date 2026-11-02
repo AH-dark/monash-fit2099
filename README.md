@@ -428,6 +428,8 @@ Adding a new weather, such as snow, only needs three things: a new value in `Wea
 `WeatherSnapshot.condition()`, and a new `WeatherEffect` class registered in `StackQueueValleyWorld`. The controller and
 the station do not change.
 
+
+
 ## AI use acknowledgement
 
 We used AI to write unit tests as part of test-driven development (TDD) and to review code. We also used AI to convert the design rationales written by our group members into LaTeX and combine them into the single PDF under `docs/design/assignment2/`. The original rationale PDFs have been retained alongside the LaTeX files.
