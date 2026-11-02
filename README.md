@@ -22,60 +22,146 @@ Bob starts at `(0, 1)` on the farm. The ladders at `(0, 0)` and `(9, 6)` connect
 
 ## Assignment 3 features
 
-| Requirement | What it adds |
-|-------------|--------------|
-| REQ1: Second Spring | Autonomous seedlings, sprouts and crops with age-based growth, spreading and produce. Each plant performs at most one successful behaviour per turn; planting and spreading require plantable ground such as tilled Soil. |
-| REQ2: Farm-craft | A solid Cooking Station (`K`) at `(0, 2)` with Jam, Omelette and Harvest Feast recipes. Ingredients are selected by category, apply their own effects once, and are consumed only when enough ingredients are available. |
-| REQ3: Witch's Brew | Throw Smoke, Reviving and Mystery potions; hostile creatures, crops, rotten produce, chickens, fires and rocks interact with their effects. Defeated Witches drop their potion stock, including after environmental deaths. |
-| REQ4: Night Events | A 20-turn day-night cycle, dusk forecasts, crow raids, lightning, weeds, meteorites and fairy blessings. Merchant ward kits and mined Stone provide scarecrows, lightning rods and stone paths. |
-| REQ5: Real Weather | Real Open-Meteo observations driven by the Farmer's tile; rain waters crops, storms damage/charge/ignite tiles, and dry weather evaporates puddles and withers crops. |
+| Requirement         | What it adds                                                                                                                                                                                                                |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| REQ1: Second Spring | Autonomous seedlings, sprouts and crops with age-based growth, spreading and produce. Each plant performs at most one successful behaviour per turn; planting and spreading require plantable ground such as tilled Soil.   |
+| REQ2: Farm-craft    | A solid Cooking Station (`K`) at `(0, 2)` with Jam, Omelette and Harvest Feast recipes. Ingredients are selected by category, apply their own effects once, and are consumed only when enough ingredients are available.    |
+| REQ3: Witch's Brew  | Throw Smoke, Reviving and Mystery potions; hostile creatures, crops, rotten produce, chickens, fires and rocks interact with their effects. Defeated Witches drop their potion stock, including after environmental deaths. |
+| REQ4: Night Events  | A 20-turn day-night cycle, dusk forecasts, crow raids, lightning, weeds, meteorites and fairy blessings. Merchant ward kits and mined Stone provide scarecrows, lightning rods and stone paths.                             |
+| REQ5: Real Weather  | Real Open-Meteo observations driven by the Farmer's tile; rain waters crops, storms damage/charge/ignite tiles, and dry weather evaporates puddles and withers crops.                                                       |
 
-Full creative-feature mechanics, abstraction lists and API schema are in [feature-proposal.md](feature-proposal.md).
+The REQ5 mechanics and running instructions are documented below in full. The [REQ3 and REQ4 feature proposal](feature-proposal%20%28REQ3%264%29.md) provides supplementary details for those requirements; it is not a replacement for this README.
 
 ### REQ5: Real Weather
 
-The Weather Station (`W`) is solid ground at `(4, 6)` on the farm and offers no actions. It updates on ticks 1, 11, 21 and so on. Each update is a weather day, not a real-time timer. All weather effects are applied once to the farm, even when the Farmer is exploring the mines.
+#### Trigger and affected map
 
-Live mode is the default and requires an internet connection, **but no API key, account or `.env` setup**:
+The Weather Station (`W`) is solid ground at `(4, 6)` on the farm: actors cannot enter it, and it offers no actions. It counts its own ticks and updates on ticks
+**1, 11, 21,
+31, ...**. Each update advances the weather day by one; this is neither a real-time timer nor the separate REQ4 day-night cycle.
+
+At each update, the station samples the Farmer's position, fetches one observation, classifies it and applies the matching effect
+**once to the farm map
+only**. Weather continues while the Farmer is in the mines, but the mines themselves are never affected. Effects are not reapplied on the intervening ticks; fires created by storms continue through their normal fire lifecycle.
+
+#### Coordinates and API request
+
+Coordinates are zero-based: `x` is the column and `y` is the row. At the moment of the update, the Farmer's current farm tile determines the request:
+
+```text
+latitude  = -37.91 - y * 0.05
+longitude = 145.13 + x * 0.05
+```
+
+Tile `(0, 0)` is anchored at Monash Clayton; moving right moves east and moving down moves south. When the Farmer is not on the farm, the station uses tile `(0, 0)`, not the Farmer's mine coordinates or last farm position. Coordinates in the URL and report use two decimal places and decimal points regardless of system locale.
+
+For example, farm tile `(8, 4)` produces this HTTP GET request:
+
+```text
+https://api.open-meteo.com/v1/forecast?latitude=-38.11&longitude=145.53&current=temperature_2m,precipitation,weather_code
+```
+
+Only `current.weather_code` (WMO code), `current.temperature_2m` (degrees Celsius) and `current.precipitation` (millimetres) are read; other response fields are ignored. OkHttp sends the request and Gson parses the response, both inside `OpenMeteoWeatherProvider`. Gradle downloads these dependencies automatically.
+
+#### Classification priority
+
+Live and offline observations use the same rules. The **first matching row
+wins**, so Storm takes precedence over Rain, and Rain over Dry even at temperatures of 30 C or more.
+
+| Priority | Condition                                                                            | Classified weather |
+|----------|--------------------------------------------------------------------------------------|--------------------|
+| 1        | Weather code is 95, 96 or 99.                                                        | Storm              |
+| 2        | Weather code is 51–67 or 80–82 inclusive, **or precipitation is greater than 0 mm**. | Rain               |
+| 3        | Temperature is at least 30 C.                                                        | Dry                |
+| 4        | None of the above.                                                                   | Neutral            |
+
+Snow and fog codes have no dedicated effect: they still pass through the same precipitation and temperature checks rather than automatically selecting Neutral.
+
+#### All weather effects
+
+| Weather | Farm changes on that update                                                                                                                                                                                                                                                                                                 |
+|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Rain    | Waters every ground that is both a crop and waterable, using that crop's normal watered result. Non-crop ground is unchanged: rain does **not** turn Dirt into Puddles. It needs no watering can, consumes no stamina, and grants neither watering-related healing nor the Melon stamina bonus.                             |
+| Storm   | Selects three distinct random farm tiles, excluding the Weather Station (or all eligible tiles if fewer than three exist). Every actor on a struck tile takes **20 damage**, regardless of terrain. Chargeable ground, such as a Puddle, receives a charge and no new fire; other ground receives a standard wildfire item. |
+| Dry     | Evaporates every Puddle into Dirt, including charged Puddles. Each crop independently has a **25% chance** to wither into Dirt. Other ground is unchanged.                                                                                                                                                                  |
+| Neutral | Does not change the farm.                                                                                                                                                                                                                                                                                                   |
+
+Storm-created wildfire lasts **2 fire ticks**. On its ticks it applies or renews a **3-turn Burning status dealing 5
+damage per
+turn** to an occupant, rather than stacking multiple burns. It also ignites flammable ground on its own tile and nearby tiles within range 1 using the existing fire behaviour. The fire and burning status can therefore outlast the weather update that created them.
+
+Each update prints the weather day, mapped coordinates, classified weather, temperature and precipitation, followed by effect messages (watered crop count, lightning targets and consequences, or nonzero evaporation/withering counts). For example:
+
+```text
+Day 1 weather at (-38.11, 145.53): RAIN, 18.2C, 3.1mm
+Rain watered 6 crops.
+```
+
+#### Failure handling
+
+Live requests have a **five-second complete-call
+timeout** and a five-second connection timeout; automatic connection retries and redirects are disabled. Network/I/O failures, interruption, unsuccessful HTTP statuses, malformed JSON, a missing `current` object, missing/non-numeric fields, a non-integral weather code or non-finite temperature/precipitation cause that update to fall back to
+**Neutral (code 2, 20.0 C, 0.0 mm)**. The game prints this exact message before the normal Neutral report:
+
+```text
+Weather unavailable-calm skies today.
+```
+
+The game continues without applying a weather effect for that update. Failure does not switch the game to the offline cycle or reuse an earlier observation: the next scheduled update attempts another live request.
+
+#### Online and offline running
+
+Ensure `java -version` resolves to JDK 17 or newer. If the launcher cannot locate Java, set `JAVA_HOME` to your installed JDK home before running Gradle. For Homebrew's JDK 17 on Apple Silicon macOS:
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+```
+
+Install **JDK 17 or
+newer**, open a terminal in the repository root and run the following for live weather. No API key, account, credentials file or `.env` setup is required. Live mode needs access to Open-Meteo.
 
 ```sh
 ./gradlew run --console=plain -q
 ```
 
-For offline play, set `WEATHER_MODE` to exactly `offline` before starting:
+To use the network-free weather provider, set `WEATHER_MODE` to exactly the lowercase value `offline`:
 
 ```sh
 WEATHER_MODE=offline ./gradlew run --console=plain -q
 ```
 
-In PowerShell:
+On Windows PowerShell:
 
 ```powershell
 $env:WEATHER_MODE = "offline"
 ./gradlew.bat run --console=plain -q
 ```
 
-Offline observations repeat **Rain → Storm → Dry → Neutral** every four weather days, without network access. Any other environment value selects live mode. Storm targets and crop-withering rolls remain random in normal play; deterministic tests inject their own random sources.
+Any other value, including an unset variable, selects live mode. To return to live mode after the PowerShell command, run `Remove-Item Env:WEATHER_MODE` before starting again. The Gradle wrapper and dependencies still need to be downloaded on the first build;
+**offline weather does not make a fresh Gradle installation network-free**.
 
-The request uses `latitude = -37.91 - y * 0.05` and `longitude = 145.13 + x * 0.05` from the Farmer's current farm tile, or tile `(0, 0)` when off the farm. For `(8, 4)`, the URL is:
+Offline observations repeat this four-weather-day cycle, beginning with Rain on each new game:
 
-```text
-https://api.open-meteo.com/v1/forecast?latitude=-38.11&longitude=145.53&current=temperature_2m,precipitation,weather_code
-```
+| Weather days  | Station ticks    | Weather | Code | Temperature (C) | Precipitation (mm) |
+|---------------|------------------|---------|------|-----------------|--------------------|
+| 1, 5, 9, ...  | 1, 41, 81, ...   | Rain    | 61   | 18.0            | 4.0                |
+| 2, 6, 10, ... | 11, 51, 91, ...  | Storm   | 95   | 22.0            | 10.0               |
+| 3, 7, 11, ... | 21, 61, 101, ... | Dry     | 0    | 34.0            | 0.0                |
+| 4, 8, 12, ... | 31, 71, 111, ... | Neutral | 2    | 20.0            | 0.0                |
 
-Only `current.temperature_2m`, `current.precipitation` and `current.weather_code` are read. Classification prioritises thunderstorm codes 95/96/99, then rain codes 51–67/80–82 or positive precipitation, then temperatures of at least 30 C, otherwise Neutral. Rain waters only waterable crops, with no stamina or actor-specific watering effects. Storm strikes three distinct non-station tiles, dealing 20 damage to occupants and charging chargeable terrain or starting standard fire. Dry weather evaporates puddles and gives each crop a 25% withering chance.
+The offline provider makes no HTTP requests and uses the same position mapping, classification, reports and effects as live mode. Only the observations are fixed: storm targets and crop-withering rolls remain random in normal play.
 
-Each live call has a five-second complete-call timeout. Network failures, error HTTP statuses, invalid JSON and missing fields yield Neutral and print `Weather unavailable-calm skies today.` Play continues. Reports always use decimal points independently of system locale. OkHttp and Gson are confined to this API integration.
+To observe the feature, start offline and take turns using the displayed action keys (the do-nothing action also advances turns). Watch for the Rain report at the first station tick, then Storm, Dry and Neutral after each further ten ticks. Move around the farm before an update to change its reported coordinates, or enter the mines to observe the `(0, 0)` fallback. Choose the displayed quit action to exit.
 
 ## Assignment 2 features
 
-| Requirement | What it adds                                                                                                                                            |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| REQ1        | More crops and farming interactions, including watering and produce that can rot.                                                                       |
-| REQ2        | A second map, ladders, teleportation circles and an alien device, plus breakable rocks, copper nodes, geodes and environmental hazards.                 |
-| REQ3        | Buying and selling through a merchant, coins, and purchased crops that can be planted. The merchant offers parsnip crops, tomato crops and swords.      |
-| REQ4        | Bats, slimes and cave ghosts in the mines, combat, creature reactions and sword coatings.                                                               |
-| REQ5        | Mossback, a creature with camouflaged, foraging, guarding and retreating states that respond to its surroundings. |
+| Requirement | What it adds                                                                                                                                       |
+|-------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| REQ1        | More crops and farming interactions, including watering and produce that can rot.                                                                  |
+| REQ2        | A second map, ladders, teleportation circles and an alien device, plus breakable rocks, copper nodes, geodes and environmental hazards.            |
+| REQ3        | Buying and selling through a merchant, coins, and purchased crops that can be planted. The merchant offers parsnip crops, tomato crops and swords. |
+| REQ4        | Bats, slimes and cave ghosts in the mines, combat, creature reactions and sword coatings.                                                          |
+| REQ5        | Mossback, a creature with camouflaged, foraging, guarding and retreating states that respond to its surroundings.                                  |
 
 The earlier farming features are still part of the game: tilling dirt, feeding chickens and cows, harvesting crops, and processing produce with the preserves jar and drying rack.
 
@@ -88,7 +174,7 @@ The [original rationale](docs/design/assignment2/REQ5/DesignRationale.pdf), [cla
 ### States and behaviour
 
 | State       | Behaviour and effects                                                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+|-------------|------------------------------------------------------------------------------------------------------------------------------------------|
 | Camouflaged | Stays still. Entering this state poisons nearby actors.                                                                                  |
 | Foraging    | Collects food. It first tries to eat food in its inventory, then pick up food on its tile, then move towards the nearest reachable food. |
 | Guarding    | Creates fire when entering the state.                                                                                                    |
@@ -118,7 +204,7 @@ We use separate state classes because their effects and decisions differ. An enu
 ## Team and contribution log
 
 | Member           | Main requirement |
-| ---------------- | ---------------- |
+|------------------|------------------|
 | Teresa Hung      | REQ1             |
 | Haoran Qin       | REQ2             |
 | Yenn Hui Yan     | REQ3             |
@@ -132,7 +218,7 @@ The [Contribution Log](https://docs.google.com/spreadsheets/d/1832_wcxAYugjqqQon
 The [combined design rationale](docs/design/assignment2/main.pdf) brings REQ1–REQ5 into one PDF. The original PDFs are retained in each requirement folder, alongside the UML and sequence diagrams:
 
 | Requirement | Original rationale                                      | UML                                                    | Sequence diagram                                                      |
-| ----------- | ------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------- |
+|-------------|---------------------------------------------------------|--------------------------------------------------------|-----------------------------------------------------------------------|
 | REQ1        | [PDF](docs/design/assignment2/REQ1/DesignRationale.pdf) | [Diagram](docs/design/assignment2/REQ1/UML.png)        | [Diagram](docs/design/assignment2/REQ1/SequenceDiagram.png)           |
 | REQ2        | [PDF](docs/design/assignment2/REQ2/DesignRationale.pdf) | [Diagram](docs/design/assignment2/REQ2/UML.png)        | [Diagram](docs/design/assignment2/REQ2/Sequence.png)                  |
 | REQ3        | [PDF](docs/design/assignment2/REQ3/DesignRationale.pdf) | [Diagram](docs/design/assignment2/REQ3/UML.png)        | [Diagram](docs/design/assignment2/REQ3/SequenceDiagram.png)           |
@@ -143,14 +229,14 @@ The combined PDF includes figures from the original rationales. The separate UML
 
 ## Development
 
-| Command                                    | Purpose                                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| `./gradlew classes`                        | Compile the game.                                                        |
-| `./gradlew test`                           | Run the JUnit 5 tests and write the JaCoCo coverage report.              |
-| `./gradlew test --tests 'game.weapons.*'`  | Run the tests in one package (or pass a single class name).             |
-| `./gradlew check`                          | Run tests, generate game Javadoc without warnings, and enforce at least 99% line and instruction coverage. |
-| `./gradlew build`                          | Compile, test, check coverage and build the application distributions.  |
-| `./gradlew javadoc`                        | Generate documented game APIs without changing or documenting the supplied engine/demo sources. |
+| Command                                   | Purpose                                                                                                    |
+|-------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| `./gradlew classes`                       | Compile the game.                                                                                          |
+| `./gradlew test`                          | Run the JUnit 5 tests and write the JaCoCo coverage report.                                                |
+| `./gradlew test --tests 'game.weapons.*'` | Run the tests in one package (or pass a single class name).                                                |
+| `./gradlew check`                         | Run tests, generate game Javadoc without warnings, and enforce at least 99% line and instruction coverage. |
+| `./gradlew build`                         | Compile, test, check coverage and build the application distributions.                                     |
+| `./gradlew javadoc`                       | Generate documented game APIs without changing or documenting the supplied engine/demo sources.            |
 
 The coverage report is written to `build/reports/jacoco/test/html/index.html`, with machine-readable totals in `build/reports/jacoco/test/jacocoTestReport.xml`. It covers all `game.*` classes; the supplied engine and demos are excluded. Both line and instruction coverage must reach 99%. Game Javadoc is written to `build/docs/javadoc/index.html`; warnings fail the documentation check.
 
@@ -160,35 +246,35 @@ Code style is defined in `.editorconfig`, which IntelliJ IDEA applies as the pro
 
 ### Package layout
 
-| Package                               | Contents                                                                                   |
-| ------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `game`                                | `Application`, the entry point.                                                            |
-| `game.world`                          | World and map setup, and the title banner.                                                 |
-| `game.actions`                        | Actions offered to actors, such as tilling, harvesting, trading, attacking and teleporting. |
-| `game.actors`                         | The farmer and the merchant.                                                               |
-| `game.actors.animals`                 | Farm animals that are fed and give produce.                                                |
-| `game.actors.creatures`               | Hostile mine creatures and their shared base class.                                        |
-| `game.actors.creatures.mossback`      | Mossback and its states.                                                                   |
-| `game.behaviours`                     | Behaviours used by non-player actors, and the shared surroundings queries.                 |
-| `game.capabilities`                   | Capability interfaces and ability enums used to discover what an entity can do.            |
-| `game.coatings`                       | Sword coatings and coating sources.                                                        |
-| `game.grounds`                        | Basic terrain and mine terrain.                                                            |
-| `game.grounds.crops`                  | Crops and their growth and watering rules.                                                 |
-| `game.grounds.facilities`             | Processing facilities.                                                                     |
-| `game.grounds.travel`                 | Ladders and teleportation circles.                                                         |
-| `game.items`                          | Items that do not belong to a narrower group, such as fire and the alien device.           |
-| `game.items.minerals`                 | Mined items, including geodes.                                                             |
-| `game.items.processing`               | Dried and preserved products.                                                              |
-| `game.items.produce`                  | Farm produce from crops and animals.                                                       |
-| `game.items.tools`                    | The hoe, watering can and pickaxe.                                                         |
-| `game.items.potions`                   | Thrown potions and their target/effect rules. |
-| `game.statuses`                       | Status effects with their own turn-by-turn behaviour.                                      |
-| `game.travel`                         | Travel destinations and arrival effects.                                                   |
-| `game.weapons`                        | The sword and creature intrinsic weapons.                                                  |
-| `game.recipes`                         | Category-based ingredient selection and cooking effects. |
-| `game.areas`, `game.events`, `game.time` | Areas of effect, night events, wards and the farm clock. |
-| `game.weather`                         | Weather contracts, classification, controller and reports. |
-| `game.weather.providers`, `game.weather.effects` | Live/offline/fallback observations and farm weather effects. |
+| Package                                          | Contents                                                                                    |
+|--------------------------------------------------|---------------------------------------------------------------------------------------------|
+| `game`                                           | `Application`, the entry point.                                                             |
+| `game.world`                                     | World and map setup, and the title banner.                                                  |
+| `game.actions`                                   | Actions offered to actors, such as tilling, harvesting, trading, attacking and teleporting. |
+| `game.actors`                                    | The farmer and the merchant.                                                                |
+| `game.actors.animals`                            | Farm animals that are fed and give produce.                                                 |
+| `game.actors.creatures`                          | Hostile mine creatures and their shared base class.                                         |
+| `game.actors.creatures.mossback`                 | Mossback and its states.                                                                    |
+| `game.behaviours`                                | Behaviours used by non-player actors, and the shared surroundings queries.                  |
+| `game.capabilities`                              | Capability interfaces and ability enums used to discover what an entity can do.             |
+| `game.coatings`                                  | Sword coatings and coating sources.                                                         |
+| `game.grounds`                                   | Basic terrain and mine terrain.                                                             |
+| `game.grounds.crops`                             | Crops and their growth and watering rules.                                                  |
+| `game.grounds.facilities`                        | Processing facilities.                                                                      |
+| `game.grounds.travel`                            | Ladders and teleportation circles.                                                          |
+| `game.items`                                     | Items that do not belong to a narrower group, such as fire and the alien device.            |
+| `game.items.minerals`                            | Mined items, including geodes.                                                              |
+| `game.items.processing`                          | Dried and preserved products.                                                               |
+| `game.items.produce`                             | Farm produce from crops and animals.                                                        |
+| `game.items.tools`                               | The hoe, watering can and pickaxe.                                                          |
+| `game.items.potions`                             | Thrown potions and their target/effect rules.                                               |
+| `game.statuses`                                  | Status effects with their own turn-by-turn behaviour.                                       |
+| `game.travel`                                    | Travel destinations and arrival effects.                                                    |
+| `game.weapons`                                   | The sword and creature intrinsic weapons.                                                   |
+| `game.recipes`                                   | Category-based ingredient selection and cooking effects.                                    |
+| `game.areas`, `game.events`, `game.time`         | Areas of effect, night events, wards and the farm clock.                                    |
+| `game.weather`                                   | Weather contracts, classification, controller and reports.                                  |
+| `game.weather.providers`, `game.weather.effects` | Live/offline/fallback observations and farm weather effects.                                |
 
 ### API credentials
 
